@@ -114,7 +114,20 @@
         </div>
       </div>
     </div>
-
+<div class="card" style="margin-top:24px;">
+      <strong style="color:#F0B90B;font-size:16px;">💬 Questions or Support?</strong>
+      <p style="color:#848E9C;font-size:13px;margin:4px 0 12px;">Send a message directly to our support inbox (no personal handle exposed).</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;">
+        <input id="supContact" type="text" placeholder="Your Telegram @ or Email" style="background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;padding:9px 12px;border-radius:8px;font-size:14px;">
+        <input id="supClan" type="text" placeholder="GoMining Clan ID (optional)" style="background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;padding:9px 12px;border-radius:8px;font-size:14px;">
+        <input id="supWeb" type="text" style="display:none;" tabindex="-1" autocomplete="off">
+      </div>
+      <textarea id="supMsg" rows="3" placeholder="How can we help?" style="width:100%;background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:10px;"></textarea>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button id="supBtn" class="green" type="button" onclick="sendSupport()">Send Message</button>
+        <span id="supStatus" style="font-size:13px;color:#0ECB81;"></span>
+      </div>
+    </div>
     <p class="note">Payments processed in crypto via NOWPayments. Your license key appears on-screen immediately upon confirmation.</p>
   </div>
 
