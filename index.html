@@ -8,10 +8,13 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0E11; color: #EAECEF; line-height: 1.5; padding: 32px 16px; }
     .wrap { max-width: 980px; margin: 0 auto; }
-    .hero { text-align: center; margin-bottom: 32px; }
+    .hero { text-align: center; margin-bottom: 28px; }
     .hero h1 { font-size: 32px; color: #F0B90B; margin-bottom: 8px; }
     .hero p { color: #848E9C; max-width: 620px; margin: 0 auto 18px; }
     .dl-btn { display: inline-block; background: #0ECB81; color: #0B0E11; font-weight: 700; padding: 10px 20px; border-radius: 8px; text-decoration: none; }
+    .trial-box { background: #1E2329; border: 1px solid #F0B90B; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .trial-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .trial-form input { background: #0B0E11; border: 1px solid #2B313A; color: #EAECEF; padding: 9px 12px; border-radius: 8px; width: 190px; font-size: 14px; }
     .claim-box { display: none; background: #1E2329; border: 1px solid #0ECB81; border-radius: 12px; padding: 20px; margin-bottom: 28px; text-align: center; }
     .key-pill { display: inline-block; background: #0B0E11; border: 1px solid #2B313A; padding: 10px 18px; border-radius: 8px; font-family: monospace; font-size: 18px; color: #0ECB81; margin: 12px 8px; user-select: all; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
@@ -38,9 +41,20 @@
       <a class="dl-btn" href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank">Download Latest Windows Release</a>
     </div>
 
+    <div class="trial-box">
+      <div>
+        <strong style="color:#F0B90B;font-size:16px;">🎁 Free 14-Day Pro Trial</strong>
+        <div style="color:#B7BDC6;font-size:13px;">Enter your numeric GoMining Clan ID (from your pool URL) to claim one 14-day Pro key.</div>
+      </div>
+      <div class="trial-form">
+        <input type="text" id="trialClanId" placeholder="Clan ID (e.g. 12345)" />
+        <button id="trialBtn" class="primary" type="button" onclick="claimTrial()">Get 14-Day Trial Key</button>
+      </div>
+    </div>
+
     <div id="claimBox" class="claim-box">
       <h2 id="claimTitle">Confirming Your Payment...</h2>
-      <p id="claimSub" style="color:#848E9C;margin-top:6px;">Waiting for blockchain confirmation from NOWPayments. Keep this tab open.</p>
+      <p id="claimSub" style="color:#848E9C;margin-top:6px;">Waiting for confirmation...</p>
       <div id="keyWrap" style="display:none;">
         <div id="keyText" class="key-pill"></div>
         <button id="copyBtn" class="green" type="button">Copy Key</button>
@@ -107,6 +121,47 @@
   <script>
     const API = 'https://clanops.wjoshua1984.workers.dev';
 
+    function showKeyBox(title, sub, key) {
+      document.getElementById('claimBox').style.display = 'block';
+      document.getElementById('claimTitle').textContent = title;
+      document.getElementById('claimSub').textContent = sub;
+      document.getElementById('keyText').textContent = key;
+      document.getElementById('keyWrap').style.display = 'block';
+      document.getElementById('copyBtn').onclick = () => {
+        navigator.clipboard.writeText(key);
+        document.getElementById('copyBtn').textContent = 'Copied!';
+      };
+    }
+
+    async function claimTrial() {
+      const btn = document.getElementById('trialBtn');
+      const clanId = document.getElementById('trialClanId').value.trim();
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      try {
+        const res = await fetch(`${API}/claim-trial`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clanId })
+        });
+        const d = await res.json();
+        if (d && d.ok && d.licenseKey) {
+          const exp = d.expiresAt ? `Expires ${d.expiresAt.slice(0, 10)}` : 'Never expires';
+          showKeyBox(
+            d.alreadyClaimed ? 'ℹ️ Trial Already Claimed' : '🎉 14-Day Pro Trial Ready!',
+            `Clan ID: ${clanId} • ${exp}`,
+            d.licenseKey
+          );
+        } else {
+          alert(d.error || 'Could not issue trial key.');
+        }
+      } catch (e) {
+        alert('Network error claiming trial.');
+      }
+      btn.disabled = false;
+      btn.textContent = 'Get 14-Day Trial Key';
+    }
+
     async function buy(plan, btn) {
       const orig = btn.textContent;
       btn.disabled = true;
@@ -135,19 +190,13 @@
     if (orderId) {
       const box = document.getElementById('claimBox');
       box.style.display = 'block';
+      document.getElementById('claimSub').textContent = 'Waiting for blockchain confirmation from NOWPayments. Keep this tab open.';
       const poll = async () => {
         try {
           const r = await fetch(`${API}/claim-key?order_id=${encodeURIComponent(orderId)}`);
           const d = await r.json();
           if (d && d.ok && d.ready && d.licenseKey) {
-            document.getElementById('claimTitle').textContent = '🎉 License Ready!';
-            document.getElementById('claimSub').textContent = `Plan: ${String(d.tier || '').toUpperCase()} • Order: ${orderId}`;
-            document.getElementById('keyText').textContent = d.licenseKey;
-            document.getElementById('keyWrap').style.display = 'block';
-            document.getElementById('copyBtn').onclick = () => {
-              navigator.clipboard.writeText(d.licenseKey);
-              document.getElementById('copyBtn').textContent = 'Copied!';
-            };
+            showKeyBox('🎉 License Ready!', `Plan: ${String(d.tier || '').toUpperCase()} • Order: ${orderId}`, d.licenseKey);
             return;
           }
         } catch (_) {}
