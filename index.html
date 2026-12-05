@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miner Wars Clan Ops — Plans &amp; Download</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0E11; color: #EAECEF; line-height: 1.5; padding: 32px 16px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .hero { text-align: center; margin-bottom: 32px; }
+    .hero h1 { font-size: 32px; color: #F0B90B; margin-bottom: 8px; }
+    .hero p { color: #848E9C; max-width: 620px; margin: 0 auto 18px; }
+    .dl-btn { display: inline-block; background: #0ECB81; color: #0B0E11; font-weight: 700; padding: 10px 20px; border-radius: 8px; text-decoration: none; }
+    .claim-box { display: none; background: #1E2329; border: 1px solid #0ECB81; border-radius: 12px; padding: 20px; margin-bottom: 28px; text-align: center; }
+    .key-pill { display: inline-block; background: #0B0E11; border: 1px solid #2B313A; padding: 10px 18px; border-radius: 8px; font-family: monospace; font-size: 18px; color: #0ECB81; margin: 12px 8px; user-select: all; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .card { background: #1E2329; border: 1px solid #2B313A; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card.pro { border-color: #F0B90B; }
+    .tier { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .price { font-size: 26px; font-weight: 800; color: #0ECB81; margin-bottom: 12px; }
+    .card.pro .price { color: #F0B90B; }
+    ul { list-style: none; margin-bottom: 18px; color: #B7BDC6; font-size: 14px; }
+    li { margin-bottom: 6px; }
+    .btns { display: flex; flex-direction: column; gap: 8px; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; font-size: 14px; background: #2B313A; color: #EAECEF; }
+    button.primary { background: #F0B90B; color: #0B0E11; }
+    [invalid URL] { background: #0ECB81; color: #0B0E11; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .note { text-align: center; color: #848E9C; font-size: 12px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Miner Wars Clan Ops</h1>
+      <p>Real-time GoMining Miner Wars desktop companion, live Telegram odds dashboard, PACE-ENGINE boost advisor, and automated clan raffles.</p>
+      <a class="dl-btn" href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank">Download Latest Windows Release</a>
+    </div>
+
+    <div id="claimBox" class="claim-box">
+      <h2 id="claimTitle">Confirming Your Payment...</h2>
+      <p id="claimSub" style="color:#848E9C;margin-top:6px;">Waiting for blockchain confirmation from NOWPayments. Keep this tab open.</p>
+      <div id="keyWrap" style="display:none;">
+        <div id="keyText" class="key-pill"></div>
+        <button id="copyBtn" class="green" type="button">Copy Key</button>
+        <p style="color:#B7BDC6;font-size:13px;margin-top:8px;">Paste this key into <strong>Telegram &amp; Topics → License &amp; Plan → Verify</strong> inside the app.</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div>
+          <div class="tier">Freemium</div>
+          <div class="price">$0</div>
+          <ul>
+            <li>• 1x – 8x multiplier alerts</li>
+            <li>• Desktop Arena &amp; Clan Intelligence</li>
+            <li>• Automated roster &amp; block tracking</li>
+            <li>• Includes Partner Spotlight footers</li>
+          </ul>
+        </div>
+        <div class="btns">
+          <a class="dl-btn" style="text-align:center;" href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank">Download Free</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="tier">Hybrid</div>
+          <div class="price">$4.99/wk <span style="font-size:14px;color:#848E9C;">or $14.99/mo</span></div>
+          <ul>
+            <li>• Up to 32x multiplier alerts</li>
+            <li>• Live Telegram Odds &amp; Tactical Edge Cards</li>
+            <li>• Weekly MVP Raffle automation</li>
+            <li>• Ad-free member &amp; multiplier alerts</li>
+          </ul>
+        </div>
+        <div class="btns">
+          <button class="green" onclick="buy('hybrid_weekly', this)">Pay $4.99 (7 Days)</button>
+          <button onclick="buy('hybrid_monthly', this)">Pay $14.99 (30 Days)</button>
+        </div>
+      </div>
+
+      <div class="card pro">
+        <div>
+          <div class="tier" style="color:#F0B90B;">Pro</div>
+          <div class="price">$9.99/wk <span style="font-size:14px;color:#848E9C;">| $29.99/mo | $249/yr</span></div>
+          <ul>
+            <li>• All multipliers (1x – 256x+)</li>
+            <li>• Full Two-Tier Raffles (2 concurrent)</li>
+            <li>• Powered by Clan Ops white-label footer</li>
+            <li>• Your Clan Referral Link every 5 messages</li>
+          </ul>
+        </div>
+        <div class="btns">
+          <button class="primary" onclick="buy('pro_monthly', this)">Pay $29.99 (30 Days)</button>
+          <button onclick="buy('pro_weekly', this)">Pay $9.99 (7 Days)</button>
+          <button onclick="buy('pro_yearly', this)">Pay $249.00 (1 Year)</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">Payments processed in crypto via NOWPayments. Your license key appears on-screen immediately upon confirmation.</p>
+  </div>
+
+  <script>
+    const API = 'https://clanops.wjoshua1984.workers.dev';
+
+    async function buy(plan, btn) {
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Creating invoice...';
+      try {
+        const res = await fetch(`${API}/create-checkout`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plan })
+        });
+        const data = await res.json();
+        if (data && data.ok && data.invoiceUrl) {
+          window.location.href = data.invoiceUrl;
+          return;
+        }
+        alert('Checkout error: ' + (data.error || 'Try again'));
+      } catch (e) {
+        alert('Network error creating invoice.');
+      }
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
+
+    const params = new URLSearchParams([invalid URL]);
+    const orderId = params.get('order_id');
+    if (orderId) {
+      const box = document.getElementById('claimBox');
+      box.style.display = 'block';
+      const poll = async () => {
+        try {
+          const r = await fetch(`${API}/claim-key?order_id=${encodeURIComponent(orderId)}`);
+          const d = await r.json();
+          if (d && d.ok && d.ready && d.licenseKey) {
+            document.getElementById('claimTitle').textContent = '🎉 License Ready!';
+            document.getElementById('claimSub').textContent = `Plan: ${String(d.tier || '').toUpperCase()} • Order: ${orderId}`;
+            document.getElementById('keyText').textContent = d.licenseKey;
+            document.getElementById('keyWrap').style.display = 'block';
+            document.getElementById('copyBtn').onclick = () => {
+              navigator.clipboard.writeText(d.licenseKey);
+              document.getElementById('copyBtn').textContent = 'Copied!';
+            };
+            return;
+          }
+        } catch (_) {}
+        setTimeout(poll, 3500);
+      };
+      poll();
+    }
+  </script>
+</body>
+</html>
