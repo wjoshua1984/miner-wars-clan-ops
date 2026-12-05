@@ -217,6 +217,38 @@
       };
       poll();
     }
+    async function sendSupport() {
+      const btn = document.getElementById('supBtn');
+      const st = document.getElementById('supStatus');
+      btn.disabled = true;
+      st.style.color = '#848E9C';
+      st.textContent = 'Sending...';
+      try {
+        const res = await fetch(`${API}/contact`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contact: document.getElementById('supContact').value.trim(),
+            clanId: document.getElementById('supClan').value.trim(),
+            message: document.getElementById('supMsg').value.trim(),
+            website: document.getElementById('supWeb').value
+          })
+        });
+        const d = await res.json();
+        if (d && d.ok) {
+          st.style.color = '#0ECB81';
+          st.textContent = '✅ Message sent! We will reply shortly.';
+          document.getElementById('supMsg').value = '';
+        } else {
+          st.style.color = '#F6465D';
+          st.textContent = d.error || 'Could not send message.';
+        }
+      } catch (e) {
+        st.style.color = '#F6465D';
+        st.textContent = 'Network error sending message.';
+      }
+      btn.disabled = false;
+    }
   </script>
 </body>
 </html>
