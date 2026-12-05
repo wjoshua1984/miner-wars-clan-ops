@@ -25,7 +25,7 @@
     .btns { display: flex; flex-direction: column; gap: 8px; }
     button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; font-size: 14px; background: #2B313A; color: #EAECEF; }
     button.primary { background: #F0B90B; color: #0B0E11; }
-    [invalid URL] { background: #0ECB81; color: #0B0E11; }
+    button.green { background: #0ECB81; color: #0B0E11; }
     button:disabled { opacity: 0.6; cursor: wait; }
     .note { text-align: center; color: #848E9C; font-size: 12px; margin-top: 24px; }
   </style>
@@ -130,7 +130,7 @@
       btn.textContent = orig;
     }
 
-    const params = new URLSearchParams([invalid URL]);
+    const params = new URLSearchParams(window.location.search);
     const orderId = params.get('order_id');
     if (orderId) {
       const box = document.getElementById('claimBox');
