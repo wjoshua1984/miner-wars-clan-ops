@@ -100,17 +100,27 @@ jobs:
 
 
 
-          $env:GH_TOKEN = "${{ secrets.GITHUB_TOKEN }}"
-
           $exists = $false
 
           try {
 
-            gh release view $tag *> $null
+            $headers = @{
 
-            if ($LASTEXITCODE -eq 0) { $exists = $true }
+              "Authorization" = "Bearer ${{ secrets.GITHUB_TOKEN }}"
 
-          } catch { $exists = $false }
+              "User-Agent"    = "GitHub-Actions"
+
+            }
+
+            $releaseCheck = Invoke-RestMethod -Uri "https://api.github.com/repos/${{ github.repository }}/releases/tags/$tag" -Headers $headers -Method Get
+
+            if ($releaseCheck.id) { $exists = $true }
+
+          } catch {
+
+            $exists = $false
+
+          }
 
 
 
