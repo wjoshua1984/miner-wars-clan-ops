@@ -1683,7 +1683,7 @@ document.getElementById('btnOpenGoMiningBrowser')?.addEventListener('click', () 
 });
 
 document.getElementById('btnCopySessionGrabber')?.addEventListener('click', () => {
-    const cmd = 'copy(JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))))';
+    const cmd = '(() => { const j = JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))); try { copy(j); } catch(_) {} console.log("COPIED! Paste into Miner Wars Clan Ops:"); return j; })()';
     navigator.clipboard.writeText(cmd);
     const st = document.getElementById('sessionImportStatus');
     if (st) { st.style.color = '#0ECB81'; st.textContent = '✓ Console command copied! Paste in Chrome F12 Console on app.gomining.com.'; }

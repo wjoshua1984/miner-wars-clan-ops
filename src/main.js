@@ -6145,6 +6145,9 @@ function setupIpcHandlers() {
             }
             const raw = String(rawInput || '').trim();
             if (!raw) return { ok: false, error: 'Paste the session JSON or eyJ... token first.' };
+            if (raw.includes('Object.fromEntries') || raw.startsWith('copy(')) {
+                return { ok: false, error: "That's the Chrome Console command! Run it in Chrome's F12 Console on app.gomining.com first, then paste the JSON output here." };
+            }
 
             let lsEntries = null;
             if (raw.startsWith('{')) {
