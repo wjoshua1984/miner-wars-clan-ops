@@ -73,5 +73,5 @@ for (const item of targets) {
 }
 
 console.log('3. Running electron-builder --win...');
-execSync('npx electron-builder --win --config.directories.app=build_stage --config.directories.output=dist', { cwd: rootDir, stdio: 'inherit' });
+execSync('npx electron-builder --win --publish never --config.directories.app=build_stage --config.directories.output=dist', { cwd: rootDir, stdio: 'inherit' });
 console.log('Build complete! Check dist/');

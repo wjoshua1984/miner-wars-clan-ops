@@ -9,7 +9,7 @@
  */
 
 const { app, BrowserWindow, BrowserView, WebContentsView, Tray, Menu, ipcMain, shell, powerMonitor, Notification } = require('electron');
-const useWebContentsView = typeof WebContentsView === 'function';
+const useWebContentsView = typeof BrowserView !== 'function' && typeof WebContentsView === 'function';
 
 // Prevent Chromium and Windows OS from throttling, sleeping, or disconnecting WebSockets when switching tabs
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
