@@ -62,6 +62,24 @@ let liveGameState = {
 let lastProcessedRound = null;
 
 // Ensure single instance lock
+try { app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled'); } catch (_) {}
+
+app.on('web-contents-created', (_event, contents) => {
+    try {
+        contents.on('dom-ready', () => {
+            try {
+                const u = String(contents.getURL() || '');
+                if (/accounts\.google\.com/i.test(u)) {
+                    contents.executeJavaScript(String.raw`
+                        try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); } catch(_) {}
+                        try { if (!window.chrome) window.chrome = { runtime: {} }; } catch(_) {}
+                    `).catch(() => {});
+                }
+            } catch (_) {}
+        });
+    } catch (_) {}
+});
+
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
     app.quit();
@@ -453,20 +471,35 @@ function createSystemTray() {
 function setupSessionNetworkSniffer() {
     if (!gameView || !gameView.webContents || !gameView.webContents.session) return;
 
+    const headerFilter = { urls: ['*://*.gomining.com/*', '*://*.google.com/*', '*://*.gstatic.com/*', '*://*.googleapis.com/*'] };
     const filter = { urls: ['*://*.gomining.com/*'] };
-    gameView.webContents.session.webRequest.onBeforeSendHeaders(filter, (details, callback) => {
+    gameView.webContents.session.webRequest.onBeforeSendHeaders(headerFilter, (details, callback) => {
         try {
-            for (const [key, val] of Object.entries(details.requestHeaders)) {
-                if (key.toLowerCase() === 'authorization' && typeof val === 'string') {
-                    if (val.toLowerCase().startsWith('bearer eyj')) {
-                        if (liveBearerToken !== val) {
-                            liveBearerToken = val;
-                            liveGameState.tokenActive = true;
-                            liveGameState.lastTokenSeen = new Date().toISOString();
-                            logger.log('API-Listener', `SUCCESS: Captured active GoMining Bearer session token from network header (${details.url.slice(0, 70)})`);
-                            startApiPoller();
+            const urlStr = String(details.url || '');
+            if (/\.gomining\.com/i.test(urlStr)) {
+                for (const [key, val] of Object.entries(details.requestHeaders)) {
+                    if (key.toLowerCase() === 'authorization' && typeof val === 'string') {
+                        if (val.toLowerCase().startsWith('bearer eyj')) {
+                            if (liveBearerToken !== val) {
+                                liveBearerToken = val;
+                                liveGameState.tokenActive = true;
+                                liveGameState.lastTokenSeen = new Date().toISOString();
+                                logger.log('API-Listener', `SUCCESS: Captured active GoMining Bearer session token from network header (${details.url.slice(0, 70)})`);
+                                startApiPoller();
+                            }
                         }
                     }
+                }
+            }
+            if (/\.(google|gstatic|googleapis)\.com/i.test(urlStr)) {
+                details.requestHeaders['Sec-CH-UA'] = '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"';
+                details.requestHeaders['Sec-CH-UA-Mobile'] = '?0';
+                details.requestHeaders['Sec-CH-UA-Platform'] = '"Windows"';
+                const uaKey = Object.keys(details.requestHeaders).find(k => k.toLowerCase() === 'user-agent');
+                if (uaKey && details.requestHeaders[uaKey]) {
+                    details.requestHeaders[uaKey] = String(details.requestHeaders[uaKey])
+                        .replace(/\s*Electron\/[^\s]+/gi, '')
+                        .replace(/\s*finding-freedom-desktop\/[^\s]+/gi, '');
                 }
             }
         } catch(e) {}
