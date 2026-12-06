@@ -69,7 +69,7 @@ app.on('web-contents-created', (_event, contents) => {
         contents.on('dom-ready', () => {
             try {
                 const u = String(contents.getURL() || '');
-                if (/accounts\.google\.com|challenges\.cloudflare\.com|gomining\.com/i.test(u)) {
+                if (/accounts\.google\.com/i.test(u)) {
                     contents.executeJavaScript(String.raw`
                         try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); } catch(_) {}
                         try { if (!window.chrome) window.chrome = { runtime: {} }; } catch(_) {}
@@ -491,16 +491,17 @@ function setupSessionNetworkSniffer() {
                     }
                 }
             }
-            if (/\.(google|gstatic|googleapis|cloudflare)\.com/i.test(urlStr)) {
-                details.requestHeaders['Sec-CH-UA'] = '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"';
+            const uaKey = Object.keys(details.requestHeaders).find(k => k.toLowerCase() === 'user-agent');
+            if (uaKey && details.requestHeaders[uaKey]) {
+                details.requestHeaders[uaKey] = String(details.requestHeaders[uaKey])
+                    .replace(/\s*Electron\/[^\s]+/gi, '')
+                    .replace(/\s*finding-freedom-desktop\/[^\s]+/gi, '');
+            }
+            if (/\.(google|gstatic|googleapis)\.com/i.test(urlStr)) {
+                const cm = (process.versions.chrome || '130.0.0.0').split('.')[0];
+                details.requestHeaders['Sec-CH-UA'] = `"Google Chrome";v="${cm}", "Chromium";v="${cm}", "Not_A Brand";v="24"`;
                 details.requestHeaders['Sec-CH-UA-Mobile'] = '?0';
                 details.requestHeaders['Sec-CH-UA-Platform'] = '"Windows"';
-                const uaKey = Object.keys(details.requestHeaders).find(k => k.toLowerCase() === 'user-agent');
-                if (uaKey && details.requestHeaders[uaKey]) {
-                    details.requestHeaders[uaKey] = String(details.requestHeaders[uaKey])
-                        .replace(/\s*Electron\/[^\s]+/gi, '')
-                        .replace(/\s*finding-freedom-desktop\/[^\s]+/gi, '');
-                }
             }
         } catch(e) {}
         callback({ requestHeaders: details.requestHeaders });
