@@ -135,9 +135,9 @@ function createApplication() {
     gameView = new (useWebContentsView ? WebContentsView : BrowserView)({
         webPreferences: {
             nodeIntegration: false,
-            contextIsolation: false, // Allows direct DOM & in-page fetch coordination
+            contextIsolation: true,
             backgroundThrottling: false, // Crucial: never freeze when tab switched
-            webSecurity: false, // Allows seamless in-page cross-origin requests to api.gomining.com
+            webSecurity: true,
             partition: 'persist:gomining_session'
         }
     });
