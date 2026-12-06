@@ -168,6 +168,8 @@ jobs:
 
         if: steps.manifest.outputs.should_release == 'true'
 
+        continue-on-error: true
+
         shell: pwsh
 
         run: |
@@ -176,7 +178,7 @@ jobs:
 
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -A
+          git add -- . ':!.github/workflows'
 
           $status = git status --porcelain
 
@@ -275,4 +277,3 @@ jobs:
 
 
           gh release create $tag @assets --title "Miner Wars Clan Ops $tag" --notes "$env:RELEASE_CHANGELOG" --latest
-
