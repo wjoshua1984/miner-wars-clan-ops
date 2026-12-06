@@ -1,0 +1,134 @@
+name: Sync Drive OTA & Publish Release
+
+on:
+  schedule:
+    # Checks Google Drive OTA manifest every 30 minutes
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Drive OTA Manifest
+        id: manifest
+        shell: pwsh
+        run: |
+          $manifestUrl = "https://docs.google.com/document/d/1T3gcQkY6hH0Abhhpvi1cucZ8blA7fXIDNt_-a7cP1z0/export?format=txt"
+          $raw = (Invoke-WebRequest -Uri $manifestUrl -UseBasicParsing).Content
+          $raw = $raw -replace "^\uFEFF", ""
+          $raw = $raw -replace "[\u201C\u201D]", '"'
+          $jsonStart = $raw.IndexOf('{')
+          $jsonEnd = $raw.LastIndexOf('}')
+          if ($jsonStart -lt 0 -or $jsonEnd -lt $jsonStart) {
+            throw "Could not find JSON in Drive OTA manifest."
+          }
+          $jsonText = $raw.Substring($jsonStart, $jsonEnd - $jsonStart + 1)
+          $manifest = $jsonText | ConvertFrom-Json
+
+          $version = $manifest.version.Trim()
+          $tag = "v$version"
+          $downloadUrl = if ($manifest.downloadUrl) { $manifest.downloadUrl } else { "https://drive.google.com/uc?export=download&id=$($manifest.fileId)" }
+          $changelog = if ($manifest.changelog) { $manifest.changelog } else { "Automated release synced from Drive OTA v$version" }
+
+          Write-Host "Drive OTA Version: $version"
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "download_url=$downloadUrl" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+          $delimiter = "EOF_$(Get-Random)"
+          "changelog<<$delimiter" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          $changelog | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          $delimiter | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+          $env:GH_TOKEN = "${{ secrets.GITHUB_TOKEN }}"
+          $exists = $false
+          try {
+            gh release view $tag *> $null
+            if ($LASTEXITCODE -eq 0) { $exists = $true }
+          } catch { $exists = $false }
+
+          if ($exists) {
+            Write-Host "Release $tag already exists on GitHub. Nothing to do."
+            "should_release=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          } else {
+            Write-Host "New version $version detected! Proceeding to build and publish."
+            "should_release=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          }
+
+      - name: Download & Extract Drive OTA Zip
+        if: steps.manifest.outputs.should_release == 'true'
+        shell: pwsh
+        run: |
+          $zipPath = Join-Path $env:RUNNER_TEMP "ota_latest.zip"
+          Invoke-WebRequest -Uri "${{ steps.manifest.outputs.download_url }}" -OutFile $zipPath -UseBasicParsing
+          if ((Get-Item $zipPath).Length -lt 10240) {
+            throw "Downloaded zip is unexpectedly small. Check Drive sharing permissions."
+          }
+          Expand-Archive -Path $zipPath -DestinationPath . -Force
+          Copy-Item -Path $zipPath -Destination (Join-Path $env:RUNNER_TEMP "finding_freedom_desktop.zip") -Force
+
+      - name: Commit Synced Source to Main
+        if: steps.manifest.outputs.should_release == 'true'
+        shell: pwsh
+        run: |
+          git config [invalid URL] "github-actions[bot]"
+          git config [invalid URL] "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          $status = git status --porcelain
+          if ($status) {
+            git commit -m "chore: sync Drive OTA v${{ steps.manifest.outputs.version }}"
+            git push origin HEAD:main
+          }
+
+      - name: Setup Node.js
+        if: steps.manifest.outputs.should_release == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies & Build Release
+        if: steps.manifest.outputs.should_release == 'true'
+        shell: pwsh
+        run: |
+          npm install
+          npm run build:release
+
+      - name: Prepare Release Assets & Manifest
+        if: steps.manifest.outputs.should_release == 'true'
+        env:
+          RELEASE_CHANGELOG: ${{ steps.manifest.outputs.changelog }}
+        shell: pwsh
+        run: |
+          $version = "${{ steps.manifest.outputs.version }}"
+          Copy-Item -Path (Join-Path $env:RUNNER_TEMP "finding_freedom_desktop.zip") -Destination "dist/finding_freedom_desktop.zip" -Force
+
+          $ghManifest = @{
+            version = $version
+            downloadUrl = "[invalid URL] github.repository }}/releases/latest/download/finding_freedom_desktop.zip"
+            changelog = $env:RELEASE_CHANGELOG
+          } | ConvertTo-Json -Depth 4
+          $ghManifest | Out-File -FilePath "dist/manifest.json" -Encoding utf8
+
+      - name: Publish GitHub Release
+        if: steps.manifest.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_CHANGELOG: ${{ steps.manifest.outputs.changelog }}
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.manifest.outputs.tag }}"
+          $assets = @()
+          $assets += Get-ChildItem -Path "dist" -Filter "*.exe" | ForEach-Object { $_.FullName }
+          $assets += (Resolve-Path "dist/finding_freedom_[invalid URL]").Path
+          $assets += (Resolve-Path "dist/manifest.json").Path
+
+          gh release create $tag @assets --title "Miner Wars Clan Ops $tag" --notes "$env:RELEASE_CHANGELOG" --latest
