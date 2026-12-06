@@ -6183,7 +6183,9 @@ function setupIpcHandlers() {
             isGoMiningLoggedOut = false;
             lastLoggedOutReason = '';
             liveGameState.loggedOut = false;
-            pushStatusToDashboard();
+            if (mainWindow && !mainWindow.isDestroyed()) {
+                mainWindow.webContents.send('dashboard-game-status', { ...liveGameState, isLoggedOut: false });
+            }
             gameView.webContents.loadURL('https://app.gomining.com/miner-wars/mining');
             logger.log('System', `✅ Imported browser session (${count} localStorage keys) and reloaded GoMining Arena.`);
             return { ok: true, count };
