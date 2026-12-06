@@ -1,7 +1,4 @@
 User-agent: *
-
 Allow: /
 
-
-
-Sitemap: https://www.google.com/search?q=https://wjoshua1984.github.io/miner-wars-clan-ops/sitemap.xml
+Sitemap: https://wjoshua1984.github.io/miner-wars-clan-ops/sitemap.xml
