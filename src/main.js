@@ -6150,9 +6150,13 @@ function setupIpcHandlers() {
             }
 
             let lsEntries = null;
+            let ssEntries = null;
+            let cookieStr = '';
             if (raw.startsWith('{')) {
                 const parsed = JSON.parse(raw);
                 lsEntries = (parsed && typeof parsed === 'object' && parsed.ls && typeof parsed.ls === 'object') ? parsed.ls : parsed;
+                if (parsed && typeof parsed === 'object' && parsed.ss && typeof parsed.ss === 'object') ssEntries = parsed.ss;
+                if (parsed && typeof parsed === 'object' && typeof parsed.cookie === 'string') cookieStr = parsed.cookie;
             } else {
                 const cleanTok = raw.replace(/^Bearer\s+/i, '').trim();
                 if (!cleanTok.includes('eyJ')) return { ok: false, error: 'Invalid session format. Paste the JSON copied from Chrome Console.' };
@@ -6168,6 +6172,7 @@ function setupIpcHandlers() {
             const count = await gameView.webContents.executeJavaScript(`
                 (() => {
                     const data = ${JSON.stringify(lsEntries)};
+                    const ssData = ${JSON.stringify(ssEntries || {})};
                     let n = 0;
                     for (const [k, v] of Object.entries(data)) {
                         if (typeof k === 'string' && v !== undefined && v !== null) {
@@ -6175,9 +6180,36 @@ function setupIpcHandlers() {
                             n++;
                         }
                     }
+                    for (const [k, v] of Object.entries(ssData)) {
+                        if (typeof k === 'string' && v !== undefined && v !== null) {
+                            sessionStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+                        }
+                    }
                     return n;
                 })()
             `);
+
+            if (cookieStr) {
+                const ses = gameView.webContents.session;
+                const pairs = cookieStr.split(';').map(s => s.trim()).filter(Boolean);
+                for (const pair of pairs) {
+                    const eq = pair.indexOf('=');
+                    if (eq <= 0) continue;
+                    const cName = pair.slice(0, eq).trim();
+                    const cVal = pair.slice(eq + 1).trim();
+                    try {
+                        await ses.cookies.set({
+                            url: 'https://app.gomining.com',
+                            domain: '.gomining.com',
+                            name: cName,
+                            value: cVal,
+                            path: '/',
+                            secure: true,
+                            sameSite: 'no_restriction'
+                        });
+                    } catch (_) {}
+                }
+            }
 
             await flushGoMiningSessionStorage();
             isGoMiningLoggedOut = false;
