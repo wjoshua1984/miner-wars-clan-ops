@@ -1,0 +1,514 @@
+/* Finding Freedom Desktop Companion - Modern Dark Theme */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #0B0E11;
+    color: #EAECEF;
+    overflow: hidden;
+    height: 100vh;
+    user-select: none;
+}
+
+.app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* 1. Header & Navigation */
+.app-header {
+    height: 52px;
+    background: #181A20;
+    border-bottom: 1px solid #2B313A;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 1000;
+}
+
+.brand-zone {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 220px;
+}
+
+.brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+}
+
+.brand-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #F7931A;
+    display: block;
+    line-height: 1.1;
+}
+
+.brand-sub {
+    font-size: 11px;
+    color: #848E9C;
+    font-weight: 500;
+}
+
+.nav-tabs {
+    display: flex;
+    gap: 6px;
+}
+
+.nav-tab {
+    background: transparent;
+    border: none;
+    color: #848E9C;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.nav-tab:hover {
+    color: #EAECEF;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-tab.active {
+    color: #0ECB81;
+    background: rgba(14, 203, 129, 0.12);
+}
+
+.header-status-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.rank-pill { color: #F7931A; }
+.round-pill { color: #EAECEF; }
+.mult-pill { color: #0ECB81; }
+.clock-pill { color: #848E9C; }
+
+/* 2. Main App Body & Tabs */
+.app-body {
+    flex: 1;
+    position: relative;
+    overflow-y: auto;
+    background: #0B0E11;
+}
+
+.tab-pane {
+    display: none;
+    padding: 20px;
+    min-height: 100%;
+}
+
+.tab-pane.active {
+    display: block;
+}
+
+/* Tab 1: Game Arena Overlay placeholder */
+.game-pane {
+    padding: 0;
+    height: 100%;
+    position: relative;
+}
+
+.game-view-overlay {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0B0E11;
+    color: #848E9C;
+    text-align: center;
+}
+
+.game-loading-state h3 {
+    color: #EAECEF;
+    font-size: 16px;
+    margin: 12px 0 6px;
+}
+
+.game-loading-state p {
+    font-size: 13px;
+    max-width: 440px;
+    margin: 0 auto 16px;
+}
+
+/* 3. Dashboard Layout & Cards */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.card {
+    background: #181A20;
+    border: 1px solid #2B313A;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.full-width-card {
+    grid-column: span 2;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #EAECEF;
+}
+
+.metrics-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.metric-item {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.metric-label {
+    display: block;
+    font-size: 11px;
+    color: #848E9C;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.metric-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: #EAECEF;
+}
+
+.text-gold { color: #F7931A; }
+.text-green { color: #0ECB81; }
+
+.card-footer-note {
+    margin-top: 12px;
+    font-size: 11px;
+    color: #848E9C;
+}
+
+/* Badges */
+.badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+}
+.badge-green { background: rgba(14, 203, 129, 0.15); color: #0ECB81; }
+.badge-gold { background: rgba(247, 147, 26, 0.15); color: #F7931A; }
+.badge-purple { background: rgba(139, 92, 246, 0.15); color: #8B5CF6; }
+
+/* Odds display */
+.odds-display-container {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 10px 0;
+}
+
+.odds-circle {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 4px solid #0ECB81;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(14, 203, 129, 0.05);
+}
+
+.odds-percentage {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0ECB81;
+}
+
+.odds-caption {
+    font-size: 10px;
+    color: #848E9C;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.odds-breakdown {
+    flex: 1;
+}
+
+.odds-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Multiplier Tags */
+.multiplier-tags-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 120px;
+    overflow-y: auto;
+}
+
+.mult-tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #EAECEF;
+}
+
+.mult-tag.high {
+    border-color: #0ECB81;
+    color: #0ECB81;
+    font-weight: 700;
+}
+
+/* 4. Tables */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+
+.data-table th {
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.02);
+    color: #848E9C;
+    font-weight: 600;
+    border-bottom: 1px solid #2B313A;
+}
+
+.data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    color: #EAECEF;
+}
+
+/* 5. Forms & Inputs */
+.form-group {
+    margin-bottom: 12px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #848E9C;
+    margin-bottom: 4px;
+}
+
+.form-group input, .form-select, .code-editor {
+    width: 100%;
+    padding: 8px 12px;
+    background: #0B0E11;
+    border: 1px solid #2B313A;
+    border-radius: 6px;
+    color: #EAECEF;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+.form-group input:focus, .form-select:focus, .code-editor:focus {
+    outline: none;
+    border-color: #F7931A;
+}
+
+.helper-text {
+    font-size: 11px;
+    color: #848E9C;
+    margin-top: 4px;
+}
+
+.code-editor {
+    font-family: monospace;
+    resize: vertical;
+    line-height: 1.4;
+}
+
+/* 6. Buttons */
+.btn-primary, .btn-secondary {
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-primary {
+    background: #0ECB81;
+    color: #0B0E11;
+}
+
+.btn-primary:hover {
+    background: #0cb573;
+}
+
+.btn-secondary {
+    background: #2B313A;
+    color: #EAECEF;
+}
+
+.btn-secondary:hover {
+    background: #363D47;
+}
+
+.test-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+/* 7. Toast & Spinners */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #181A20;
+    color: #0ECB81;
+    border: 1px solid #0ECB81;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.25s ease;
+    z-index: 9999;
+}
+
+.toast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    border-top-color: #0ECB81;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Telegram Live Preview Bubble */
+.telegram-preview-card {
+    margin-top: 14px;
+    background: #181A20;
+    border: 1px solid #2B313A;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.preview-header {
+    background: rgba(255, 255, 255, 0.03);
+    padding: 8px 12px;
+    border-bottom: 1px solid #2B313A;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.preview-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #848E9C;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.preview-target-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: #0ECB81;
+    background: rgba(14, 203, 129, 0.12);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.telegram-preview-bubble {
+    background: #1E2C3A;
+    color: #FFFFFF;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    word-break: break-word;
+    border-left: 3px solid #2481CC;
+}
+
+.telegram-preview-bubble a {
+    color: #64B5F6;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+.telegram-preview-bubble code {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.telegram-preview-bubble b, .telegram-preview-bubble strong {
+    font-weight: 700;
+}
+
+.telegram-preview-bubble i, .telegram-preview-bubble em {
+    font-style: italic;
+}

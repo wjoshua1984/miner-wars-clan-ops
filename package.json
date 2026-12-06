@@ -1,0 +1,57 @@
+{
+  "name": "finding-freedom-desktop",
+  "version": "1.5.234",
+  "description": "Miner Wars Clan Ops - GoMining Miner Wars Companion, Live Odds Advisor, and Telegram Alert Engine.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win",
+    "pack": "electron-builder --dir",
+    "build:release": "node scripts/build-release.js"
+  },
+  "keywords": [
+    "gomining",
+    "miner-wars",
+    "finding-freedom",
+    "crypto-gaming",
+    "telegram-bot"
+  ],
+  "author": "Finding Freedom Clan",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "javascript-obfuscator": "^4.1.1"
+  },
+  "build": {
+    "appId": "com.findingfreedom.minerwars",
+    "productName": "Miner Wars Clan Ops",
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "src/assets/icon256.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Miner Wars Clan Ops"
+    },
+    "portable": {
+      "artifactName": "MinerWarsClanOps-Portable.exe"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "asar": false,
+    "extraResources": [
+      {
+        "from": "src/docs/Setup_Guide.pdf",
+        "to": "Setup_Guide.pdf"
+      }
+    ]
+  }
+}

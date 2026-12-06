@@ -1,0 +1,175 @@
+{
+  "version": "1.2.8",
+  "config": {
+    "clanName": "Finding Freedom",
+    "clanId": 47806,
+    "leagueId": 9,
+    "clanRank": 28,
+    "telegramBotToken": "9196324616:AAG1BmKMybUXChnomzznhQqf4fO7XfmBBM4",
+    "telegramChatId": "@Finding_Freedom_GM",
+    "channelMinerWars": "https://t.me/Finding_Freedom_GM/216",
+    "channelGeneralChat": "https://t.me/Finding_Freedom_GM",
+    "channelWarzone": "https://t.me/Finding_Freedom_GM",
+    "adminChatId": "5839790443",
+    "selectedMultipliers": [
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "autoDeleteMultipliers": true,
+    "expirationMinutes": 15,
+    "notifyBlockWin": true,
+    "notifyRoundCompleted": true,
+    "notifyMemberJoin": true,
+    "notifyMemberLeave": true,
+    "notifyMemberUpgrade": true,
+    "autoDismissModals": true,
+    "dailyScheduleEnabled": true,
+    "dailyScheduleTime": "23:50",
+    "sheetWebhookUrl": "https://script.google.com/macros/s/AKfycbxO_0ze0RdtMXaGdKEILcsKinHbdJYXua1NdiU80c8SMPHy3g9GQkshPht5KAUTXuwCpQ/exec",
+    "templateDestinations": {
+      "multiplier": "minerWarsUpdates",
+      "victory": "minerWarsUpdates",
+      "roundCompleted": "minerWarsUpdates",
+      "memberJoin": "minerWarsUpdates",
+      "memberLeave": "minerWarsUpdates",
+      "memberUpgrade": "minerWarsUpdates",
+      "dailyBroadcast": "minerWarsUpdates",
+      "weeklyLeaderboard": "minerWarsUpdates",
+      "lowestContributors": "adminDiagnostics"
+    },
+    "templates": {
+      "multiplier": "\ud83d\udea8 <b>MINER WARS MULTIPLIER ALERT: {multiplier}x!</b> \ud83d\udea8\\n\\n\u26a1 <b>Round:</b> <b>#{roundNumber}</b>\\n\ud83d\udd25 <b>Multiplier:</b> <b>{multiplier}x Points</b>\\n\ud83d\udee1\ufe0f <b>Clan:</b> {clanName}\\n\ud83d\udee1\ufe0f <b>Clan Power:</b> {clanPower}\\n\ud83c\udfc6 <b>Blocks Today:</b> #{blocksWonToday} \ud83c\udfc6\\n\ud83c\udfc6 <b>Blocks This Week:</b> #{blocksWonWeek} \ud83c\udfc6\\n\ud83c\udfc6 <b>Current Rank:</b> <b>#{clanRank}</b>\\n\\n\ud83d\udc49 <a href=\"{miningUrl}\"><b>Boost Now in GoMining</b></a> <i>to maximize clan block rewards!</i>\\n\\n<b>Do Not Boost More Than You Wish To Lose!</b>\\n\\n\u23f1\ufe0f <i>(This multiplier notification expires in {expirationMinutes} minutes)</i>",
+      "victory": "\ud83c\udfc6 <b>VICTORY! CLAN WON THE BLOCK!</b> \ud83c\udfc6\\n\\n\u26a1 <b>Round:</b> #{roundNumber}\\n\ud83d\udee1\ufe0f <b>Winning Clan:</b> <b>{clanName}</b>\\n\ud83d\udee1\ufe0f <b>Clan Power:</b> <b>{clanPower}</b>\\n\ud83d\udc51 <b>MVP Block Winner:</b> <b>{winnerMemberName} with {memberPower} in power!!</b>\\n\ud83c\udfc6 <b>Blocks Today:</b> #{blocksWonToday} \ud83c\udfc6\\n\ud83c\udfc6 <b>Blocks This Week:</b> #{blocksWonWeek} \ud83c\udfc6\\n\ud83d\udcb0 BTC & GOMINING rewards in calculation for clan members!\\n\\nNext Round #{nextRoundNumber} is now underway.\\n\\n\ud83d\udea8\ud83d\udea8\ud83d\udea8\ud83d\udea8\ud83d\udea8 <i>Make sure your Gomining profile name and Telegram name match for recognition.</i>\ud83d\udea8\ud83d\udea8\ud83d\udea8\ud83d\udea8\ud83d\udea8",
+      "roundCompleted": "\ud83c\udfc1 <b>Round #{roundNumber} Completed</b>\\n\\n\u26cf\ufe0f <b>Block ID:</b> #{blockId}\\n\ud83e\udd47 <b>Block Winner Clan ID:</b> #{winnerClanId}\\n\ud83d\udee1\ufe0f <b>Our Clan:</b> {clanName} (Rank #{clanRank})\\n\\nNext Round #{nextRoundNumber} has begun.",
+      "memberJoin": "\ud83d\udc4b <b>NEW CLAN MEMBER JOINED!</b> \ud83c\udf89\\n\\n\ud83d\udee1\ufe0f <b>Clan:</b> {clanName}\\n\ud83d\udc64 <b>Miner:</b> <b>{memberName}</b>\\n\u26a1 <b>Hashrate:</b> {memberPower}\\n\ud83d\udd0b <b>Efficiency:</b> {memberEfficiency}\\n\ud83d\udc65 <b>Total Clan Size:</b> {clanSize} members\\n\\n\ud83d\udcac <i>Welcome to {clanName}! Let's build that hashrate and hunt those blocks! \u26cf\ufe0f\ud83d\ude80</i>\\n\ud83d\udcac <i>If {memberName} hasn't joined Telegram don't be afraid to send a message in game! \u26cf\ufe0f\ud83d\ude80</i>",
+      "memberLeave": "\ud83d\udeaa <b>MEMBER LEFT CLAN</b>\\n\\n\ud83d\udee1\ufe0f <b>Clan:</b> {clanName}\\n\ud83d\udc64 <b>Miner:</b> <b>{memberName}</b> (ID: <code>#{memberId}</code>)\\n\u26a1 <b>Previous Power:</b> {memberPower}\\n\ud83d\udc65 <b>Remaining Members:</b> {clanSize} members\\n\\n<i>Clan roster updated. We're sorry to see them go..</i>",
+      "memberUpgrade": "\ud83d\ude80 <b>CLAN MEMBER UPGRADE!</b> \ud83d\ude80\\n\\n\ud83d\udee1\ufe0f <b>Clan:</b> {clanName}\\n\ud83d\udc64 <b>Miner:</b> <b>{memberName}</b>\\n{upgradeDetails}\\n\\n\ud83d\udcaa <i>Clan power is growing! Huge props for the upgrade! \u26cf\ufe0f\ud83d\udd25</i>",
+      "dailyBroadcast": "\ud83c\udf05 <b>{clanName} \u2014 DAILY CLAN BRIEFING</b> \ud83d\udee1\ufe0f\\n\\n\u23f0 <b>Time:</b> {utcTime} UTC ({utcDate})\\n\ud83c\udfc6 <b>Current Rank:</b> #{clanRank}\\n\ud83d\udc65 <b>Clan Members:</b> {clanSize} miners\\n\ud83d\udee1\ufe0f <b>Clan Power:</b> <b>{clanPower}</b>\\n\ud83c\udfc6 <b>Blocks Today:</b> #{blocksWonToday} \ud83c\udfc6\\n\ud83c\udfc6 <b>Blocks This Week:</b> #{blocksWonWeek} \ud83c\udfc6\\n\\n\ud83c\udfc6 TOP CONTRIBUTORS TODAY:\\n{topContributorsToday}\\n\\n\u26a1 <i>Don't forget to hit the Service Button to maintain your discount and get extra points added on your behalf to the round you click it on!</i>\\n\\n\u26a1 <i>Keep pushing hashrate, lock in your boosts, and let's conquer those blocks today!</i>\\n\u26cf\ufe0f\ud83d\udd25 <b>Finding Freedom to the Moon! \ud83d\ude80</b>",
+      "weeklyLeaderboard": "\ud83d\udc51 <b>{clanName} \u2014 WEEKLY MVP LEADERBOARD</b> \ud83c\udfc6\\n\\n\ud83d\udcc5 <b>Rewards Week:</b> {weekStartDate} \u2013 {weekEndDate} UTC\\n\u26cf\ufe0f <b>Total Clan Blocks Won:</b> {blocksWonWeek} blocks\\n\\n\ud83c\udfc6 <b>TOP CONTRIBUTORS THIS WEEK:</b>\\n{topContributorsWeek}\\n\\n\ud83d\udcac <i>Huge congratulations to our top block hunters! Keep boosting, locking in multipliers, and powering the clan forward! \ud83d\ude80\ud83d\udd25</i>",
+      "lowestContributors": "\u26a0\ufe0f <b>CLAN REWARDS CYCLE AUDIT \u2014 LOWEST CONTRIBUTORS</b> \u26a0\ufe0f\\n\\n\ud83d\udee1\ufe0f <b>Clan:</b> {clanName} (Rank #{clanRank} | {leagueName})\\n\ud83d\udcc5 <b>Cycle Ending:</b> {weekEndDate} 00:00 UTC\\n\u26cf\ufe0f <b>Total Clan Blocks Won:</b> {blocksWonWeek} blocks\\n\ud83d\udc65 <b>Total Clan Size:</b> {clanSize} members ({clanPower})\\n\\n\ud83d\udcc9 <b>LOWEST 5 CONTRIBUTORS THIS CYCLE:</b>\\n{lowestContributorsWeek}\\n\\n\u2139\ufe0f <i>Automated pre-cycle end administrative audit delivered to Admin Diagnostic channel.</i>"
+    }
+  },
+  "roster": {
+    "caspr": {
+      "name": "Caspr",
+      "power": 286.88,
+      "efficiency": 14.94,
+      "joinDate": "Oct 25, 2026",
+      "status": "Active"
+    },
+    "dcminingwagreborn": {
+      "name": "DCmining@WAGREBORN",
+      "power": 5651.12,
+      "efficiency": 32.08,
+      "joinDate": "Nov 8, 2026",
+      "status": "Active"
+    },
+    "makaveli": {
+      "name": "Makaveli",
+      "power": 51.84,
+      "efficiency": 12.88,
+      "joinDate": "Oct 28, 2026",
+      "status": "Active"
+    },
+    "383woohoo383": {
+      "name": "383woohoo383",
+      "power": 12.11,
+      "efficiency": 15.0,
+      "joinDate": "Oct 29, 2026",
+      "status": "Active"
+    },
+    "lucath3fish": {
+      "name": "Lucath3fish",
+      "power": 8.89,
+      "efficiency": 26.42,
+      "joinDate": "Oct 28, 2026",
+      "status": "Active"
+    },
+    "8da433d940a14287b7ab73a7fc2e": {
+      "name": "8da433d9-40a1-4287-b7ab-73a7fc2e...",
+      "power": 1.38,
+      "efficiency": 15.0,
+      "joinDate": "Nov 10, 2026",
+      "status": "Active"
+    }
+  },
+  "upgradeHistory": [
+    {
+      "timestamp": "2026-11-08T07:50:00Z",
+      "member": "Lucath3fish",
+      "oldPower": 0.07,
+      "newPower": 8.89,
+      "diff": 8.82,
+      "notified": true
+    },
+    {
+      "timestamp": "2026-11-08T07:50:00Z",
+      "member": "Caspr",
+      "oldPower": 286,
+      "newPower": 286.88,
+      "diff": 0.88,
+      "notified": true
+    }
+  ],
+  "dailyLedger": {
+    "2026-11-11": {
+      "date": "2026-11-11",
+      "roundsPlayed": 0,
+      "multipliers": {
+        "4x": 0,
+        "8x": 0,
+        "16x": 0,
+        "32x": 0,
+        "64x": 0,
+        "128x": 0,
+        "256x": 0
+      },
+      "blocksWon": 0,
+      "contributors": {},
+      "briefingSent": false
+    }
+  },
+  "weeklyLedger": {
+    "cycle_2026-11-10": {
+      "cycleKey": "cycle_2026-11-10",
+      "startDate": "2026-11-10",
+      "blocksWon": 0,
+      "rankProgression": [
+        28
+      ],
+      "topContributors": {},
+      "lowestContributors": {},
+      "preCycleAuditSent": false,
+      "leaderboardSent": false
+    }
+  },
+  "multiplierHistory": [],
+  "blockHistory": [],
+  "sentMultiplierAlerts": {},
+  "alertedVictories": {},
+  "announcedMembers": {
+    "caspr": true,
+    "dcminingwagreborn": true,
+    "makaveli": true,
+    "383woohoo383": true,
+    "lucath3fish": true,
+    "8da433d940a14287b7ab73a7fc2e": true,
+    "join_count_7": true
+  },
+  "autoDeleteQueue": [],
+  "lastKnownClanBlocksWon": null,
+  "lastKnownRound": 975227,
+  "lastKnownRank": 28,
+  "diagnostics": {
+    "totalModalsDismissed": 0,
+    "totalAlertsSent": 0,
+    "totalRefreshes": 0,
+    "totalMessagesDeleted": 0,
+    "errorLogs": []
+  }
+}

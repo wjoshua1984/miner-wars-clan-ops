@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miner Wars Clan Ops</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Top Navigation Bar & Live Game Strip -->
+        <header class="app-header">
+            <div class="brand-zone">
+                <img src="../assets/icon48.png" alt="Miner Wars Clan Ops" class="brand-icon">
+                <div class="brand-text">
+                    <span class="brand-title" id="headerBrandTitle">Miner Wars Clan Ops</span>
+                    <span class="brand-sub">Clan Companion Desktop</span>
+                </div>
+            </div>
+
+            <!-- Top Switchable Tabs -->
+            <nav class="nav-tabs">
+                <button type="button" class="nav-tab active" data-tab="tab-game">🎮 Game Arena</button>
+                <button type="button" class="nav-tab" data-tab="tab-intelligence">📊 Clan Intelligence</button>
+                <button type="button" class="nav-tab" data-tab="tab-roster">👥 Roster & Upgrades</button>
+                <button type="button" class="nav-tab" data-tab="tab-raffles">🎟️ Raffles</button>
+                <button type="button" class="nav-tab" data-tab="tab-telegram">📡 Telegram & Topics</button>
+                <button type="button" class="nav-tab" data-tab="tab-diagnostics">🛡️ Self-Diagnosis</button>
+                <button type="button" id="btnOpenSetupGuide" class="nav-tab" style="color:#F0B90B;">📖 Setup Guide</button>
+            </nav>
+
+            <!-- Minimal Live Telemetry Strip -->
+            <div class="header-status-strip">
+                <span class="status-pill rank-pill" id="headerRank">Syncing...</span>
+                <span class="status-pill round-pill" id="headerRound">Syncing...</span>
+                <span class="status-pill mult-pill" id="headerMult">Syncing...</span>
+                <button type="button" class="status-pill" id="headerLoggedOutPill" style="display:none;background:#dc2626;color:#fff;border:1px solid #f87171;cursor:pointer;font-weight:700;" title="Click to open Game Arena and sign back in">🚨 Signed Out</button>
+                <span class="status-pill clock-pill" id="headerUtcClock">00:00:00 UTC</span>
+            </div>
+        </header>
+
+        <!-- Main Tab Panes Container -->
+        <main class="app-body">
+            <!-- TAB 1: GAME ARENA (Occupied by Electron BrowserView) -->
+            <section id="tab-game" class="tab-pane active game-pane">
+                <div class="game-view-overlay">
+                    <div class="game-loading-state">
+                        <div class="spinner"></div>
+                        <h3>GoMining Arena Live Stream Connected</h3>
+                        <p>The interactive GoMining arena view is actively rendering. Auto-clicker and network packet sniffers are running.</p>
+                        <button type="button" id="btnReloadGameView" class="btn-secondary">🔄 Reload Game View</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: CLAN INTELLIGENCE & ODDS -->
+            <section id="tab-intelligence" class="tab-pane">
+                <div class="dashboard-grid">
+                    <!-- Daily Window Card (00:00 - 00:00 UTC) -->
+                    <div class="card metric-card">
+                        <div class="card-header">
+                            <h3 class="card-title">🌅 Daily Ledger (00:00 – 00:00 UTC)</h3>
+                            <span class="badge badge-green">Today Active</span>
+                        </div>
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-label">Blocks Won Today</span>
+                                <strong class="metric-val text-gold" id="dailyBlocksWon">0</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Rounds Played</span>
+                                <strong class="metric-val" id="dailyRoundsPlayed">0</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">High Multipliers</span>
+                                <strong class="metric-val text-green" id="dailyHighMults">0</strong>
+                            </div>
+                        </div>
+                        <div class="card-footer-note">Next Daily Briefing: End of Day at 23:50 UTC (Daily Accomplishments & MVP Recap)</div>
+                    </div>
+
+                    <!-- Weekly Rewards Cycle Card (Tue - Tue UTC) -->
+                    <div class="card metric-card">
+                        <div class="card-header">
+                            <h3 class="card-title">👑 Weekly Cycle (Tue – Tue UTC)</h3>
+                            <span class="badge badge-purple">Cycle Active</span>
+                        </div>
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-label">Total Blocks This Week</span>
+                                <strong class="metric-val text-gold" id="weeklyBlocksWon">0</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">League Division</span>
+                                <strong class="metric-val" id="weeklyLeague">Syncing Division...</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Active Clan Power</span>
+                                <strong class="metric-val text-green" id="weeklyPower">— TH/s</strong>
+                            </div>
+                        </div>
+                        <div class="card-footer-note">Pre-Cycle Audit: Monday at 22:00 UTC (Admin Channel)</div>
+                    </div>
+
+                    <!-- Real-Time Live Arena Odds & Pool Telemetry (Synced with Telegram Live Dashboard) -->
+                    <div class="card full-width-card">
+                        <div class="card-header">
+                            <h3 class="card-title">🎯 Live Arena Odds &amp; Pool Telemetry</h3>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <span class="badge badge-purple" id="poolScopeBadge">P75 + Live</span>
+                                <span class="badge badge-gold" id="activeOddsPill">1x Standard Round</span>
+                            </div>
+                        </div>
+                        <div class="odds-display-container" style="flex-wrap: wrap; align-items: stretch;">
+                            <!-- Left: Dual Odds Gauges + 10-Block Sweet-Spot Bar + Pool Pace -->
+                            <div style="display: flex; flex-direction: column; gap: 14px; min-width: 265px; justify-content: center;">
+                                <div style="display: flex; gap: 16px; align-items: center;">
+                                    <div class="odds-circle" style="border-color: #F7931A; background: rgba(247, 147, 26, 0.08); flex-shrink: 0;">
+                                        <div class="odds-percentage" style="color: #F7931A;" id="liveGameOdds">—</div>
+                                        <div class="odds-caption" style="text-align: center;">🎮 Live In-Game</div>
+                                    </div>
+                                    <div class="odds-circle" style="border-color: #0ECB81; background: rgba(14, 203, 129, 0.08); flex-shrink: 0;">
+                                        <div class="odds-percentage text-green" id="liveLearnedOdds">—</div>
+                                        <div class="odds-caption" style="text-align: center;" id="liveLearnedCaption">🧠 vs 1x Pool</div>
+                                    </div>
+                                </div>
+
+                                <!-- 10-Block Sweet-Spot Progress Bar -->
+                                <div style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 8px; padding: 10px 12px;">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px;">
+                                        <div id="sweetSpotBarBlocks" style="display: flex; gap: 4px; align-items: center;"></div>
+                                        <strong id="sweetSpotBarLabel" style="font-size: 12px; color: #EAECEF;">— / 100%</strong>
+                                    </div>
+                                    <div id="poolPaceLine" style="font-size: 12px; color: #848E9C; display: flex; align-items: center; gap: 6px;">
+                                        <span>⚪</span><span>Pool Pace: Sampling opening...</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Live Telemetry Breakdown -->
+                            <div class="odds-breakdown" style="min-width: 300px; flex: 1;">
+                                <div class="odds-row">
+                                    <span>Live Clan Points (PPS):</span>
+                                    <strong id="oddsLivePps" class="text-green">— PPS</strong>
+                                </div>
+                                <div class="odds-row">
+                                    <span>Active Round Timer:</span>
+                                    <strong id="oddsRoundTimer">—</strong>
+                                </div>
+                                <div class="odds-row">
+                                    <span>Clan Base Hashrate:</span>
+                                    <strong id="oddsEffectivePower">— TH/s</strong>
+                                </div>
+                                <div class="odds-row">
+                                    <span>Round Win Multiplier:</span>
+                                    <strong id="oddsCurrentMultiplier">1x Standard Round</strong>
+                                </div>
+                                <div class="odds-row">
+                                    <span>Estimated League Pool:</span>
+                                    <strong id="oddsEstPool">—</strong>
+                                </div>
+                                <p class="helper-text" id="oddsTelemetryNote">Live GoMining odds update with in-round spell casts &amp; PPS, synced directly with the Telegram Live Arena Dashboard.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase 3: Pool, Targets & Boost Advisor (Synced with Telegram Live Dashboard) -->
+                    <div class="card full-width-card" id="spellAdvisorCard" style="border-left: 3px solid #F7931A;">
+                        <div class="card-header">
+                            <h3 class="card-title">📊 Pool, Targets &amp; Boost Advisor</h3>
+                            <span class="badge" id="advisorModeBadge">Conserve Mode</span>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-top: 4px;">
+                            <div style="flex: 1; min-width: 260px;">
+                                <p id="advisorDirectiveText" style="margin: 0 0 6px 0; color: #EAECEF; font-size: 13px;">🛡️ 1x Conserve Mode: Ideal to conserve spells, optional to boost.</p>
+                                <div id="advisorPlaybookBanner" style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 6px; padding: 7px 10px; margin: 0 0 8px 0; font-size: 12px; color: #EAECEF;">🛡️ <strong id="advisorPlaybookSignal">Conserve</strong> — <span id="advisorPlaybookMix" style="color: #848E9C;">Calculating PPS gap...</span></div>
+                                <div id="advisorSpellRow" style="display: none; align-items: center; gap: 10px; margin: 6px 0 8px 0;"><span id="advisorSpellLabel" style="font-size: 11px; font-weight: 700; color: #F7931A; text-transform: uppercase; letter-spacing: 0.5px;"></span><img id="advisorSpellImg" src="" alt="Recommended Spells" style="height: 36px; width: auto; display: block;"></div>
+                                <div id="advisorRivalsRow" style="font-size: 12px; color: #848E9C; margin-top: 6px;">🏆 <strong style="color: #EAECEF;">League Rivals:</strong> <span id="advisorRivalsText">Collecting weekly cycle block winners...</span></div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(3, minmax(150px, 1fr)); gap: 10px; flex: 1.2; min-width: 460px;">
+                                <div style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 6px; padding: 8px 12px;">
+                                    <div style="font-size: 11px; color: #848E9C;">Live Clan PPS</div>
+                                    <strong id="advisorLivePps" style="font-size: 14px; color: #0ECB81;">— PPS</strong>
+                                    <div id="advisorTargetPpsSub" style="font-size: 11px; color: #848E9C; margin-top: 2px;">Target: —</div>
+                                </div>
+                                <div style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 6px; padding: 8px 12px;">
+                                    <div style="font-size: 11px; color: #848E9C;">≥50% Win Target</div>
+                                    <strong id="advisorTarget50Pps" style="font-size: 14px; color: #F7931A;">— PPS</strong>
+                                    <div id="advisorTarget50Delta" style="font-size: 11px; color: #848E9C; margin-top: 2px;">—</div>
+                                </div>
+                                <div style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 6px; padding: 8px 12px;">
+                                    <div style="font-size: 11px; color: #848E9C;">≥80% Win Target</div>
+                                    <strong id="advisorTarget80Pps" style="font-size: 14px; color: #EAECEF;">— PPS</strong>
+                                    <div id="advisorTarget80Delta" style="font-size: 11px; color: #848E9C; margin-top: 2px;">—</div>
+                                </div>
+                                <div style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 6px; padding: 8px 12px;">
+                                    <div style="font-size: 11px; color: #848E9C;">Boost EV (+1M PPS)</div>
+                                    <strong id="advisorBoostEv" style="font-size: 14px; color: #0ECB81;">—</strong>
+                                    <div id="advisorBoostNetEv" style="font-size: 11px; color: #848E9C; margin-top: 2px;">Per 1M PPS boost</div>
+                                </div>
+                                <div style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 6px; padding: 8px 12px;">
+                                    <div style="font-size: 11px; color: #848E9C;" id="advisorTierHitLabel">Tier Hit Rate</div>
+                                    <strong id="advisorTierHitVal" style="font-size: 13px; color: #EAECEF;">Collecting...</strong>
+                                    <div id="advisorTierHitSub" style="font-size: 11px; color: #848E9C; margin-top: 2px;">Actual win rate</div>
+                                </div>
+                                <div style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 6px; padding: 8px 12px;">
+                                    <div style="font-size: 11px; color: #848E9C;">History Sweet Spot</div>
+                                    <strong id="advisorSweetSpot" style="font-size: 13px; color: #0ECB81;">Collecting...</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase 4: Tactical Edge & Timing Intelligence Card -->
+                    <div class="card full-width-card" id="tacticalEdgeCard" style="border-left: 3px solid #0ECB81;">
+                        <div class="card-header">
+                            <h3 class="card-title">🧭 Tactical Edge &amp; Timing Intelligence</h3>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <span class="badge badge-purple" id="teHeaderWhaleBadge">Normal Pool Cycle</span>
+                                <span class="badge badge-green">Live Synced (1.5s)</span>
+                            </div>
+                        </div>
+
+                        <!-- Top Row: 3 Live Round Signals -->
+                        <div style="display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px;">
+                            <div style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 8px; padding: 12px 14px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; color: #848E9C; text-transform: uppercase; font-weight: 600;">
+                                    <span>⚡ Power vs. Instant Split</span>
+                                    <span class="badge badge-gold" id="teTimingPhaseBadge">Early (0–5m)</span>
+                                </div>
+                                <div id="teTimingRec" style="font-size: 15px; font-weight: 700; color: #0ECB81; margin-bottom: 4px;">⚡ Use Power / Echo (+PPS)</div>
+                                <div id="teTimingDesc" style="font-size: 12px; color: #848E9C;">Early window: +PPS spells compound across remaining block time.</div>
+                            </div>
+
+                            <div style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 8px; padding: 12px 14px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; color: #848E9C; text-transform: uppercase; font-weight: 600;">
+                                    <span>🤝 Clan Pile-On Signal</span>
+                                    <span class="badge" id="tePileOnBadge">0 Boosting</span>
+                                </div>
+                                <div id="tePileOnVal" style="font-size: 15px; font-weight: 700; color: #EAECEF; margin-bottom: 4px;">🛡️ Conserve / Solo Risk</div>
+                                <div id="tePileOnDesc" style="font-size: 12px; color: #848E9C;">No clan boosts detected yet this round.</div>
+                            </div>
+
+                            <div style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 8px; padding: 12px 14px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; color: #848E9C; text-transform: uppercase; font-weight: 600;">
+                                    <span>🐋 Post-Whale Hangover</span>
+                                    <span class="badge badge-purple" id="teWhaleAgoBadge">Tracking</span>
+                                </div>
+                                <div id="teWhaleVal" style="font-size: 15px; font-weight: 700; color: #EAECEF; margin-bottom: 4px;">✅ Normal Pool Cycle</div>
+                                <div id="teWhaleDesc" style="font-size: 12px; color: #848E9C;">Monitoring for 16x+ whale wars to detect post-war cooldowns.</div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Row: Boosted vs Conserve ROI + 24h UTC Pool Heatmap -->
+                        <div style="display: grid; grid-template-columns: 1.15fr 1.35fr; gap: 12px;">
+                            <div style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 8px; padding: 12px 14px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; color: #848E9C; text-transform: uppercase; font-weight: 600;">
+                                    <span>📈 Boosted vs. Conserve ROI</span>
+                                    <span>Actual Win Rate</span>
+                                </div>
+                                <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px;">
+                                    <thead>
+                                        <tr style="color: #848E9C; font-size: 11px; border-bottom: 1px solid #2B313A;">
+                                            <th style="text-align: left; padding: 5px 6px;">Mult</th>
+                                            <th style="text-align: left; padding: 5px 6px;">Boosted</th>
+                                            <th style="text-align: left; padding: 5px 6px;">Conserve</th>
+                                            <th style="text-align: left; padding: 5px 6px;">Verdict</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="teRoiTableBody">
+                                        <tr><td colspan="4" style="padding: 8px 6px; color: #848E9C;">Collecting round boost telemetry...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div style="background: #0B0E11; border: 1px solid #2B313A; border-radius: 8px; padding: 12px 14px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; color: #848E9C; text-transform: uppercase; font-weight: 600;">
+                                    <span>🕒 24h UTC Pool Heatmap</span>
+                                    <span id="teHeatmapNow">Now: 00:00 UTC</span>
+                                </div>
+                                <div style="font-size: 12px; color: #848E9C; margin-bottom: 8px;">Average pool size by UTC hour over the trailing 7 days.</div>
+                                <div id="teHeatmapGrid" style="display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px;"></div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 11px; color: #848E9C;">
+                                    <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#0ECB81;margin-right:4px;"></span>Quiet (&lt;15M) &nbsp;<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#F7931A;margin-right:4px;"></span>Moderate (15–25M) &nbsp;<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#F6465D;margin-right:4px;"></span>Whale (&gt;25M)</span>
+                                    <span id="teHeatmapSummary">Best: Collecting... • Peak: Collecting...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Block Wins & Multiplier Tracker (Learning Engine) -->
+                    <div class="card full-width-card">
+                        <div class="card-header">
+                            <h3 class="card-title">🔥 Block Win & Multiplier History (All League & Clan Wins)</h3>
+                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                <button type="button" id="btnFilterAllBlocks" class="btn-secondary" style="font-size: 11px; padding: 4px 8px; font-weight: bold; background: #2481CC; color: #fff;">🌐 All League Blocks</button>
+                                <button type="button" id="btnFilterGroupClan" class="btn-secondary" style="font-size: 11px; padding: 4px 8px; font-weight: bold;">📂 Group by Clan</button>
+                                <button type="button" id="btnFilterClanBlocks" class="btn-secondary" style="font-size: 11px; padding: 4px 8px; font-weight: bold;">🏆 My Clan Only</button>
+                                <select id="blockHistorySortSelect" style="font-size: 11px; padding: 4px 8px; background: #0B0E11; color: #EAECEF; border: 1px solid #2B313A; border-radius: 6px;">
+                                    <option value="round_desc">Sort: Latest Round</option>
+                                    <option value="mult_desc">Sort: Highest Multiplier</option>
+                                    <option value="wins_desc">Sort: Most Clan Wins</option>
+                                    <option value="clan_asc">Sort: Clan Name (A–Z)</option>
+                                </select>
+                                <button type="button" id="btnToggleAllClans" class="btn-secondary" style="font-size: 11px; padding: 4px 8px; display: none;">↕ Expand / Minimize All</button>
+                                <button type="button" id="btnToggleManualBlockForm" class="btn-secondary" style="font-size: 11px; padding: 4px 10px; border-color: #0ECB81; color: #0ECB81;">🔍 Recover Missed Win</button>
+                                <button type="button" id="btnSyncHistory" class="btn-secondary" style="font-size: 11px; padding: 4px 10px;">📜 Sync History</button>
+                                <span class="badge badge-green" id="totalBlocksLearnedBadge">Learning Active</span>
+                            </div>
+                        </div>
+                        <div id="manualBlockWinPanel" style="display: none; background: #0B0E11; border: 1px solid #2B313A; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                            <div style="font-size: 12px; font-weight: 700; color: #0ECB81; margin-bottom: 6px;">🔍 Verify &amp; Recover Missed Block from GoMining History</div>
+                            <div style="font-size: 11px; color: #848E9C; margin-bottom: 10px;">Enter the missed Round #. The app will scroll GoMining History, verify your clan won it, and pull the official multiplier, MVP, duration, and BTC estimate.</div>
+                            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                                <input type="number" id="manualBlockRoundInput" placeholder="Round # (e.g. 978520)" style="width: 190px; padding: 6px 10px; background: #181A20; color: #EAECEF; border: 1px solid #2B313A; border-radius: 6px; font-size: 12px;">
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:#B7BDC6;cursor:pointer;"><input type="checkbox" id="manualBlockCountLedger" checked> Count toward Today &amp; Weekly Ledger</label>
+                                <label style="display:flex;align-items:center;gap:5px;font-size:11px;color:#B7BDC6;cursor:pointer;"><input type="checkbox" id="manualBlockCountRaffle" checked> Credit Active MVP Raffle</label>
+                                <div style="margin-left:auto; display:flex; gap:8px;">
+                                    <button type="button" id="btnCancelManualBlock" class="btn-secondary" style="font-size:11px;padding:5px 10px;">Cancel</button>
+                                    <button type="button" id="btnSaveManualBlock" class="btn-primary" style="font-size:11px;padding:5px 12px;background:#0ECB81;color:#0B0E11;font-weight:700;">Verify &amp; Import</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive" style="margin-top: 10px;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Round #</th>
+                                        <th>Multiplier</th>
+                                        <th>Winning Clan (Icon 2)</th>
+                                        <th>Winning Person / MVP (Icon 1)</th>
+                                        <th>Active Duration</th>
+                                        <th>Block Rewards</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="blockHistoryTableBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: CLAN ROSTER & UPGRADES -->
+            <section id="tab-roster" class="tab-pane">
+                <div class="dashboard-grid">
+                    <div class="card full-width-card">
+                        <div class="card-header">
+                            <h3 class="card-title" id="rosterCardTitle">👥 Verified Clan Roster</h3>
+                            <button type="button" id="btnSyncRosterDesktop" class="btn-primary">⚡ Sync Roster Now</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="rosterTable">
+                                <thead>
+                                    <tr>
+                                        <th>Miner</th>
+                                        <th>Hashrate (TH/s)</th>
+                                        <th>Efficiency (W/TH)</th>
+                                        <th>Clan Share</th>
+                                        <th>Est. Sats / Block</th>
+                                        <th>Weekly MVPs</th>
+                                        <th>Join Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rosterTableBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Upgrade History Ledger -->
+                    <div class="card full-width-card">
+                        <div class="card-header">
+                            <h3 class="card-title">🚀 Hashrate Upgrade Ledger</h3>
+                            <span class="badge badge-green">Verified History</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp (UTC)</th>
+                                        <th>Member</th>
+                                        <th>Previous Power</th>
+                                        <th>New Power</th>
+                                        <th>Hashrate Boost</th>
+                                        <th>Telegram Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="upgradeHistoryBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: TELEGRAM & TOPICS -->
+            <section id="tab-telegram" class="tab-pane">
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <h3 class="card-title">💳 License &amp; Plan</h3>
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                            <span style="font-size:13px;color:#848E9C;">Active Tier:</span>
+                            <span id="licenseTierBadge" style="font-weight:700;padding:3px 10px;border-radius:12px;background:#2B313A;color:#0ECB81;font-size:12px;">FREE</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="licenseKeyInput">License Key</label>
+                            <div style="display:flex;gap:8px;">
+                                <input type="text" id="licenseKeyInput" placeholder="PRO-XXXX-XXXX-XXXX" style="flex:1;">
+                                <button type="button" id="btnVerifyLicense" class="btn-primary" style="font-size:12px;">Verify</button>
+                                <button type="button" id="btnUpgradeLicense" style="font-size:12px;background:#0ECB81;color:#0B0E11;border:none;border-radius:6px;padding:0 10px;font-weight:700;cursor:pointer;">Upgrade</button>
+                            </div>
+                            <small id="licenseStatusHint" class="helper-text">Freemium: 1x–8x alerts, Desktop Arena, Partner Spotlight footers.</small>
+                        </div>
+                        <div class="form-group" style="margin-top:10px;">
+                            <label for="clanReferralUrlInput">Pro Clan Referral Link (every 5 messages)</label>
+                            <input type="text" id="clanReferralUrlInput" placeholder="https://app.gomining.com/miner-wars/pool/...">
+                        </div>
+                    </div>
+                                        <div class="card">
+                        <h3 class="card-title">🗑️ Multiplier Auto-Cleanup</h3>
+                        <div class="form-group" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <div>
+                                <label for="autoDeleteMultipliersInput" style="font-weight: 600; color: #EAECEF; margin-bottom: 0;">Auto-Delete Expired Multiplier Alerts</label>
+                                <small class="helper-text" style="display: block;">Deletes multiplier messages from Telegram after specified time</small>
+                            </div>
+                            <input type="checkbox" id="autoDeleteMultipliersInput" checked style="width: 20px; height: 20px; accent-color: #0ECB81; cursor: pointer;">
+                        </div>
+                        <div class="form-group">
+                            <label for="expirationMinutesInput">Expiration Lifespan (Minutes)</label>
+                            <div class="form-group" style="margin-top: 10px;"><label>📅 Daily Clan Briefing Time (UTC)</label><input type="text" id="dailyScheduleTimeInput" class="form-input" value="23:50" placeholder="23:50" style="width: 100px; padding: 6px 10px; background: #0B0E11; border: 1px solid #2B313A; color: #EAECEF; border-radius: 6px; font-weight: bold;"><span class="helper-text" style="display: block; margin-top: 4px;">Dispatches at end of day (23:50 UTC) with full daily blocks won before 00:00 UTC rollover.</span></div><input type="number" id="expirationMinutesInput" value="15" min="1" max="1440">
+                            <small class="helper-text">Default: 15 minutes. If round is still active after expiration, a fresh alert will automatically resend.</small>
+                        </div>
+                        <div class="form-group" style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #2B313A;">
+                            <label style="font-weight: 600; color: #EAECEF; display: block; margin-bottom: 6px;">🚨 Monitored Multiplier Alerts</label>
+                            <div id="multiplierCheckboxes" style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#EAECEF;cursor:pointer;"><input type="checkbox" class="mult-alert-cb" value="1" style="accent-color:#F7931A;"> 1x</label>
+                                <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#EAECEF;cursor:pointer;"><input type="checkbox" class="mult-alert-cb" value="2" style="accent-color:#F7931A;"> 2x</label>
+                                <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#EAECEF;cursor:pointer;"><input type="checkbox" class="mult-alert-cb" value="4" checked style="accent-color:#F7931A;"> 4x</label>
+                                <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#EAECEF;cursor:pointer;"><input type="checkbox" class="mult-alert-cb" value="8" checked style="accent-color:#F7931A;"> 8x</label>
+                                <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#EAECEF;cursor:pointer;"><input type="checkbox" class="mult-alert-cb" value="16" checked style="accent-color:#F7931A;"> 16x</label>
+                                <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#EAECEF;cursor:pointer;"><input type="checkbox" class="mult-alert-cb" value="32" checked style="accent-color:#F7931A;"> 32x</label>
+                                <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#EAECEF;cursor:pointer;"><input type="checkbox" class="mult-alert-cb" value="64" checked style="accent-color:#F7931A;"> 64x</label>
+                                <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#EAECEF;cursor:pointer;"><input type="checkbox" class="mult-alert-cb" value="128" checked style="accent-color:#F7931A;"> 128x</label>
+                                <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#EAECEF;cursor:pointer;"><input type="checkbox" class="mult-alert-cb" value="256" checked style="accent-color:#F7931A;"> 256x</label>
+                            </div>
+                            <small class="helper-text">Select which round multipliers trigger live Telegram alerts.</small>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">📌 Live Telegram Odds Dashboard (In-Place Edit)</h3>
+                        <p class="helper-text" style="margin-bottom: 10px;">Sends one static message and edits it in place every 20s with live odds, PPS targets, and blocks won—no chat spam.</p>
+                        <div class="form-group">
+                            <label for="liveDashDestSelect">Dashboard Destination</label>
+                            <select id="liveDashDestSelect">
+                                <option value="adminDiagnostics">Admin Diagnostics</option>
+                                <option value="warzone">Warzone Channel</option>
+                                <option value="minerWarsUpdates">Miner Wars Updates</option>
+                                <option value="generalChat">General Chat</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;">
+                            <label style="margin:0;">Auto-Update In-Place (20s)</label>
+                            <input type="checkbox" id="liveDashEnabledCb" style="width:18px;height:18px;accent-color:#0ECB81;cursor:pointer;">
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+                            <button type="button" id="btnLaunchLiveDash" class="btn-primary" style="font-size:12px;">📌 Launch / Reset Live Message</button>
+                            <span id="liveDashStatusText" class="helper-text">Not launched yet</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">🧭 Live Tactical Edge Card (In-Place Edit)</h3>
+                        <p class="helper-text" style="margin-bottom: 10px;">Sends a second live-updating Telegram card with Timing Split, Clan Pile-On, Whale Hangover, Boosted ROI, and 24h UTC Heatmap.</p>
+                        <div class="form-group">
+                            <label for="tacticalEdgeDestSelect">Tactical Edge Destination</label>
+                            <select id="tacticalEdgeDestSelect">
+                                <option value="warzone">Warzone Channel</option>
+                                <option value="adminDiagnostics">Admin Diagnostics</option>
+                                <option value="minerWarsUpdates">Miner Wars Updates</option>
+                                <option value="generalChat">General Chat</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;">
+                            <label style="margin:0;">Auto-Update In-Place (25s)</label>
+                            <input type="checkbox" id="tacticalEdgeEnabledCb" style="width:18px;height:18px;accent-color:#0ECB81;cursor:pointer;">
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+                            <button type="button" id="btnLaunchTacticalEdge" class="btn-primary" style="font-size:12px;">🧭 Launch / Reset Tactical Edge Card</button>
+                            <span id="tacticalEdgeStatusText" class="helper-text">Not launched yet</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">🤖 Clan & Telegram Bot Setup</h3>
+                        <div class="form-group">
+                            <label for="clanNameInput">Clan Name</label>
+                            <input type="text" id="clanNameInput" placeholder="e.g. Your Clan Name">
+                        </div>
+                        <div class="form-group">
+                            <label for="clanIdInput">GoMining Clan ID</label>
+                            <input type="text" id="clanIdInput" placeholder="e.g. 12345 (from /miner-wars/pool/12345)">
+                        </div>
+                        <div class="form-group">
+                            <label for="botTokenInput">Bot API Token</label>
+                            <input type="password" id="botTokenInput" placeholder="1234567890:ABCdefGHIjklMNOpqrsTUVwxyz">
+                        </div>
+                        <div class="form-group">
+                            <label for="adminChatInput">Admin Diagnostics Chat ID</label>
+                            <input type="text" id="adminChatInput" placeholder="e.g. 123456789 (your Telegram User ID)">
+                            <small class="helper-text">Private chat receiving lowest contributors audit & system health alerts.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="sheetWebhookInput">Google Sheet Tracker Webhook URL (Optional)</label>
+                            <input type="text" id="sheetWebhookInput" placeholder="e.g. https://script.google.com/macros/s/.../exec">
+                            <small class="helper-text">Optional Google Apps Script Web App URL for logging diagnostics & screenshots to your own Google Sheet.</small>
+                        </div>
+                        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div>
+                                <label for="evBlockGmt1xInput">Avg 1x Block Reward (GMT)</label>
+                                <input type="number" id="evBlockGmt1xInput" step="0.1" min="0" placeholder="10">
+                            </div>
+                            <div>
+                                <label for="evGmtPer1mPpsInput">Spell Cost (GMT / 1M PPS)</label>
+                                <input type="number" id="evGmtPer1mPpsInput" step="0.1" min="0" placeholder="1.5">
+                            </div>
+                        </div>
+                        <button type="button" id="btnSaveTelegramAuth" class="btn-secondary">Save Credentials</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">📡 4 Channel / Topic Connections</h3>
+                        <div class="form-group">
+                            <label for="minerWarsTopicInput">✅ Miner Wars Updates URL</label>
+                            <input type="text" id="minerWarsTopicInput" placeholder="e.g. https://t.me/YourClanGroup/216 or @YourClanChannel">
+                        </div>
+                        <div class="form-group">
+                            <label for="generalChatTopicInput"># General Chat URL</label>
+                            <input type="text" id="generalChatTopicInput" placeholder="e.g. https://t.me/YourClanGroup">
+                        </div>
+                        <div class="form-group">
+                            <label for="warzoneTopicInput">🔥 WARZONE URL</label>
+                            <input type="text" id="warzoneTopicInput" placeholder="e.g. https://t.me/YourClanGroup/218">
+                        </div>
+                        <div class="form-group">
+                            <label for="soloEarningsTopicInput">⛏️ Daily Solo Estimated Earnings Report URL</label>
+                            <input type="text" id="soloEarningsTopicInput" placeholder="e.g. https://t.me/YourClanGroup/885">
+                        </div>
+                        <button type="button" id="btnSaveChannelConnections" class="btn-secondary" style="margin-bottom: 12px;">Save Channel Connections</button>
+
+                        <div class="test-row">
+                            <select id="testChannelSelect" class="form-select">
+                                <option value="minerWarsUpdates">Test: Miner Wars Updates</option>
+                                <option value="generalChat">Test: General Chat</option>
+                                <option value="warzone">Test: WARZONE</option>
+                                <option value="soloEarnings">Test: Daily Solo Estimated Earnings Report</option>
+                                <option value="adminDiagnostics">Test: Admin Diagnostics Channel</option>
+                            </select>
+                            <button type="button" id="btnRunChannelTest" class="btn-primary">✈️ Send Test</button>
+                        </div>
+                    </div>
+
+                    <!-- Alert Tracking & Lifecycle Card (Circled Quadrant) -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📊 Alert Tracking & Lifecycle</h3>
+                            <span class="badge badge-green">Auto-Sync Active</span>
+                        </div>
+                        <div class="metrics-row" style="margin-top: 10px;">
+                            <div class="metric-item">
+                                <span class="metric-label">Alerts Broadcast</span>
+                                <strong class="metric-val text-green" id="tgStatAlertsSent">0</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Waiting to Expire</span>
+                                <strong class="metric-val text-gold" id="tgStatQueueCount">0 items</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Expired & Cleared</span>
+                                <strong class="metric-val text-purple" id="tgStatMessagesDeleted">0</strong>
+                            </div>
+                        </div>
+                        <div class="stat-row" style="margin-top: 14px; padding-top: 10px; border-top: 1px solid #2B313A; display: flex; justify-content: space-between; font-size: 13px;">
+                            <span style="color: #848E9C;">"Continue game" Modals Auto-Dismissed:</span>
+                            <strong id="tgStatModalsDismissed" style="color: #EAECEF;">0</strong>
+                        </div>
+                        <div class="stat-row" style="margin-top: 8px; display: flex; justify-content: space-between; font-size: 13px;">
+                            <span style="color: #848E9C;">Auto-Delete Check Interval:</span>
+                            <span style="color: #0ECB81; font-weight: 600;">Active (10s background cycle)</span>
+                        </div>
+                    </div>
+
+                    <div class="card full-width-card">
+                        <div class="card-header">
+                            <h3 class="card-title">💬 Message Customizer & Topic Routing</h3>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <select id="activeTemplateKeySelect" class="form-select">
+                                    <option value="multiplier">🚨 Multiplier Alert</option>
+                                    <option value="victory">🏆 Clan Won Block</option>
+                                    <option value="roundCompleted">🏁 Round Finished</option>
+                                    <option value="memberJoin">👋 Member Joined</option>
+                                    <option value="memberLeave">🚪 Member Left</option>
+                                    <option value="memberUpgrade">🚀 Member Upgrade</option>
+                                    <option value="dailyBroadcast">📅 Daily Scheduled Broadcast</option>
+                                    <option value="weeklyLeaderboard">👑 Weekly Top Contributors</option>
+                                    <option value="lowestContributors">⚠️ Lowest Contributors (Admin)</option>
+                                    <option value="blockEquity">📊 Block Equity Report</option>
+                                    <option value="soloDailyEstimate">⛏️ Daily Solo Estimate</option>
+                                    <option value="soloWeeklyEstimate">🏆 Weekly Solo Estimate</option>
+                                    <option value="recruitmentPost">📢 Daily Recruitment Post</option>
+                                    <option value="btcNetworkHeartbeat">💓 BTC Network Heartbeat</option>
+                                    <option value="gmtTokenomicsHeartbeat">💎 GOMINING Tokenomics Heartbeat</option>
+                                </select>
+
+                                <select id="activeTemplateDestSelect" class="form-select">
+                                    <option value="minerWarsUpdates">✅ Miner Wars Updates</option>
+                                    <option value="generalChat"># General Chat</option>
+                                    <option value="warzone">🔥 WARZONE</option>
+                                    <option value="soloEarnings">⛏️ Daily Solo Estimated Earnings Report</option>
+                                    <option value="adminDiagnostics">🛡️ Admin Diagnostics Channel</option>
+                                </select>
+
+                                <button type="button" id="btnTestCurrentTemplate" class="btn-secondary">Test Send Alert</button>
+                                <button type="button" id="btnTestVictoryAlert" class="btn-primary" style="background: #F7931A; color: #000; font-weight: bold; margin-left: 8px;">🏆 Fire Live Victory Test</button>
+                            </div>
+                        </div>
+
+                                                <textarea id="activeTemplateTextarea" class="code-editor" rows="8"></textarea>
+                        
+                        <!-- Telegram HTML Live Preview Card -->
+                        <div class="telegram-preview-card">
+                            <div class="preview-header">
+                                <span class="preview-title">📱 Telegram Live Preview</span>
+                                <span class="preview-target-badge" id="previewTargetBadge">Destination: Miner Wars Updates</span>
+                            </div>
+                            <div id="templatePreviewRender" class="telegram-preview-bubble"></div>
+                        </div>
+
+                        <div class="card-actions" style="margin-top: 14px;">
+                            <button type="button" id="btnSaveAllTemplates" class="btn-primary">💾 Save All Template Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- TAB 6: TWO-TIER RAFFLE SYSTEM -->
+            <section id="tab-raffles" class="tab-pane">
+                <div class="dashboard-grid">
+                    <!-- Launch & Active Raffles -->
+                    <div class="card">
+                        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+                            <h3 class="card-title">🎟️ Launch Clan Raffle (Max 2 Concurrent)</h3>
+                            <span class="badge badge-green" id="raffleActiveCountBadge">0 / 2 Active</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="raffleTitleInput">Raffle Title (Optional)</label>
+                            <input type="text" id="raffleTitleInput" placeholder="e.g. Weekly MVP Push or Monthly Upgrade Raffle">
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="form-group">
+                                <label for="raffleTypeSelect">Raffle Type</label>
+                                <select id="raffleTypeSelect" class="form-select">
+                                    <option value="mvp">🏆 MVP (Block Wins)</option>
+                                    <option value="upgrades">⚡ TH Upgrades (Configurable TH/Ticket)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="raffleCadenceSelect">Cadence</label>
+                                <select id="raffleCadenceSelect" class="form-select">
+                                    <option value="weekly">📅 Weekly (Miner Wars Cycle)</option>
+                                    <option value="monthly">🗓️ Monthly</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="form-group" id="raffleMvpScoringGroup">
+                                <label for="raffleMvpScoringSelect">MVP Scoring Mode</label>
+                                <select id="raffleMvpScoringSelect" class="form-select">
+                                    <option value="flat">1 Block = 1 Ticket (All Multipliers Equal)</option>
+                                    <option value="weighted">Weighted by Multiplier (4x = 4 Tickets)</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="raffleThPerTicketGroup" style="display:none;">
+                                <label for="raffleThPerTicketInput">TH Per Ticket (Whole TH)</label>
+                                <input type="number" id="raffleThPerTicketInput" min="1" step="1" value="1" placeholder="e.g. 1, 5, 10">
+                            </div>
+                            <div class="form-group">
+                                <label for="raffleWinnerCountSelect">Winners</label>
+                                <select id="raffleWinnerCountSelect" class="form-select">
+                                    <option value="1">🥇 1 Winner</option>
+                                    <option value="2">🥈 Podium (Top 2 Winners)</option>
+                                    <option value="3">🥉 Podium (Top 3 Winners)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="form-group">
+                                <label for="rafflePrizeTypeSelect">Prize Type</label>
+                                <select id="rafflePrizeTypeSelect" class="form-select">
+                                    <option value="gmt">🪙 GMT Amount</option>
+                                    <option value="miner">⛏️ Miner (TH + Efficiency)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="raffleDestSelect">Telegram Channel</label>
+                                <select id="raffleDestSelect" class="form-select">
+                                    <option value="raffle">🎟️ Raffle Channel (Below)</option>
+                                    <option value="minerWarsUpdates">✅ Miner Wars Updates</option>
+                                    <option value="generalChat"># General Chat</option>
+                                    <option value="warzone">🔥 WARZONE</option>
+                                    <option value="soloEarnings">⛏️ Solo Earnings</option>
+                                    <option value="adminDiagnostics">🛠️ Admin Diagnostics</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="raffleGmtFields" class="form-group">
+                            <label for="raffleGmtAmountInput">GMT Prize Amount</label>
+                            <input type="text" id="raffleGmtAmountInput" placeholder="e.g. 250">
+                        </div>
+                        <div id="raffleMinerFields" style="display:none;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="form-group">
+                                <label for="raffleMinerThInput">Miner Power (TH)</label>
+                                <input type="text" id="raffleMinerThInput" placeholder="e.g. 10">
+                            </div>
+                            <div class="form-group">
+                                <label for="raffleMinerEffInput">Efficiency (W/TH)</label>
+                                <input type="text" id="raffleMinerEffInput" placeholder="e.g. 15">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="raffleStartModeSelect">Start Time</label>
+                            <select id="raffleStartModeSelect" class="form-select">
+                                <option value="now">🚀 Launch Immediately</option>
+                                <option value="nextCycle">📅 Schedule: Next Cycle (Tue 00:00 UTC)</option>
+                                <option value="nextMonth">🗓️ Schedule: Next Month (1st 00:00 UTC)</option>
+                                <option value="custom">🕒 Schedule: Custom Date &amp; Time (UTC)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="raffleCustomStartGroup" style="display:none;">
+                            <label for="raffleCustomStartInput">Scheduled Start (UTC)</label>
+                            <input type="datetime-local" id="raffleCustomStartInput">
+                        </div>
+                        <button type="button" id="btnCreateRaffle" class="btn-primary" style="width:100%;margin-top:6px;">🚀 Launch / Schedule Raffle</button>
+                    </div>
+
+                    <!-- Raffle Channel Hook & Active Raffles -->
+                    <div class="card">
+                        <h3 class="card-title">📡 Raffle Channel &amp; Active Raffles</h3>
+                        <div class="form-group">
+                            <label for="raffleTopicInput">🎟️ Dedicated Raffle Channel / Topic URL</label>
+                            <div style="display:flex;gap:8px;">
+                                <input type="text" id="raffleTopicInput" placeholder="e.g. https://t.me/YourClanGroup/999 or @YourClanChannel" style="flex:1;">
+                                <button type="button" id="btnSaveRaffleChannel" class="btn-secondary">Save</button>
+                            </div>
+                            <small class="helper-text">Used when "Raffle Channel" is selected above or in template routing.</small>
+                        </div>
+                        <div id="activeRafflesList" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+                            <p class="helper-text">No active raffles running. Launch one on the left (up to 2 concurrent).</p>
+                        </div>
+                        <h4 style="margin:14px 0 6px 0;font-size:13px;color:#B7BDC6;">🕒 Scheduled Upcoming Raffles</h4>
+                        <div id="scheduledRafflesList" style="display:flex;flex-direction:column;gap:8px;">
+                            <p class="helper-text">No scheduled raffles queued.</p>
+                        </div>
+                    </div>
+
+                    <!-- Member Progress Table -->
+                    <div class="card full-width-card">
+                        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                            <h3 class="card-title" style="margin:0;">📊 Member Raffle Progress &amp; Tickets</h3>
+                            <select id="raffleInspectSelect" class="form-select" style="min-width:260px;">
+                                <option value="">Select an active or past raffle...</option>
+                            </select>
+                        </div>
+                        <div class="table-wrapper" style="margin-top:10px;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Member</th>
+                                        <th>Whole Tickets</th>
+                                        <th>Wins / TH Upgraded</th>
+                                        <th>Carryover Toward Next Ticket</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="raffleProgressTbody">
+                                    <tr><td colspan="5" style="text-align:center;color:#848E9C;">No raffle selected or no tickets earned yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Editable Raffle Telegram Templates -->
+                    <div class="card full-width-card">
+                        <h3 class="card-title">📝 Raffle Telegram Message Templates</h3>
+                        <p class="section-desc">Variables: <code>{clanName}</code>, <code>{raffleTitle}</code>, <code>{raffleType}</code>, <code>{cadence}</code>, <code>{scoringRule}</code>, <code>{prizeSummary}</code>, <code>{winnerCount}</code>, <code>{endDate}</code>, <code>{timeRemaining}</code>, <code>{totalTickets}</code>, <code>{leaderboardLines}</code>, <code>{winnersLines}</code></p>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                            <div class="form-group">
+                                <label for="tmplRaffleOpening">Raffle Opening Message</label>
+                                <textarea id="tmplRaffleOpening" class="code-editor" rows="5"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="tmplRaffleDaily">Daily Progress Message</label>
+                                <textarea id="tmplRaffleDaily" class="code-editor" rows="5"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="tmplRaffleWeekly">Weekly Progress Message (Monthly Raffles)</label>
+                                <textarea id="tmplRaffleWeekly" class="code-editor" rows="5"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="tmplRaffleWinners">Raffle Winners Message (DM Admin to Redeem)</label>
+                                <textarea id="tmplRaffleWinners" class="code-editor" rows="5"></textarea>
+                            </div>
+                        </div>
+                        <button type="button" id="btnSaveRaffleTemplates" class="btn-primary" style="margin-top:8px;">💾 Save Raffle Templates</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: HEALTH & SELF-DIAGNOSIS -->
+            <section id="tab-diagnostics" class="tab-pane">
+                <div class="dashboard-grid">
+                    <div class="card metric-card">
+                        <div class="card-header">
+                            <h3 class="card-title">🛡️ System Telemetry & Health</h3>
+                            <span class="badge badge-green">All Engines Normal</span>
+                        </div>
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-label">Modals Auto-Dismissed</span>
+                                <strong class="metric-val text-green" id="diagModalsDismissed">0</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Alerts Delivered</span>
+                                <strong class="metric-val text-gold" id="diagAlertsDelivered">0</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Session Refreshes</span>
+                                <strong class="metric-val" id="diagSessionRefreshes">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">📋 Flight-Recorder Patch Generator</h3>
+                        <p class="section-desc">If a layout shift or unexpected error occurs, click below to compile a flight-recorder snapshot prompt ready to paste into chat for an instant fix.</p>
+                        <button type="button" id="btnGeneratePatchPrompt" class="btn-primary" style="background: linear-gradient(135deg, #F7931A 0%, #D97706 100%);">
+                            📋 Compile & Copy Patch Prompt
+                        </button>
+                        <div id="patchPromptResult" class="patch-result-container" style="display: none;">
+                            <textarea id="patchPromptOutput" class="code-editor" rows="6" readonly></textarea>
+                            <span class="helper-text" style="color: #0ECB81;">✓ Copied to clipboard! Ready to paste into conversation.</span>
+                        </div>
+                    </div>
+
+                    <div class="card full-width-card">
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                            <div>
+                                <h3 class="card-title" style="margin: 0;">📜 Live Runtime Activity & System Event Log</h3>
+                                <p class="section-desc" style="margin: 4px 0 0 0;">Real-time continuous chronicle of arena polling, drawer scrapes, multiplier alerts, scheduled briefings, and Telegram deliveries.</p>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button type="button" id="btnCopyRunningLogs" class="btn-primary" style="padding: 6px 14px; font-size: 13px; background: linear-gradient(135deg, #0ECB81 0%, #059669 100%);">
+                                    📋 Copy Log to Clipboard
+                                </button>
+                                <button type="button" id="btnTestCaptureScreenshot" class="btn-primary" style="padding: 6px 14px; font-size: 13px; margin-right: 8px; background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);">📸 Test Screenshot</button><button type="button" id="btnOpenScreenshots" class="btn-secondary" style="padding: 6px 14px; font-size: 13px; margin-right: 8px;">📁 View Screenshots</button><button type="button" id="btnOpenLogFile" class="btn-secondary" style="padding: 6px 14px; font-size: 13px;">
+                                    💾 Open in Notepad
+                                </button>
+                                <button type="button" id="btnRefreshRunningLogs" class="btn-secondary" style="padding: 6px 12px; font-size: 13px;">
+                                    🔄 Refresh
+                                </button>
+                            </div>
+                        </div>
+                        <div style="position: relative;">
+                            <textarea id="runtimeActivityLog" class="code-editor" style="width: 100%; height: 380px; font-family: 'Consolas', 'Courier New', monospace; font-size: 12px; line-height: 1.5; background: #0B0E11; color: #0ECB81; border: 1px solid #2B313A; border-radius: 6px; padding: 12px; box-sizing: border-box; resize: vertical;" readonly placeholder="Initializing companion live event stream..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Global Toast Notification -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
