@@ -1,800 +1,400 @@
 &lt;!DOCTYPE html&gt;
-
 &lt;html lang=&quot;en&quot;&gt;
-
 &lt;head&gt;
-
   &lt;meta charset=&quot;UTF-8&quot; /&gt;
-
   &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
-
   &lt;title&gt;Miner Wars Clan Ops — GoMining Miner Wars Companion, Multiplier Alerts &amp;amp; Clan Tracker&lt;/title&gt;
-
   &lt;meta name=&quot;description&quot; content=&quot;Download Miner Wars Clan Ops for Windows: real-time GoMining Miner Wars desktop companion with live Telegram multiplier alerts, PACE-ENGINE boost advisor, odds tracking, and automated clan raffles.&quot; /&gt;
-
   &lt;meta name=&quot;keywords&quot; content=&quot;GoMining, Miner Wars, Miner Wars companion, GoMining bot, Miner Wars multiplier alerts, Telegram clan bot, Bitcoin mining game, Miner Wars Clan Ops&quot; /&gt;
-
   &lt;link rel=&quot;canonical&quot; href=&quot;https://wjoshua1984.github.io/miner-wars-clan-ops/&quot; /&gt;
 
-
-
   &lt;!-- Replace content with your Google Search Console verification token when ready --&gt;
-
   &lt;!-- &lt;meta name=&quot;google-site-verification&quot; content=&quot;PASTE_YOUR_VERIFICATION_TOKEN_HERE&quot; /&gt; --&gt;
 
-
-
   &lt;meta property=&quot;og:type&quot; content=&quot;website&quot; /&gt;
-
   &lt;meta property=&quot;og:title&quot; content=&quot;Miner Wars Clan Ops — GoMining Miner Wars Companion&quot; /&gt;
-
   &lt;meta property=&quot;og:description&quot; content=&quot;Real-time GoMining Miner Wars desktop companion, live Telegram odds dashboard, PACE-ENGINE boost advisor, and automated clan raffles.&quot; /&gt;
-
   &lt;meta property=&quot;og:url&quot; content=&quot;https://wjoshua1984.github.io/miner-wars-clan-ops/&quot; /&gt;
 
-
-
   &lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot; /&gt;
-
   &lt;meta name=&quot;twitter:title&quot; content=&quot;Miner Wars Clan Ops — GoMining Miner Wars Companion&quot; /&gt;
-
   &lt;meta name=&quot;twitter:description&quot; content=&quot;Real-time GoMining Miner Wars desktop companion, live Telegram odds dashboard, PACE-ENGINE boost advisor, and automated clan raffles.&quot; /&gt;
 
-
-
   &lt;script type=&quot;application/ld+json&quot;&gt;
-
   {
-
     &quot;@context&quot;: &quot;https://schema.org&quot;,
-
     &quot;@type&quot;: &quot;SoftwareApplication&quot;,
-
     &quot;name&quot;: &quot;Miner Wars Clan Ops&quot;,
-
     &quot;operatingSystem&quot;: &quot;Windows&quot;,
-
     &quot;applicationCategory&quot;: &quot;UtilitiesApplication&quot;,
-
     &quot;description&quot;: &quot;Real-time GoMining Miner Wars desktop companion, live Telegram odds dashboard, PACE-ENGINE boost advisor, and automated clan raffles.&quot;,
-
     &quot;url&quot;: &quot;https://wjoshua1984.github.io/miner-wars-clan-ops/&quot;,
-
     &quot;downloadUrl&quot;: &quot;https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest&quot;,
-
     &quot;offers&quot;: {
-
       &quot;@type&quot;: &quot;Offer&quot;,
-
       &quot;price&quot;: &quot;0&quot;,
-
       &quot;priceCurrency&quot;: &quot;USD&quot;
-
     }
-
   }
-
   &lt;/script&gt;
-
-
 
   &lt;style&gt;
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body { font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif; background: #0B0E11; color: #EAECEF; line-height: 1.5; padding: 32px 16px; }
-
     .wrap { max-width: 980px; margin: 0 auto; }
-
     .holiday-banner { display: none; background: linear-gradient(90deg, #b91c1c, #d97706); color: #ffffff; text-align: center; padding: 12px 16px; border-radius: 10px; font-weight: 800; font-size: 15px; margin-bottom: 20px; border: 1px solid #F0B90B; }
-
     .hero { text-align: center; margin-bottom: 28px; }
-
     .hero h1 { font-size: 32px; color: #F0B90B; margin-bottom: 8px; }
-
     .hero p { color: #848E9C; max-width: 620px; margin: 0 auto 18px; }
-
     .dl-btn { display: inline-block; background: #0ECB81; color: #0B0E11; font-weight: 700; padding: 10px 20px; border-radius: 8px; text-decoration: none; }
-
     .trial-box { background: #1E2329; border: 1px solid #F0B90B; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-
     .trial-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
     .trial-form input { background: #0B0E11; border: 1px solid #2B313A; color: #EAECEF; padding: 9px 12px; border-radius: 8px; width: 190px; font-size: 14px; }
-
     .claim-box { display: none; background: #1E2329; border: 1px solid #0ECB81; border-radius: 12px; padding: 20px; margin-bottom: 28px; text-align: center; }
-
     .key-pill { display: inline-block; background: #0B0E11; border: 1px solid #2B313A; padding: 10px 18px; border-radius: 8px; font-family: monospace; font-size: 18px; color: #0ECB81; margin: 12px 8px; user-select: all; }
-
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-
     .card { background: #1E2329; border: 1px solid #2B313A; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
-
     .card.pro { border-color: #F0B90B; }
-
     .tier { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
-
     .price { font-size: 26px; font-weight: 800; color: #0ECB81; margin-bottom: 12px; }
-
     .card.pro .price { color: #F0B90B; }
-
     .strike { text-decoration: line-through; opacity: 0.55; font-size: 0.75em; margin-right: 4px; font-weight: 500; }
-
     ul { list-style: none; margin-bottom: 18px; color: #B7BDC6; font-size: 14px; }
-
     li { margin-bottom: 6px; }
-
     .btns { display: flex; flex-direction: column; gap: 8px; }
-
     button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; font-size: 14px; background: #2B313A; color: #EAECEF; }
-
     button.primary { background: #F0B90B; color: #0B0E11; }
-
     button.green { background: #0ECB81; color: #0B0E11; }
-
     button:disabled { opacity: 0.6; cursor: wait; }
-
     .note { text-align: center; color: #848E9C; font-size: 12px; margin-top: 24px; }
-
   &lt;/style&gt;
-
 &lt;/head&gt;
-
 &lt;body&gt;
-
   &lt;div class=&quot;wrap&quot;&gt;
-
     &lt;div id=&quot;holidayBanner&quot; class=&quot;holiday-banner&quot;&gt;&lt;/div&gt;
 
-
-
     <div class="hero">
-
       <h1>Miner Wars Clan Ops</h1>
-
       <p>Real-time GoMining Miner Wars desktop companion, live Telegram odds dashboard, PACE-ENGINE boost advisor, and automated clan raffles.</p>
-
       <a class="dl-btn" href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank">Download Latest Windows Release</a>
-
     </div>
-
-
 
     <div class="trial-box">
-
       <div>
-
         <strong style="color:#F0B90B;font-size:16px;">🎁 Free 14-Day Pro Trial</strong>
-
         <div style="color:#B7BDC6;font-size:13px;">Enter your numeric GoMining Clan ID (from your pool URL) to claim one 14-day Pro key.</div>
-
       </div>
-
       <div class="trial-form">
-
         <input type="text" id="trialClanId" placeholder="Clan ID (e.g. 12345)" />
-
         <button id="trialBtn" class="primary" type="button" onclick="claimTrial()">Get 14-Day Trial Key</button>
-
       </div>
-
     </div>
-
-
 
     <div id="claimBox" class="claim-box">
-
       <h2 id="claimTitle">Confirming Your Payment...</h2>
-
       <p id="claimSub" style="color:#848E9C;margin-top:6px;">Waiting for confirmation...</p>
-
       <div id="keyWrap" style="display:none;">
-
         <div id="keyText" class="key-pill"></div>
-
         <button id="copyBtn" class="green" type="button">Copy Key</button>
-
         <p style="color:#B7BDC6;font-size:13px;margin-top:8px;">Paste this key into <strong>Telegram &amp; Topics → License &amp; Plan → Verify</strong> inside the app.</p>
-
       </div>
-
     </div>
-
-
 
     <div class="grid">
-
       <div class="card">
-
         <div>
-
           <div class="tier">Freemium</div>
-
           <div class="price">$0</div>
-
           <ul>
-
             <li>• 1x – 8x multiplier alerts</li>
-
             <li>• Desktop Arena &amp; Clan Intelligence</li>
-
             <li>• Automated roster &amp; block tracking</li>
-
             <li>• Includes Partner Spotlight footers</li>
-
           </ul>
-
         </div>
-
         <div class="btns">
-
           <a class="dl-btn" style="text-align:center;" href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank">Download Free</a>
-
         </div>
-
       </div>
-
-
 
       <div class="card">
-
         <div>
-
           <div class="tier">Hybrid</div>
-
           <div class="price" id="hybridPrice">$4.99/wk <span style="font-size:14px;color:#848E9C;">or $14.99/mo</span></div>
-
           <ul>
-
             <li>• Up to 32x multiplier alerts</li>
-
             <li>• Live Telegram Odds &amp; Tactical Edge Cards</li>
-
             <li>• Weekly MVP Raffle automation</li>
-
             <li>• Ad-free member &amp; multiplier alerts</li>
-
           </ul>
-
         </div>
-
         <div class="btns">
-
           <button id="btnHybridWk" class="green" onclick="buy('hybrid_weekly', this)">Pay $4.99 (7 Days)</button>
-
           <button id="btnHybridMo" onclick="buy('hybrid_monthly', this)">Pay $14.99 (30 Days)</button>
-
         </div>
-
       </div>
-
-
 
       <div class="card pro">
-
         <div>
-
           <div class="tier" style="color:#F0B90B;">Pro</div>
-
           <div class="price" id="proPrice">$9.99/wk <span style="font-size:14px;color:#848E9C;">| $29.99/mo | $249/yr</span></div>
-
           <ul>
-
             <li>• All multipliers (1x – 256x+)</li>
-
             <li>• Full Two-Tier Raffles (2 concurrent)</li>
-
             <li>• Powered by Clan Ops white-label footer</li>
-
             <li>• Your Clan Referral Link every 5 messages</li>
-
           </ul>
-
         </div>
-
         <div class="btns">
-
           <button id="btnProMo" class="primary" onclick="buy('pro_monthly', this)">Pay $29.99 (30 Days)</button>
-
           <button id="btnProWk" onclick="buy('pro_weekly', this)">Pay $9.99 (7 Days)</button>
-
           <button id="btnProYr" onclick="buy('pro_yearly', this)">Pay $249.00 (1 Year)</button>
-
         </div>
-
       </div>
-
     </div>
-
-
 
     <div class="card" style="margin-top:24px;">
-
       <strong style="color:#F0B90B;font-size:16px;">💬 Questions or Support?</strong>
-
       <p style="color:#848E9C;font-size:13px;margin:4px 0 12px;">Send a message directly to our support inbox (no personal handle exposed).</p>
-
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;">
-
         <input id="supContact" type="text" placeholder="Your Telegram @ or Email" style="background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;padding:9px 12px;border-radius:8px;font-size:14px;">
-
         <input id="supClan" type="text" placeholder="GoMining Clan ID (optional)" style="background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;padding:9px 12px;border-radius:8px;font-size:14px;">
-
         <input id="supWeb" type="text" style="display:none;" tabindex="-1" autocomplete="off">
-
       </div>
-
       <textarea id="supMsg" rows="3" placeholder="How can we help?" style="width:100%;background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:10px;"></textarea>
-
       <div style="display:flex;align-items:center;gap:12px;">
-
         <button id="supBtn" class="green" type="button" onclick="sendSupport()">Send Message</button>
-
         <span id="supStatus" style="font-size:13px;color:#0ECB81;"></span>
-
       </div>
-
     </div>
-
     <p class="note">Payments processed in crypto via NOWPayments. Your license key appears on-screen immediately upon confirmation.</p>
-
   &lt;/div&gt;
 
-
-
   &lt;script&gt;
-
     const API = &#39;https://clanops.wjoshua1984.workers.dev&#39;;
 
-
-
     function getEasterDate(year) {
-
       const a = year % 19;
-
       const b = Math.floor(year / 100);
-
       const c = year % 100;
-
       const d = Math.floor(b / 4);
-
       const e = b % 4;
-
       const f = Math.floor((b + 8) / 25);
-
       const g = Math.floor((b - f + 1) / 3);
-
       const h = (19 * a + b - d - g + 15) % 30;
-
       const i = Math.floor(c / 4);
-
       const k = c % 4;
-
       const l = (32 + 2 * e + 2 * i - h - k) % 7;
-
       const m = Math.floor((a + 11 * h + 22 * l) / 451);
-
       const month = Math.floor((h + l - 7 * m + 114) / 31);
-
       const day = ((h + l - 7 * m + 114) % 31) + 1;
-
       return { month, day };
-
     }
-
-
 
     function getNthWeekdayOfMonth(year, month, weekday, n) {
-
       const firstDay = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
-
       const offset = (weekday - firstDay + 7) % 7;
-
       return 1 + offset + (n - 1) * 7;
-
     }
-
-
 
     function getLastWeekdayOfMonth(year, month, weekday) {
-
       const lastDate = new Date(Date.UTC(year, month, 0));
-
       const lastDayNum = lastDate.getUTCDate();
-
       const lastDow = lastDate.getUTCDay();
-
       const offset = (lastDow - weekday + 7) % 7;
-
       return lastDayNum - offset;
-
     }
-
-
 
     function getActiveUsHoliday(now = new Date()) {
-
       const parts = new Intl.DateTimeFormat(&#39;en-US&#39;, {
-
         timeZone: &#39;America/New_York&#39;,
-
         year: &#39;numeric&#39;,
-
         month: &#39;numeric&#39;,
-
         day: &#39;numeric&#39;
-
       }).formatToParts(now);
 
-
-
       const year = Number(parts.find(p =&gt; p.type === &#39;year&#39;).value);
-
       const month = Number(parts.find(p =&gt; p.type === &#39;month&#39;).value);
-
       const day = Number(parts.find(p =&gt; p.type === &#39;day&#39;).value);
-
       const key = `${month}-${day}`;
 
-
-
       const easter = getEasterDate(year);
-
       const thanksgivingDay = getNthWeekdayOfMonth(year, 11, 4, 4);
-
       const bfDate = new Date(Date.UTC(year, 10, thanksgivingDay + 1));
-
       const cmDate = new Date(Date.UTC(year, 10, thanksgivingDay + 4));
 
-
-
       const holidays = {
-
         &#39;1-1&#39;: &quot;New Year&#39;s Day&quot;,
-
         &#39;1-3&#39;: &#39;Bitcoin Genesis Day&#39;,
-
         [`1-${getNthWeekdayOfMonth(year, 1, 1, 3)}`]: &#39;Martin Luther King Jr. Day&#39;,
-
         [`2-${getNthWeekdayOfMonth(year, 2, 1, 3)}`]: &quot;Presidents&#39; Day&quot;,
-
         [`${easter.month}-${easter.day}`]: &#39;Easter&#39;,
-
         &#39;4-26&#39;: &#39;GoMining Anniversary&#39;,
-
         &#39;5-22&#39;: &#39;Bitcoin Pizza Day&#39;,
-
         [`5-${getLastWeekdayOfMonth(year, 5, 1)}`]: &#39;Memorial Day&#39;,
-
         &#39;7-4&#39;: &#39;Independence Day&#39;,
-
         [`9-${getNthWeekdayOfMonth(year, 9, 1, 1)}`]: &#39;Labor Day&#39;,
-
         [`10-${getNthWeekdayOfMonth(year, 10, 1, 2)}`]: &#39;Columbus Day&#39;,
-
         &#39;10-31&#39;: &#39;Halloween&#39;,
-
         &#39;11-11&#39;: &#39;Veterans Day&#39;,
-
         [`11-${thanksgivingDay}`]: &#39;Thanksgiving Day&#39;,
-
         [`${bfDate.getUTCMonth() + 1}-${bfDate.getUTCDate()}`]: &#39;Black Friday&#39;,
-
         [`${cmDate.getUTCMonth() + 1}-${cmDate.getUTCDate()}`]: &#39;Cyber Monday&#39;,
-
         &#39;12-24&#39;: &#39;Christmas Eve&#39;,
-
         &#39;12-25&#39;: &#39;Christmas Day&#39;,
-
         &#39;12-31&#39;: &quot;New Year&#39;s Eve&quot;
-
       };
-
-
 
       const name = holidays[key];
-
       return name ? { name, discountPercent: 20, multiplier: 0.8 } : null;
-
     }
-
-
 
     function fmtSale(base, mult) {
-
       return (base * mult).toFixed(2);
-
     }
-
-
 
     function applyHolidayPricing(holiday) {
-
       if (!holiday) return;
-
       const m = holiday.multiplier || 0.8;
-
       const banner = document.getElementById(&#39;holidayBanner&#39;);
-
       banner.textContent = `🎉 ${holiday.name} Sale — 20% Off All Subscriptions Today (Ends 11:59 PM ET)!`;
-
       banner.style.display = &#39;block&#39;;
 
-
-
       document.getElementById(&#39;hybridPrice&#39;).innerHTML =
-
         `&lt;span class=&quot;strike&quot;&gt;$4.99&lt;/span&gt;$${fmtSale(4.99, m)}/wk &lt;span style=&quot;font-size:14px;color:#848E9C;&quot;&gt;or &lt;span class=&quot;strike&quot;&gt;$14.99&lt;/span&gt;$${fmtSale(14.99, m)}/mo&lt;/span&gt;`;
-
       document.getElementById(&#39;proPrice&#39;).innerHTML =
-
         `&lt;span class=&quot;strike&quot;&gt;$9.99&lt;/span&gt;$${fmtSale(9.99, m)}/wk &lt;span style=&quot;font-size:14px;color:#848E9C;&quot;&gt;| &lt;span class=&quot;strike&quot;&gt;$29.99&lt;/span&gt;$${fmtSale(29.99, m)}/mo | &lt;span class=&quot;strike&quot;&gt;$249&lt;/span&gt;$${fmtSale(249.0, m)}/yr&lt;/span&gt;`;
 
-
-
       document.getElementById(&#39;btnHybridWk&#39;).textContent = `Pay $${fmtSale(4.99, m)} (7 Days — 20% Off)`;
-
       document.getElementById(&#39;btnHybridMo&#39;).textContent = `Pay $${fmtSale(14.99, m)} (30 Days — 20% Off)`;
-
       document.getElementById(&#39;btnProMo&#39;).textContent = `Pay $${fmtSale(29.99, m)} (30 Days — 20% Off)`;
-
       document.getElementById(&#39;btnProWk&#39;).textContent = `Pay $${fmtSale(9.99, m)} (7 Days — 20% Off)`;
-
       document.getElementById(&#39;btnProYr&#39;).textContent = `Pay $${fmtSale(249.0, m)} (1 Year — 20% Off)`;
-
     }
-
-
 
     // Apply immediately from client clock, then confirm with worker clock
-
     applyHolidayPricing(getActiveUsHoliday());
-
     fetch(`${API}/holiday-status`)
-
       .then(r =&gt; r.json())
-
       .then(d =&gt; { if (d &amp;&amp; d.ok &amp;&amp; d.holiday) applyHolidayPricing(d.holiday); })
-
       .catch(() =&gt; {});
 
-
-
     function showKeyBox(title, sub, key) {
-
       document.getElementById(&#39;claimBox&#39;).style.display = &#39;block&#39;;
-
       document.getElementById(&#39;claimTitle&#39;).textContent = title;
-
       document.getElementById(&#39;claimSub&#39;).textContent = sub;
-
       document.getElementById(&#39;keyText&#39;).textContent = key;
-
       document.getElementById(&#39;keyWrap&#39;).style.display = &#39;block&#39;;
-
       document.getElementById(&#39;copyBtn&#39;).onclick = () =&gt; {
-
         navigator.clipboard.writeText(key);
-
         document.getElementById(&#39;copyBtn&#39;).textContent = &#39;Copied!&#39;;
-
       };
-
     }
-
-
 
     async function claimTrial() {
-
       const btn = document.getElementById(&#39;trialBtn&#39;);
-
       const clanId = document.getElementById(&#39;trialClanId&#39;).value.trim();
-
       btn.disabled = true;
-
       btn.textContent = &#39;Checking...&#39;;
-
       try {
-
         const res = await fetch(`${API}/claim-trial`, {
-
           method: &#39;POST&#39;,
-
           headers: { &#39;Content-Type&#39;: &#39;application/json&#39; },
-
           body: JSON.stringify({ clanId })
-
         });
-
         const d = await res.json();
-
         if (d &amp;&amp; d.ok &amp;&amp; d.licenseKey) {
-
           const exp = d.expiresAt ? `Expires ${d.expiresAt.slice(0, 10)}` : &#39;Never expires&#39;;
-
           showKeyBox(
-
             d.alreadyClaimed ? &#39;ℹ️ Trial Already Claimed&#39; : &#39;🎉 14-Day Pro Trial Ready!&#39;,
-
             `Clan ID: ${clanId} • ${exp}`,
-
             d.licenseKey
-
           );
-
         } else {
-
           alert(d.error || &#39;Could not issue trial key.&#39;);
-
         }
-
       } catch (e) {
-
         alert(&#39;Network error claiming trial.&#39;);
-
       }
-
       btn.disabled = false;
-
       btn.textContent = &#39;Get 14-Day Trial Key&#39;;
-
     }
-
-
 
     async function buy(plan, btn) {
-
       const orig = btn.textContent;
-
       btn.disabled = true;
-
       btn.textContent = &#39;Creating invoice...&#39;;
-
       try {
-
         const res = await fetch(`${API}/create-checkout`, {
-
           method: &#39;POST&#39;,
-
           headers: { &#39;Content-Type&#39;: &#39;application/json&#39; },
-
           body: JSON.stringify({ plan })
-
         });
-
         const data = await res.json();
-
         if (data &amp;&amp; data.ok &amp;&amp; data.invoiceUrl) {
-
           window.location.href = data.invoiceUrl;
-
           return;
-
         }
-
         alert(&#39;Checkout error: &#39; + (data.error || &#39;Try again&#39;));
-
       } catch (e) {
-
         alert(&#39;Network error creating invoice.&#39;);
-
       }
-
       btn.disabled = false;
-
       btn.textContent = orig;
-
     }
-
-
 
     const params = new URLSearchParams(window.location.search);
-
     const orderId = params.get(&#39;order_id&#39;);
-
     if (orderId) {
-
       const box = document.getElementById(&#39;claimBox&#39;);
-
       box.style.display = &#39;block&#39;;
-
       document.getElementById(&#39;claimSub&#39;).textContent = &#39;Waiting for blockchain confirmation from NOWPayments. Keep this tab open.&#39;;
-
       const poll = async () =&gt; {
-
         try {
-
           const r = await fetch(`${API}/claim-key?order_id=${encodeURIComponent(orderId)}`);
-
           const d = await r.json();
-
           if (d &amp;&amp; d.ok &amp;&amp; d.ready &amp;&amp; d.licenseKey) {
-
             showKeyBox(&#39;🎉 License Ready!&#39;, `Plan: ${String(d.tier || &#39;&#39;).toUpperCase()} • Order: ${orderId}`, d.licenseKey);
-
             return;
-
           }
-
         } catch (_) {}
-
         setTimeout(poll, 3500);
-
       };
-
       poll();
-
     }
-
-
 
     async function sendSupport() {
-
       const btn = document.getElementById(&#39;supBtn&#39;);
-
       const st = document.getElementById(&#39;supStatus&#39;);
-
       btn.disabled = true;
-
       st.style.color = &#39;#848E9C&#39;;
-
       st.textContent = &#39;Sending...&#39;;
-
       try {
-
         const res = await fetch(`${API}/contact`, {
-
           method: &#39;POST&#39;,
-
           headers: { &#39;Content-Type&#39;: &#39;application/json&#39; },
-
           body: JSON.stringify({
-
             contact: document.getElementById(&#39;supContact&#39;).value.trim(),
-
             clanId: document.getElementById(&#39;supClan&#39;).value.trim(),
-
             message: document.getElementById(&#39;supMsg&#39;).value.trim(),
-
             website: document.getElementById(&#39;supWeb&#39;).value
-
           })
-
         });
-
         const d = await res.json();
-
         if (d &amp;&amp; d.ok) {
-
           st.style.color = &#39;#0ECB81&#39;;
-
           st.textContent = &#39;✅ Message sent! We will reply shortly.&#39;;
-
           document.getElementById(&#39;supMsg&#39;).value = &#39;&#39;;
-
         } else {
-
           st.style.color = &#39;#F6465D&#39;;
-
           st.textContent = d.error || &#39;Could not send message.&#39;;
-
         }
-
       } catch (e) {
-
         st.style.color = &#39;#F6465D&#39;;
-
         st.textContent = &#39;Network error sending message.&#39;;
-
       }
-
       btn.disabled = false;
-
     }
-
   &lt;/script&gt;
-
 &lt;/body&gt;
-
 &lt;/html&gt;
-
