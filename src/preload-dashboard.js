@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getLiveGameStatus: () => ipcRenderer.invoke('get-live-game-status'),
     getAlertStats: () => ipcRenderer.invoke('get-alert-stats'),
     reloadGameView: () => ipcRenderer.invoke('reload-game-view'),
+    importGoMiningSession: (rawSession) => ipcRenderer.invoke('import-gomining-session', rawSession),
 
     // Roster & Ledgers
     getRoster: () => ipcRenderer.invoke('get-roster'),

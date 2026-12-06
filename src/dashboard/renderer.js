@@ -1676,3 +1676,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     await refreshAllDashboardData();
     if (window.electronAPI?.getRaffles) { try { renderRafflesUI(await window.electronAPI.getRaffles()); } catch(e) {} }
 });
+
+// Browser Session Import (bypass Google OAuth / Cloudflare Turnstile in embedded view)
+document.getElementById('btnOpenGoMiningBrowser')?.addEventListener('click', () => {
+    window.electronAPI.openExternalUrl('https://app.gomining.com/miner-wars/mining');
+});
+
+document.getElementById('btnCopySessionGrabber')?.addEventListener('click', () => {
+    const cmd = 'copy(JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))))';
+    navigator.clipboard.writeText(cmd);
+    const st = document.getElementById('sessionImportStatus');
+    if (st) { st.style.color = '#0ECB81'; st.textContent = '✓ Console command copied! Paste in Chrome F12 Console on app.gomining.com.'; }
+});
+
+document.getElementById('btnImportGoMiningSession')?.addEventListener('click', async () => {
+    const inp = document.getElementById('sessionImportInput');
+    const st = document.getElementById('sessionImportStatus');
+    const raw = inp ? inp.value.trim() : '';
+    if (!raw) {
+        if (st) { st.style.color = '#F6465D'; st.textContent = 'Paste the session JSON from Chrome first.'; }
+        return;
+    }
+    if (st) { st.style.color = '#848E9C'; st.textContent = 'Applying session...'; }
+    const res = await window.electronAPI.importGoMiningSession(raw);
+    if (res && res.ok) {
+        if (st) { st.style.color = '#0ECB81'; st.textContent = `✓ Imported ${res.count} keys! Switching to Game Arena...`; }
+        if (inp) inp.value = '';
+        setTimeout(() => { document.querySelector('.nav-tab[data-tab="tab-game"]')?.click(); }, 800);
+    } else {
+        if (st) { st.style.color = '#F6465D'; st.textContent = res?.error || 'Import failed.'; }
+    }
+});

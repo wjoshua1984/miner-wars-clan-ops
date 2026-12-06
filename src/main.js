@@ -69,7 +69,7 @@ app.on('web-contents-created', (_event, contents) => {
         contents.on('dom-ready', () => {
             try {
                 const u = String(contents.getURL() || '');
-                if (/accounts\.google\.com/i.test(u)) {
+                if (/accounts\.google\.com|challenges\.cloudflare\.com|gomining\.com/i.test(u)) {
                     contents.executeJavaScript(String.raw`
                         try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); } catch(_) {}
                         try { if (!window.chrome) window.chrome = { runtime: {} }; } catch(_) {}
@@ -471,7 +471,7 @@ function createSystemTray() {
 function setupSessionNetworkSniffer() {
     if (!gameView || !gameView.webContents || !gameView.webContents.session) return;
 
-    const headerFilter = { urls: ['*://*.gomining.com/*', '*://*.google.com/*', '*://*.gstatic.com/*', '*://*.googleapis.com/*'] };
+    const headerFilter = { urls: ['*://*.gomining.com/*', '*://*.google.com/*', '*://*.gstatic.com/*', '*://*.googleapis.com/*', '*://*.cloudflare.com/*'] };
     const filter = { urls: ['*://*.gomining.com/*'] };
     gameView.webContents.session.webRequest.onBeforeSendHeaders(headerFilter, (details, callback) => {
         try {
@@ -491,7 +491,7 @@ function setupSessionNetworkSniffer() {
                     }
                 }
             }
-            if (/\.(google|gstatic|googleapis)\.com/i.test(urlStr)) {
+            if (/\.(google|gstatic|googleapis|cloudflare)\.com/i.test(urlStr)) {
                 details.requestHeaders['Sec-CH-UA'] = '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"';
                 details.requestHeaders['Sec-CH-UA-Mobile'] = '?0';
                 details.requestHeaders['Sec-CH-UA-Platform'] = '"Windows"';
@@ -6138,6 +6138,57 @@ function setupIpcHandlers() {
     ipcMain.handle('get-multiplier-history', () => db.data.multiplierHistory);
     ipcMain.handle('get-block-history', () => db.data.blockHistory || []);
     ipcMain.handle('get-diagnostics', () => db.data.diagnostics);
+    ipcMain.handle('import-gomining-session', async (_event, rawInput) => {
+        try {
+            if (!gameView || !gameView.webContents || gameView.webContents.isDestroyed()) {
+                return { ok: false, error: 'Game view not initialized.' };
+            }
+            const raw = String(rawInput || '').trim();
+            if (!raw) return { ok: false, error: 'Paste the session JSON or eyJ... token first.' };
+
+            let lsEntries = null;
+            if (raw.startsWith('{')) {
+                const parsed = JSON.parse(raw);
+                lsEntries = (parsed && typeof parsed === 'object' && parsed.ls && typeof parsed.ls === 'object') ? parsed.ls : parsed;
+            } else {
+                const cleanTok = raw.replace(/^Bearer\s+/i, '').trim();
+                if (!cleanTok.includes('eyJ')) return { ok: false, error: 'Invalid session format. Paste the JSON copied from Chrome Console.' };
+                lsEntries = { token: cleanTok, access_token: cleanTok };
+            }
+
+            const curUrl = gameView.webContents.getURL() || '';
+            if (!curUrl.includes('app.gomining.com')) {
+                await gameView.webContents.loadURL('https://app.gomining.com/auth');
+                await new Promise(r => setTimeout(r, 1200));
+            }
+
+            const count = await gameView.webContents.executeJavaScript(`
+                (() => {
+                    const data = ${JSON.stringify(lsEntries)};
+                    let n = 0;
+                    for (const [k, v] of Object.entries(data)) {
+                        if (typeof k === 'string' && v !== undefined && v !== null) {
+                            localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+                            n++;
+                        }
+                    }
+                    return n;
+                })()
+            `);
+
+            await flushGoMiningSessionStorage();
+            isGoMiningLoggedOut = false;
+            lastLoggedOutReason = '';
+            liveGameState.loggedOut = false;
+            pushStatusToDashboard();
+            gameView.webContents.loadURL('https://app.gomining.com/miner-wars/mining');
+            logger.log('System', `✅ Imported browser session (${count} localStorage keys) and reloaded GoMining Arena.`);
+            return { ok: true, count };
+        } catch (err) {
+            return { ok: false, error: err.message || 'Failed to import session.' };
+        }
+    });
+
     ipcMain.handle('reload-game-view', () => {
         if (gameView && gameView.webContents && !gameView.webContents.isDestroyed()) {
             updateViewBounds();

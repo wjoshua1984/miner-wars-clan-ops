@@ -846,6 +846,20 @@
                         </div>
                     </div>
 
+                                        <div class="card" id="sessionImportCard">
+                        <h3 class="card-title">🔑 Import Browser Session (Google / Cloudflare Bypass)</h3>
+                        <p class="section-desc">If Google OAuth or Cloudflare Turnstile blocks embedded login, sign into GoMining in Chrome and import your active session:</p>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                            <button type="button" id="btnOpenGoMiningBrowser" class="btn-secondary">1. 🌐 Open GoMining in Chrome</button>
+                            <button type="button" id="btnCopySessionGrabber" class="btn-secondary">2. 📋 Copy Console Grabber</button>
+                        </div>
+                        <textarea id="sessionImportInput" class="code-editor" rows="3" placeholder="3. In Chrome on app.gomining.com: press F12 -> Console, paste &amp; press Enter (type 'allow pasting' if prompted), then paste the result here..."></textarea>
+                        <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+                            <button type="button" id="btnImportGoMiningSession" class="btn-primary">✅ Apply Session &amp; Load Arena</button>
+                            <span id="sessionImportStatus" class="helper-text" style="margin:0;"></span>
+                        </div>
+                    </div>
+
                     <div class="card">
                         <h3 class="card-title">📋 Flight-Recorder Patch Generator</h3>
                         <p class="section-desc">If a layout shift or unexpected error occurs, click below to compile a flight-recorder snapshot prompt ready to paste into chat for an instant fix.</p>
