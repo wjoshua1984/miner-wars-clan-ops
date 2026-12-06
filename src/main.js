@@ -2934,8 +2934,8 @@ const HARDCODED_AFFILIATE_ADS = Object.freeze([
         id: 'jumptask',
         name: 'JumpTask',
         url: 'https://www.jumptask.io/r/divamuvijopy',
-        bannerText: '⚡ JumpTask — Complete Microtasks & Earn Crypto',
-        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://www.jumptask.io/r/divamuvijopy">JumpTask</a> — Complete microtasks &amp; earn crypto'
+        bannerText: '⚡ JumpTask — +10% Bonus Earnings on Your 1st Task',
+        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://www.jumptask.io/r/divamuvijopy">JumpTask</a> — Get +10% bonus earnings on your 1st task'
     },
     {
         id: 'crimeradar',
