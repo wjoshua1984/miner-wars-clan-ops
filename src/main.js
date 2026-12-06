@@ -8,7 +8,7 @@
  * - Persistent Multiplier Deduplication across Restarts & 15-Min Auto-Delete Queue
  */
 
-const { app, BrowserWindow, BrowserView, WebContentsView, Tray, Menu, ipcMain, shell, powerMonitor, Notification } = require('electron');
+const { app, BrowserWindow, BrowserView, WebContentsView, Tray, Menu, ipcMain, shell, powerMonitor, Notification, session } = require('electron');
 const useWebContentsView = typeof BrowserView !== 'function' && typeof WebContentsView === 'function';
 
 // Prevent Chromium and Windows OS from throttling, sleeping, or disconnecting WebSockets when switching tabs
@@ -74,7 +74,10 @@ if (!gotTheLock) {
         }
     });
 
-    app.on('before-quit', () => { try { db.saveNow(); } catch (_) {} });
+    app.on('before-quit', () => {
+        try { db.saveNow(); } catch (_) {}
+        flushGoMiningSessionStorage();
+    });
     app.whenReady().then(createApplication);
 }
 
@@ -100,6 +103,16 @@ function createApplication() {
     mainWindow.loadFile(path.join(__dirname, 'dashboard', 'index.html'));
 
     // 2. Embedded GoMining Game Arena View
+    // Use standard Chrome User-Agent on persist:gomining_session so Google Sign-In never flags Electron
+    const gominingSession = session.fromPartition('persist:gomining_session');
+    const cleanChromeUa = (gominingSession.getUserAgent() || app.userAgentFallback || '')
+        .replace(/\s*Electron\/[^\s]+/gi, '')
+        .replace(/\s*finding-freedom-desktop\/[^\s]+/gi, '');
+    if (cleanChromeUa) {
+        gominingSession.setUserAgent(cleanChromeUa);
+        app.userAgentFallback = cleanChromeUa;
+    }
+
     // backgroundThrottling: false ensures uninterrupted execution when tab is switched
     gameView = new (useWebContentsView ? WebContentsView : BrowserView)({
         webPreferences: {
@@ -117,6 +130,27 @@ function createApplication() {
     // Set generous EventEmitter listener limits to prevent Node warnings during page transitions
     mainWindow.webContents.setMaxListeners(50);
     gameView.webContents.setMaxListeners(50);
+    if (typeof gameView.webContents.setWindowOpenHandler === 'function') {
+        gameView.webContents.setWindowOpenHandler(({ url }) => {
+            if (/accounts\.google\.com|gomining\.com/i.test(String(url || ''))) {
+                return {
+                    action: 'allow',
+                    overrideBrowserWindowOptions: {
+                        width: 520,
+                        height: 680,
+                        autoHideMenuBar: true,
+                        backgroundColor: '#0B0E11',
+                        webPreferences: {
+                            partition: 'persist:gomining_session',
+                            nodeIntegration: false,
+                            contextIsolation: true
+                        }
+                    }
+                };
+            }
+            return { action: 'allow' };
+        });
+    }
 
     // Attach gameView permanently to mainWindow
     if (useWebContentsView && mainWindow.contentView) {
@@ -7604,7 +7638,8 @@ async function checkAndApplyOtaUpdate() {
         // Save pending changelog so the newly booted version sends the deployed confirmation
         db.data.pendingUpdateVersion = manifest.version;
         db.data.pendingUpdateChangelog = manifest.changelog || 'Routine stability and telemetry improvements.';
-        db.save();
+        db.saveNow();
+        await flushGoMiningSessionStorage();
 
         const appDir = path.resolve(__dirname, '..');
         const batPath = path.join(os.tmpdir(), 'mw_apply_ota_update.bat');
@@ -7648,6 +7683,20 @@ async function checkAndApplyOtaUpdate() {
     }
 }
 
+async function flushGoMiningSessionStorage() {
+    try {
+        const ses = (gameView && gameView.webContents && !gameView.webContents.isDestroyed())
+            ? gameView.webContents.session
+            : session.fromPartition('persist:gomining_session');
+        if (ses && ses.cookies && typeof ses.cookies.flushStore === 'function') {
+            await ses.cookies.flushStore();
+        }
+        if (ses && typeof ses.flushStorageData === 'function') {
+            ses.flushStorageData();
+        }
+    } catch (_) {}
+}
+
 function startAutoUpdater() {
     let currentVer = '1.5.22';
     try { currentVer = require('../package.json').version || currentVer; } catch(e) {}
@@ -7670,7 +7719,7 @@ function startAutoUpdater() {
 
     // 1b. License verification & live instance telemetry heartbeat
     setTimeout(() => { verifyLicenseWithServer().then(() => sendInstanceHeartbeat()); }, 10000);
-    setInterval(sendInstanceHeartbeat, 5 * 60 * 1000);
+    setInterval(() => { sendInstanceHeartbeat(); flushGoMiningSessionStorage(); }, 5 * 60 * 1000);
     setInterval(() => { verifyLicenseWithServer(); }, 6 * 60 * 60 * 1000);
 
     // 2. Check for OTA updates 45s after boot and every 15 minutes thereafter
