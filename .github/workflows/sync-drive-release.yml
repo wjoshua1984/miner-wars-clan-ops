@@ -208,6 +208,10 @@ jobs:
 
         if: steps.manifest.outputs.should_release == 'true'
 
+        env:
+
+          CI: 'false'
+
         shell: pwsh
 
         run: |
@@ -277,3 +281,4 @@ jobs:
 
 
           gh release create $tag @assets --title "Miner Wars Clan Ops $tag" --notes "$env:RELEASE_CHANGELOG" --latest
+
