@@ -21,6 +21,7 @@ const path = require('path');
 const os = require('os');
 const { spawn } = require('child_process');
 const https = require('https');
+const crypto = require('crypto');
 const ClanDatabase = require('./database');
 const PatchGenerator = require('./patch-generator');
 
@@ -117,12 +118,20 @@ function createApplication() {
         }
     });
 
-    // 1. Load Dashboard UI
+    // 1. Load Dashboard UI (block external navigation away from local dashboard)
+    mainWindow.webContents.on('will-navigate', (event, navUrl) => {
+        if (!String(navUrl || '').startsWith('file://')) {
+            event.preventDefault();
+        }
+    });
     mainWindow.loadFile(path.join(__dirname, 'dashboard', 'index.html'));
 
     // 2. Embedded GoMining Game Arena View
     // Use standard Chrome User-Agent on persist:gomining_session so Google Sign-In never flags Electron
     const gominingSession = session.fromPartition('persist:gomining_session');
+    if (typeof gominingSession.setPermissionRequestHandler === 'function') {
+        gominingSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
+    }
     const cleanChromeUa = (gominingSession.getUserAgent() || app.userAgentFallback || '')
         .replace(/\s*Electron\/[^\s]+/gi, '')
         .replace(/\s*finding-freedom-desktop\/[^\s]+/gi, '');
@@ -2705,6 +2714,8 @@ ${lastVictoryAlertInfo.footerHtml}`;
                 type: 'win',
                 round: String(roundNum),
                 multiplier: String(multWeight || 1),
+                clanId: String(db.data?.config?.clanId || ''),
+                licenseKey: String(db.data?.config?.licenseKey || ''),
                 clanName: getConfiguredClanName(),
                 mvpName: String(mvpName || 'Unknown'),
                 league: String(liveGameState.leagueName || db.data.config.leagueName || '')
@@ -2798,6 +2809,8 @@ async function checkAndTriggerMultiplierAlert(roundNum, mult) {
         type: 'multiplier',
         round: String(rNum),
         multiplier: String(mult),
+        clanId: String(db.data?.config?.clanId || ''),
+        licenseKey: String(db.data?.config?.licenseKey || ''),
         clanName: getConfiguredClanName(),
         league: String(liveGameState.leagueName || db.data.config.leagueName || '')
     }).catch(() => {});
@@ -6437,8 +6450,14 @@ function setupIpcHandlers() {
         return await sendTelegramMessage(msg, dest);
     });
 
-    ipcMain.handle('open-external-url', (event, url) => {
-        shell.openExternal(url);
+    ipcMain.handle('open-external-url', (_event, url) => {
+        try {
+            const parsed = new URL(String(url || ''));
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                return shell.openExternal(parsed.toString());
+            }
+        } catch (_) {}
+        return false;
     });
 }
 
@@ -7749,6 +7768,29 @@ function isValidZipFile(filePath) {
     }
 }
 
+function isTrustedOtaDownloadUrl(rawUrl) {
+    try {
+        const u = new URL(String(rawUrl || ''));
+        if (u.protocol !== 'https:') return false;
+        const h = u.hostname.toLowerCase();
+        return h === 'github.com' ||
+               h === 'objects.githubusercontent.com' ||
+               h === 'release-assets.githubusercontent.com' ||
+               h === 'drive.google.com' ||
+               h === 'drive.usercontent.google.com';
+    } catch (_) {
+        return false;
+    }
+}
+
+function verifyZipSha256(filePath, expectedHex) {
+    const cleanExpected = String(expectedHex || '').trim().toLowerCase();
+    if (!/^[a-f0-9]{64}$/.test(cleanExpected)) return false;
+    const data = fs.readFileSync(filePath);
+    const actual = crypto.createHash('sha256').update(data).digest('hex');
+    return actual === cleanExpected;
+}
+
 async function checkAndApplyOtaUpdate(forceApply = false) {
     if (isAutoUpdating) return;
     let currentVer = '1.5.22';
@@ -7834,6 +7876,9 @@ async function checkAndApplyOtaUpdate(forceApply = false) {
         try { if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath); } catch(e) {}
 
         const directUrl = manifest.downloadUrl || `https://drive.usercontent.google.com/download?id=${manifest.fileId}&export=download&confirm=t`;
+        if (!isTrustedOtaDownloadUrl(directUrl)) {
+            throw new Error(`Untrusted OTA download URL rejected: ${directUrl}`);
+        }
         try {
             await downloadFileWithRedirects(directUrl, zipPath);
         } catch(e) {}
@@ -7841,7 +7886,11 @@ async function checkAndApplyOtaUpdate(forceApply = false) {
         if (!isValidZipFile(zipPath)) {
             try { if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath); } catch(e) {}
             logger.log('Auto-Update', `Direct Drive download requires session auth. Opening browser to fetch v${manifest.version}...`);
-            shell.openExternal(manifest.downloadUrl || `https://drive.google.com/uc?export=download&id=${manifest.fileId}`);
+            const fallbackUrl = manifest.downloadUrl || `https://drive.google.com/uc?export=download&id=${manifest.fileId}`;
+            if (!isTrustedOtaDownloadUrl(fallbackUrl)) {
+                throw new Error(`Untrusted OTA fallback URL rejected: ${fallbackUrl}`);
+            }
+            shell.openExternal(fallbackUrl);
 
             // Wait up to 120 seconds for browser download to land in Downloads
             let waited = 0;
@@ -7853,6 +7902,10 @@ async function checkAndApplyOtaUpdate(forceApply = false) {
 
         if (!isValidZipFile(zipPath)) {
             throw new Error(`Timed out waiting for valid finding_freedom_desktop.zip (v${manifest.version}) in Downloads.`);
+        }
+        if (manifest.sha256 && !verifyZipSha256(zipPath, manifest.sha256)) {
+            try { if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath); } catch(e) {}
+            throw new Error(`OTA zip SHA-256 verification failed for v${manifest.version}.`);
         }
 
         // Save pending changelog so the newly booted version sends the deployed confirmation
@@ -7899,7 +7952,7 @@ async function checkAndApplyOtaUpdate(forceApply = false) {
         }
         lastFailedUpdateVersion = err?.version || 'unknown';
         logger.log('Auto-Update', `ERROR: Auto-update failed: ${err.message}`, { severity: 'ERROR' });
-        sendTelegramMessage(`⚠️ <b>MW Desktop Auto-Update Error</b>\n\n<b>Details:</b> ${err.message}`, 'adminDiagnostics');
+        sendTelegramMessage(`⚠️ <b>MW Desktop Auto-Update Error</b>\n\n<b>Details:</b> ${String(err.message || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}`, 'adminDiagnostics');
     }
 }
 

@@ -1,6 +1,6 @@
-# ⚡ Miner Wars Clan Ops — GoMining Miner Wars & MinerWars Companion Bot
+# ⚡ Miner Wars Clan Ops — GoMining Miner Wars & MinerWars Telegram Bot
 
-**Miner Wars Clan Ops** is an all-in-one Windows desktop companion and **Miner Wars Telegram bot** built for GoMining (**MinerWars**) clans. Track live arena multipliers, block wins, MVP payouts, clan rosters, and automated raffles—all in real time.
+**Miner Wars Clan Ops** is a **ToS-safe, read-only** Windows desktop companion and **GoMining Miner Wars Telegram bot** built for clans competing across **Dune, Horizon, Eclipse, and Odyssey** leagues. Track live **clan win chance**, **multiplier alerts (`1x–256x+`)**, **MVP block equity**, and **automated clan raffles**—without risky auto-clicking bots.
 
 > **[⬇️ Download Latest Windows Release & Claim a Free 14-Day Pro Trial](https://wjoshua1984.github.io/miner-wars-clan-ops/)**  
 > Direct installers also available on [GitHub Releases](https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest).
@@ -9,9 +9,9 @@
 
 ## Key Features
 
-- **🚨 Real-Time Multiplier Alerts (`1x` – `256x+`)**: Instant Telegram alerts with live arena screenshots and auto-delete timers so your clan chat stays clean.
-- **🏆 Block Victory & MVP Equity Breakdowns**: Detects clan block wins, identifies the MVP and individual TH/s power share, and calculates estimated block rewards.
-- **🧠 PACE-ENGINE & Tactical Edge Odds**: Self-learning round pacing (`P55` / `P85` pool targets) and win-probability tracking to help your clan time boosts smarter.
+- **🚨 Real-Time Miner Wars Telegram Alerts (`1x–256x+`)**: Instant Telegram multiplier alerts across **Dune, Horizon, Eclipse, and Odyssey** with live arena screenshots and auto-delete timers.
+- **🏆 Block Victory, MVP Tracker & Block Equity Calculator**: Detects clan block wins, identifies the MVP and individual TH/s power share, and calculates estimated BTC/sats block equity and payouts.
+- **🧠 Live Clan Win Chance & PACE-ENGINE Boost Advisor**: Tracks real-time **winning odds**, self-learning round pacing (`P55` / `P85` pool targets), and tactical timing insights—100% ToS-safe (read-only analytics, no automated spell spending).
 - **📡 Live Telegram Arena Dashboard**: Auto-updating pinned Warzone status card plus 13 interactive Telegram commands (`/arena`, `/btc`, `/clan`, `/edge`, `/gmt`, `/link`, `/myshare`, `/outliers`, `/raffles`, `/rivals`, `/wins`, `/support`, `/help`).
 - **👥 Automated Clan Roster & Upgrade Sync**: Reconciles active clan members, total clan hashrate (`TH/s`), joins, leaves, and power upgrades.
 - **🎟️ Two-Tier Clan Raffles**: Automated Weekly & Monthly MVP and TH-Upgrade raffles with weighted ticketing and instant podium draws.
