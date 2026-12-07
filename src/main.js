@@ -2700,6 +2700,16 @@ ${lastVictoryAlertInfo.footerHtml}`;
     const sendRes = await sendTelegramMessage(msg, dest, 0, { includeAffiliateFooter: true, _chosenAd: victoryAd });
 
     if (!isTest) {
+        if (roundNum) {
+            postJsonToLicenseApi('/feed-event', {
+                type: 'win',
+                round: String(roundNum),
+                multiplier: String(multWeight || 1),
+                clanName: getConfiguredClanName(),
+                mvpName: String(mvpName || 'Unknown'),
+                league: String(liveGameState.leagueName || db.data.config.leagueName || '')
+            }).catch(() => {});
+        }
         const { chatId: resolvedDestChat } = resolveDestination(dest);
         lastVictoryAlertInfo = {
             timestamp: Date.now(),
@@ -2783,6 +2793,14 @@ async function checkAndTriggerMultiplierAlert(roundNum, mult) {
     db.recordRoundActivity(rNum, mult, null);
     const expMins = db.data.config.expirationMinutes || 15;
     const dest = db.data.config.templateDestinations?.multiplier || "minerWarsUpdates";
+
+    postJsonToLicenseApi('/feed-event', {
+        type: 'multiplier',
+        round: String(rNum),
+        multiplier: String(mult),
+        clanName: getConfiguredClanName(),
+        league: String(liveGameState.leagueName || db.data.config.leagueName || '')
+    }).catch(() => {});
 
     const snap = await captureActionScreenshot(`multiplier_${mult}x`);
     logger.log('Multiplier', `High Multiplier detected: ${mult}x on Round #${rNum}! Grabbing dynamic alert variables...`, { screenshotBase64: snap?.base64 });
