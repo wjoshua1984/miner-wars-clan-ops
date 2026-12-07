@@ -4439,7 +4439,8 @@ function sendTelegramPhoto(imageBuffer, captionHtml = '', destinationKey = "admi
                 try {
                     const parsed = JSON.parse(resp);
                     if (parsed.ok) {
-                        db.recordAlertSent();
+                        db.data.diagnostics.totalAlertsSent = (db.data.diagnostics.totalAlertsSent || 0) + 1;
+                        db.save();
                         logger.log('Telegram', `SUCCESS: Recruitment infographic delivered to ${destinationKey}! (message_id: ${parsed.result?.message_id})`);
                         resolve({ ok: true, messageId: parsed.result?.message_id });
                     } else {
