@@ -51,7 +51,7 @@ const { ipcRenderer } = require('electron');
         CLAN_ID: 0,
         LEAGUE_ID: 9,
         CLAN_RANK: 28,
-        TELEGRAM_BOT_TOKEN: "9196324616:AAG1BmKMybUXChnomzznhQqf4fO7XfmBBM4",
+        TELEGRAM_BOT_TOKEN: "",
         TELEGRAM_CHAT_ID: "",
         CHANNEL_GENERAL_CHAT: "",
         CHANNEL_MINER_WARS: "",
