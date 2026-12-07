@@ -5946,6 +5946,38 @@ function setupIpcHandlers() {
         const p = path.join(__dirname, 'docs', 'Setup_Guide.pdf');
         return await shell.openPath(p);
     });
+    ipcMain.handle('get-ota-status', () => {
+        let cur = '1.5.246';
+        try { cur = require('../package.json').version || cur; } catch (_) {}
+        return availableOtaUpdate || {
+            currentVersion: cur,
+            latestVersion: cur,
+            updateAvailable: false,
+            mandatory: false,
+            autoUpdateAlways: getAutoUpdateAlwaysEnabled()
+        };
+    });
+    ipcMain.handle('check-ota-updates', async () => {
+        await checkAndApplyOtaUpdate(false);
+        let cur = '1.5.246';
+        try { cur = require('../package.json').version || cur; } catch (_) {}
+        return availableOtaUpdate || {
+            currentVersion: cur,
+            latestVersion: cur,
+            updateAvailable: false,
+            mandatory: false,
+            autoUpdateAlways: getAutoUpdateAlwaysEnabled()
+        };
+    });
+    ipcMain.handle('apply-ota-update-now', async () => {
+        checkAndApplyOtaUpdate(true);
+        return { ok: true };
+    });
+    ipcMain.handle('set-auto-update-always', (_e, enabled) => {
+        db.data.config.autoUpdateAlways = !!enabled;
+        db.save();
+        return { ok: true, autoUpdateAlways: db.data.config.autoUpdateAlways };
+    });
     ipcMain.handle('get-license-status', () => ({
         tier: db.getEffectiveLicenseTier(),
         grandfathered: String(db.data?.config?.clanId || '').trim() === '47806',
@@ -7636,6 +7668,22 @@ const GITHUB_OTA_REPO = 'wjoshua1984/miner-wars-clan-ops';
 let isAutoUpdating = false;
 let lastFailedUpdateVersion = null;
 let consecutiveManifestFailures = 0;
+let availableOtaUpdate = null;
+
+function isMandatoryOtaUpdate(currentVer, latestVer, minRequiredVer) {
+    const parse = (v) => String(v || '0.0.0').replace(/[^0-9.]/g, '').split('.').map(n => parseInt(n, 10) || 0);
+    const cur = parse(currentVer);
+    const lat = parse(latestVer);
+    if (lat[0] > cur[0] || (lat[0] === cur[0] && lat[1] > cur[1])) return true;
+    if ((lat[2] - cur[2]) >= 10) return true;
+    if (minRequiredVer && compareSemver(currentVer, minRequiredVer) < 0) return true;
+    return false;
+}
+
+function getAutoUpdateAlwaysEnabled() {
+    if (typeof db.data?.config?.autoUpdateAlways === 'boolean') return db.data.config.autoUpdateAlways;
+    return String(db.data?.config?.clanId || '').trim() === '47806';
+}
 
 function compareSemver(a, b) {
     const pa = String(a || '0.0.0').replace(/[^0-9.]/g, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -7700,7 +7748,7 @@ function isValidZipFile(filePath) {
     }
 }
 
-async function checkAndApplyOtaUpdate() {
+async function checkAndApplyOtaUpdate(forceApply = false) {
     if (isAutoUpdating) return;
     let currentVer = '1.5.22';
     try { currentVer = require('../package.json').version || currentVer; } catch(e) {}
@@ -7742,7 +7790,38 @@ async function checkAndApplyOtaUpdate() {
         }
 
         if (!manifest.version || (!manifest.fileId && !manifest.downloadUrl)) return;
-        if (compareSemver(manifest.version, currentVer) <= 0) return;
+        if (compareSemver(manifest.version, currentVer) <= 0) {
+            availableOtaUpdate = null;
+            if (mainWindow && !mainWindow.isDestroyed()) {
+                mainWindow.webContents.send('ota-update-status', {
+                    currentVersion: currentVer,
+                    latestVersion: manifest.version,
+                    updateAvailable: false,
+                    mandatory: false,
+                    autoUpdateAlways: getAutoUpdateAlwaysEnabled()
+                });
+            }
+            return { currentVersion: currentVer, latestVersion: manifest.version, updateAvailable: false };
+        }
+
+        const mandatory = isMandatoryOtaUpdate(currentVer, manifest.version, manifest.minRequiredVersion);
+        const autoAlways = getAutoUpdateAlwaysEnabled();
+        availableOtaUpdate = {
+            currentVersion: currentVer,
+            latestVersion: manifest.version,
+            changelog: manifest.changelog || '',
+            mandatory,
+            autoUpdateAlways: autoAlways,
+            updateAvailable: true
+        };
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('ota-update-status', availableOtaUpdate);
+        }
+
+        if (!forceApply && !mandatory && !autoAlways) {
+            logger.log('Auto-Update', `Optional update v${manifest.version} available (current: v${currentVer}; <10 versions behind). Waiting for user click.`);
+            return availableOtaUpdate;
+        }
         if (lastFailedUpdateVersion === manifest.version) return;
 
         isAutoUpdating = true;

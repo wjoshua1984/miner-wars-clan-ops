@@ -844,6 +844,19 @@
                                 <strong class="metric-val" id="diagSessionRefreshes">0</strong>
                             </div>
                         </div>
+                        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #2B313A;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                <span class="badge" id="otaCurrentVerBadge" style="background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;">v1.5.246</span>
+                                <span id="otaUpdateStatusText" class="helper-text" style="margin:0;">Up to date</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:#B7BDC6;cursor:pointer;">
+                                    <input type="checkbox" id="chkAutoUpdateAlways" /> Auto-update every patch
+                                </label>
+                                <button type="button" id="btnCheckOtaUpdates" class="btn-secondary">🔄 Check for Updates</button>
+                                <button type="button" id="btnApplyOtaNow" class="btn-primary" style="display:none;background:#0ECB81;color:#0B0E11;">⬇️ Update Now</button>
+                            </div>
+                        </div>
                     </div>
 
                                         <div class="card" id="sessionImportCard">

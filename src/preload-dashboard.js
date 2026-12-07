@@ -10,6 +10,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getConfig: () => ipcRenderer.invoke('get-config'),
     saveConfig: (cfg) => ipcRenderer.invoke('save-config', cfg),
     getLicenseStatus: () => ipcRenderer.invoke('get-license-status'),
+    getOtaStatus: () => ipcRenderer.invoke('get-ota-status'),
+    checkOtaUpdates: () => ipcRenderer.invoke('check-ota-updates'),
+    applyOtaUpdateNow: () => ipcRenderer.invoke('apply-ota-update-now'),
+    setAutoUpdateAlways: (enabled) => ipcRenderer.invoke('set-auto-update-always', enabled),
+    onOtaUpdateStatus: (cb) => ipcRenderer.on('ota-update-status', (_e, d) => cb(d)),
     verifyLicenseKey: (licenseKey) => ipcRenderer.invoke('verify-license-key', licenseKey),
 
     // Live Game State & Telemetry

@@ -1707,3 +1707,47 @@ document.getElementById('btnImportGoMiningSession')?.addEventListener('click', a
         if (st) { st.style.color = '#F6465D'; st.textContent = res?.error || 'Import failed.'; }
     }
 });
+
+// OTA Update Controls (10-version mandatory threshold + manual Check/Update)
+function renderOtaStatus(d) {
+    if (!d) return;
+    const verBadge = document.getElementById('otaCurrentVerBadge');
+    const txt = document.getElementById('otaUpdateStatusText');
+    const applyBtn = document.getElementById('btnApplyOtaNow');
+    const chk = document.getElementById('chkAutoUpdateAlways');
+    if (verBadge && d.currentVersion) verBadge.textContent = 'v' + d.currentVersion;
+    if (chk && typeof d.autoUpdateAlways === 'boolean') chk.checked = d.autoUpdateAlways;
+    if (d.updateAvailable) {
+        if (txt) {
+            txt.style.color = '#F0B90B';
+            txt.textContent = `Update v${d.latestVersion} available${d.mandatory ? ' (Required)' : ''}`;
+        }
+        if (applyBtn) {
+            applyBtn.style.display = 'inline-block';
+            applyBtn.textContent = `⬇️ Update to v${d.latestVersion}`;
+        }
+    } else {
+        if (txt) { txt.style.color = '#0ECB81'; txt.textContent = `Up to date (v${d.latestVersion || d.currentVersion})`; }
+        if (applyBtn) applyBtn.style.display = 'none';
+    }
+}
+
+window.electronAPI?.getOtaStatus?.().then(renderOtaStatus).catch(() => {});
+window.electronAPI?.onOtaUpdateStatus?.(renderOtaStatus);
+
+document.getElementById('btnCheckOtaUpdates')?.addEventListener('click', async () => {
+    const txt = document.getElementById('otaUpdateStatusText');
+    if (txt) { txt.style.color = '#848E9C'; txt.textContent = 'Checking for updates...'; }
+    const d = await window.electronAPI.checkOtaUpdates();
+    renderOtaStatus(d);
+});
+
+document.getElementById('btnApplyOtaNow')?.addEventListener('click', async () => {
+    const txt = document.getElementById('otaUpdateStatusText');
+    if (txt) { txt.style.color = '#F0B90B'; txt.textContent = 'Downloading & applying update...'; }
+    await window.electronAPI.applyOtaUpdateNow();
+});
+
+document.getElementById('chkAutoUpdateAlways')?.addEventListener('change', async (e) => {
+    await window.electronAPI.setAutoUpdateAlways(e.target.checked);
+});
