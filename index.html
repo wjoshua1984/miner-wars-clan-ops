@@ -38,6 +38,47 @@
   }
   </script>
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is Miner Wars Clan Ops ToS-safe for GoMining?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Miner Wars Clan Ops is strictly read-only for gameplay—it monitors live arena telemetry, multiplier rounds, and clan standings without auto-boosting, macro-clicking boosts, or automating spell casts."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Miner Wars Clan Ops need my GoMining password or API keys?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. You sign in directly inside the embedded GoMining browser window or import your browser session locally. Your credentials never leave your Windows PC."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which GoMining Miner Wars leagues and multipliers are supported?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "All four leagues are supported: Dune (up to 32x), Horizon (up to 64x), Eclipse (up to 128x), and Odyssey (up to 256x+), with real-time Telegram alerts and PACE-ENGINE round pacing."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does the Block Equity Calculator work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It estimates each clan member's gross share of BTC block rewards based on active clan TH/s contribution and 1x-equivalent cycle equity, and is available both in the desktop app (/myshare) and free on the web."
+        }
+      }
+    ]
+  }
+  </script>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0E11; color: #EAECEF; line-height: 1.5; padding: 32px 16px; }
@@ -62,7 +103,17 @@
     .strike { text-decoration: line-through; opacity: 0.55; font-size: 0.75em; margin-right: 4px; font-weight: 500; }
     ul { list-style: none; margin-bottom: 18px; color: #B7BDC6; font-size: 14px; }
     li { margin-bottom: 6px; }
-    .feed-list { list-style: none; margin-top: 10px; margin-bottom: 0; }
+    .feed-list { list-style: none; margin-top: 10px; margin-bottom: 0; min-height: 185px; }
+    .topnav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 22px; }
+    .topnav a { color: #B7BDC6; text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #2B313A; background: #1E2329; }
+    .topnav a:hover, .topnav a.active { color: #F0B90B; border-color: #F0B90B; }
+    .faq-item { border-top: 1px solid #2B313A; padding: 12px 0; }
+    .faq-item:first-of-type { border-top: none; padding-top: 4px; }
+    .faq-q { font-weight: 700; color: #EAECEF; font-size: 14px; margin-bottom: 4px; }
+    .faq-a { color: #B7BDC6; font-size: 13px; }
+    .site-footer { text-align: center; color: #848E9C; font-size: 12px; margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .site-footer a { color: #848E9C; text-decoration: none; }
+    .site-footer a:hover { color: #F0B90B; }
     .feed-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #2B313A; font-size: 13px; }
     .feed-row:last-child { border-bottom: none; }
     .feed-tag { background: #0B0E11; border: 1px solid #2B313A; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 12px; white-space: nowrap; }
@@ -79,6 +130,13 @@
 <body>
   <div class="wrap">
     <div id="holidayBanner" class="holiday-banner"></div>
+
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html" class="active">🏠 Home &amp; Download</a>
+      <a href="calculator.html">🧮 Block Equity Calculator</a>
+      <a href="telegram-bot.html">🤖 Telegram Bot &amp; Alerts</a>
+      <a href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank" rel="noopener">⬇️ Latest Release</a>
+    </nav>
 
     <div class="hero">
       <h1>Miner Wars Clan Ops</h1>
@@ -185,6 +243,26 @@
       </div>
     </div>
 
+    <div id="faq" class="card" style="margin-top:24px;">
+      <strong style="color:#F0B90B;font-size:16px;margin-bottom:8px;">❓ Frequently Asked Questions</strong>
+      <div class="faq-item">
+        <div class="faq-q">Is Miner Wars Clan Ops ToS-safe for GoMining?</div>
+        <div class="faq-a">Yes. It is strictly read-only for gameplay—tracking live arena odds, multipliers, and clan standings without auto-boosting or automating spell casts.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Does it require my GoMining password?</div>
+        <div class="faq-a">No. You sign in directly inside the app's GoMining browser window or import your local session—your login never leaves your PC.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Which Miner Wars leagues and multipliers are supported?</div>
+        <div class="faq-a">All leagues—Dune (32x), Horizon (64x), Eclipse (128x), and Odyssey (256x+)—with instant Telegram multiplier alerts, PACE-ENGINE pacing, and <a href="telegram-bot.html" style="color:#0ECB81;">13 slash commands</a>.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How does the Block Equity Calculator work?</div>
+        <div class="faq-a">It calculates each member's gross share of clan BTC block wins by TH/s power and 1x-equivalent round weight. Try the <a href="calculator.html" style="color:#0ECB81;">free web Block Equity Calculator</a> anytime.</div>
+      </div>
+    </div>
+
     <div class="card" style="margin-top:24px;">
       <strong style="color:#F0B90B;font-size:16px;">💬 Questions or Support?</strong>
       <p style="color:#848E9C;font-size:13px;margin:4px 0 12px;">Send a message directly to our support inbox (no personal handle exposed).</p>
@@ -200,6 +278,13 @@
       </div>
     </div>
     <p class="note">Payments processed in crypto via NOWPayments. Your license key appears on-screen immediately upon confirmation.</p>
+    <footer class="site-footer">
+      <a href="index.html">Home</a>
+      <a href="calculator.html">Block Equity Calculator</a>
+      <a href="telegram-bot.html">Telegram Bot Guide</a>
+      <a href="https://github.com/wjoshua1984/miner-wars-clan-ops" target="_blank" rel="noopener">GitHub Repo</a>
+      <a href="sitemap.xml">Sitemap</a>
+    </footer>
   </div>
 
   <script>

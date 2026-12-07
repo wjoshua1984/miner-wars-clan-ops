@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoMining Miner Wars Calculator — Block Equity &amp; Clan Win Chance</title>
+  <meta name="description" content="Free GoMining Miner Wars calculator: estimate your clan win chance, personal share of BTC block rewards, and 1x-equivalent cycle equity across Dune, Horizon, Eclipse &amp; Odyssey." />
+  <meta name="keywords" content="GoMining Miner Wars calculator, Miner Wars block equity calculator, Miner Wars win chance calculator, GoMining clan BTC share, Miner Wars Clan Ops" />
+  <link rel="canonical" href="https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GoMining Miner Wars Calculator — Block Equity &amp; Win Chance" />
+  <meta property="og:description" content="Estimate your Miner Wars clan win probability and gross BTC block reward share in seconds." />
+  <meta property="og:url" content="https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "GoMining Miner Wars Block Equity Calculator",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web",
+    "url": "https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0E11; color: #EAECEF; line-height: 1.5; padding: 32px 16px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .topnav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 22px; }
+    .topnav a { color: #B7BDC6; text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #2B313A; background: #1E2329; }
+    .topnav a:hover, .topnav a.active { color: #F0B90B; border-color: #F0B90B; }
+    .hero { text-align: center; margin-bottom: 26px; }
+    .hero h1 { font-size: 30px; color: #F0B90B; margin-bottom: 8px; }
+    .hero p { color: #848E9C; max-width: 660px; margin: 0 auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .card { background: #1E2329; border: 1px solid #2B313A; border-radius: 12px; padding: 22px; }
+    .card.accent { border-color: #F0B90B; }
+    label { display: block; font-size: 13px; color: #B7BDC6; margin-bottom: 5px; margin-top: 12px; }
+    label:first-of-type { margin-top: 0; }
+    input, select { width: 100%; background: #0B0E11; border: 1px solid #2B313A; color: #EAECEF; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+    .stat-box { background: #0B0E11; border: 1px solid #2B313A; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .stat-label { font-size: 12px; color: #848E9C; }
+    .stat-val { font-size: 24px; font-weight: 800; color: #0ECB81; margin-top: 2px; }
+    .stat-val.gold { color: #F0B90B; }
+    .dl-btn { display: inline-block; background: #0ECB81; color: #0B0E11; font-weight: 700; padding: 10px 20px; border-radius: 8px; text-decoration: none; margin-top: 10px; }
+    .note { text-align: center; color: #848E9C; font-size: 12px; margin-top: 18px; }
+    .site-footer { text-align: center; color: #848E9C; font-size: 12px; margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .site-footer a { color: #848E9C; text-decoration: none; }
+    .site-footer a:hover { color: #F0B90B; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html">🏠 Home &amp; Download</a>
+      <a href="calculator.html" class="active">🧮 Block Equity Calculator</a>
+      <a href="telegram-bot.html">🤖 Telegram Bot &amp; Alerts</a>
+      <a href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank" rel="noopener">⬇️ Latest Release</a>
+    </nav>
+
+    <div class="hero">
+      <h1>GoMining Miner Wars Block Equity Calculator</h1>
+      <p>Estimate your clan's round win odds, your personal share of clan BTC block rewards, and 1x-equivalent cycle equity before you boost.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <strong style="color:#F0B90B;font-size:16px;display:block;margin-bottom:12px;">⚙️ Your Farm &amp; Clan Inputs</strong>
+        <label for="myTh">Your Active Power (TH/s)</label>
+        <input id="myTh" type="number" min="0" step="0.01" value="250" oninput="calc()" />
+
+        <label for="clanTh">Total Clan Power (TH/s)</label>
+        <input id="clanTh" type="number" min="1" step="0.01" value="8416.37" oninput="calc()" />
+
+        <label for="leagueTh">Total League / Division Power (TH/s)</label>
+        <input id="leagueTh" type="number" min="1" step="1" value="196000" oninput="calc()" />
+
+        <label for="mult">Round Multiplier</label>
+        <select id="mult" onchange="calc()">
+          <option value="1">1x</option>
+          <option value="2">2x</option>
+          <option value="4">4x</option>
+          <option value="8" selected>8x</option>
+          <option value="16">16x</option>
+          <option value="32">32x (Dune Max)</option>
+          <option value="64">64x (Horizon Max)</option>
+          <option value="128">128x (Eclipse Max)</option>
+          <option value="256">256x (Odyssey Max)</option>
+        </select>
+
+        <label for="poolBtc">Estimated Base 1x Block Reward (BTC)</label>
+        <input id="poolBtc" type="number" min="0" step="0.0001" value="0.012" oninput="calc()" />
+      </div>
+
+      <div class="card accent">
+        <strong style="color:#0ECB81;font-size:16px;display:block;margin-bottom:12px;">📊 Live Equity Breakdown</strong>
+        <div class="stat-box">
+          <div class="stat-label">Your Share of Clan Power</div>
+          <div id="outClanShare" class="stat-val">2.97%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Base Clan Win Chance (Unboosted)</div>
+          <div id="outWinOdds" class="stat-val gold">4.29%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Estimated Gross Round Payout (If Clan Wins)</div>
+          <div id="outGrossBtc" class="stat-val">0.00285 BTC</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">1x-Equivalent Cycle Weight (vs. 3,950 Weekly Baseline)</div>
+          <div id="outCyclePct" class="stat-val gold">0.203% of 1x-eq week</div>
+        </div>
+        <p style="font-size:12px;color:#848E9C;margin-top:6px;">
+          Gross estimate only—actual Tuesday GoMining payouts deduct cycle maintenance fees, efficiency adjustments, and boost/spell splits.
+        </p>
+        <a class="dl-btn" href="index.html">⚡ Automate This Live with Miner Wars Clan Ops</a>
+      </div>
+    </div>
+
+    <p class="note">Want automatic live tracking of every block win, MVP equity split, and Telegram <code>/myshare</code> reports? <a href="index.html" style="color:#0ECB81;">Download Miner Wars Clan Ops</a>.</p>
+    <footer class="site-footer">
+      <a href="index.html">Home</a>
+      <a href="calculator.html">Block Equity Calculator</a>
+      <a href="telegram-bot.html">Telegram Bot Guide</a>
+      <a href="https://github.com/wjoshua1984/miner-wars-clan-ops" target="_blank" rel="noopener">GitHub Repo</a>
+      <a href="sitemap.xml">Sitemap</a>
+    </footer>
+  </div>
+
+  <script>
+    function calc() {
+      const myTh = Math.max(0, Number(document.getElementById('myTh').value) || 0);
+      const clanTh = Math.max(1, Number(document.getElementById('clanTh').value) || 1);
+      const leagueTh = Math.max(clanTh, Number(document.getElementById('leagueTh').value) || clanTh);
+      const mult = Math.max(1, Number(document.getElementById('mult').value) || 1);
+      const poolBtc = Math.max(0, Number(document.getElementById('poolBtc').value) || 0);
+
+      const clanShare = Math.min(1, myTh / clanTh);
+      const winOdds = Math.min(1, clanTh / leagueTh);
+      const grossBtc = poolBtc * mult * clanShare;
+      const cycleWeightPct = (mult / 3950) * 100;
+
+      document.getElementById('outClanShare').textContent = (clanShare * 100).toFixed(2) + '%';
+      document.getElementById('outWinOdds').textContent = (winOdds * 100).toFixed(2) + '%';
+      document.getElementById('outGrossBtc').textContent = grossBtc.toFixed(6) + ' BTC';
+      document.getElementById('outCyclePct').textContent = cycleWeightPct.toFixed(3) + '% of 1x-eq week';
+    }
+    calc();
+  </script>
+</body>
+</html>
