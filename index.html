@@ -36,35 +36,6 @@
       "priceCurrency": "USD"
     }
   }
-    const PARTNER_SPOTS = [
-      { url: 'https://gomining.com/?ref=uqycc', text: '⛏️ GoMining — 5% Cashback on First Purchase (30 Days)' },
-      { url: 'https://stake.us/?c=findingfreedom', text: '🎰 Stake.us — Join with Code: findingfreedom' },
-      { url: 'https://www.coinpayu.com/?r=caspr', text: '🪙 Coinpayu — Earn Free Crypto & Rewards' },
-      { url: 'https://firefaucet.win/ref/902881', text: '🔥 FireFaucet — Auto Faucet & Crypto Rewards' },
-      { url: 'https://cointiply.com/r/WMRMW', text: '💰 Cointiply — Earn Free Bitcoin Every Hour' },
-      { url: 'https://r.upland.me/E1Lq', text: '🏙️ Upland — Collect Virtual Properties & Earn' },
-      { url: 'https://join.honeygain.com/WJOSHEA0FD', text: '🐝 Honeygain — Earn Passive Income Sharing Unused Bandwidth' },
-      { url: 'https://www.jumptask.io/r/divamuvijopy', text: '⚡ JumpTask — +10% Bonus Earnings on Your 1st Task' },
-      { url: 'https://crimeradar.go.link/34fDS?adj_label=33E7EZ3J', text: '🚨 CrimeRadar — Real-Time Local Safety & Crime Alerts' },
-      { url: 'https://zbd.link/hcHi/invite?af_sub1=7J63G4&deep_link_value=fwb_two_for_two', text: '⚡ ZBD — Earn Bitcoin Playing Games & Tasks' },
-      { url: 'https://nowpayments.io/donation/FindingFreedom', text: '❤️ Support Miner Wars Clan Ops — Donate Crypto (NOWPayments)' }
-    ];
-    let partnerIdx = Math.floor(Math.random() * PARTNER_SPOTS.length);
-    function renderPartnerSpotlight() {
-      const item = PARTNER_SPOTS[partnerIdx];
-      const a = document.getElementById('partnerSpotlightLink');
-      const t = document.getElementById('partnerSpotlightText');
-      if (a && t && item) {
-        a.href = item.url;
-        t.textContent = item.text;
-      }
-    }
-    function stepPartner(delta) {
-      partnerIdx = (partnerIdx + delta + PARTNER_SPOTS.length) % PARTNER_SPOTS.length;
-      renderPartnerSpotlight();
-    }
-    renderPartnerSpotlight();
-    setInterval(() => { if (!document.hidden) stepPartner(1); }, 12000);
   </script>
 
   <script type="application/ld+json">
@@ -591,6 +562,35 @@
       }
       btn.disabled = false;
     }
+    const PARTNER_SPOTS = [
+      { url: 'https://gomining.com/?ref=uqycc', text: '⛏️ GoMining — 5% Cashback on First Purchase (30 Days)' },
+      { url: 'https://stake.us/?c=findingfreedom', text: '🎰 Stake.us — Join with Code: findingfreedom' },
+      { url: 'https://www.coinpayu.com/?r=caspr', text: '🪙 Coinpayu — Earn Free Crypto & Rewards' },
+      { url: 'https://firefaucet.win/ref/902881', text: '🔥 FireFaucet — Auto Faucet & Crypto Rewards' },
+      { url: 'https://cointiply.com/r/WMRMW', text: '💰 Cointiply — Earn Free Bitcoin Every Hour' },
+      { url: 'https://r.upland.me/E1Lq', text: '🏙️ Upland — Collect Virtual Properties & Earn' },
+      { url: 'https://join.honeygain.com/WJOSHEA0FD', text: '🐝 Honeygain — Earn Passive Income Sharing Unused Bandwidth' },
+      { url: 'https://www.jumptask.io/r/divamuvijopy', text: '⚡ JumpTask — +10% Bonus Earnings on Your 1st Task' },
+      { url: 'https://crimeradar.go.link/34fDS?adj_label=33E7EZ3J', text: '🚨 CrimeRadar — Real-Time Local Safety & Crime Alerts' },
+      { url: 'https://zbd.link/hcHi/invite?af_sub1=7J63G4&deep_link_value=fwb_two_for_two', text: '⚡ ZBD — Earn Bitcoin Playing Games & Tasks' },
+      { url: 'https://nowpayments.io/donation/FindingFreedom', text: '❤️ Support Miner Wars Clan Ops — Donate Crypto (NOWPayments)' }
+    ];
+    let partnerIdx = Math.floor(Math.random() * PARTNER_SPOTS.length);
+    function renderPartnerSpotlight() {
+      const item = PARTNER_SPOTS[partnerIdx];
+      const a = document.getElementById('partnerSpotlightLink');
+      const t = document.getElementById('partnerSpotlightText');
+      if (a && t && item) {
+        a.href = item.url;
+        t.textContent = item.text;
+      }
+    }
+    function stepPartner(delta) {
+      partnerIdx = (partnerIdx + delta + PARTNER_SPOTS.length) % PARTNER_SPOTS.length;
+      renderPartnerSpotlight();
+    }
+    renderPartnerSpotlight();
+    setInterval(() => { if (!document.hidden) stepPartner(1); }, 12000);
   </script>
 </body>
 </html>
