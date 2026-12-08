@@ -4671,37 +4671,15 @@ async function renderRecruitmentInfographicBuffer(stats) {
         height: 1040,
         frame: false,
         useContentSize: true,
-        enableLargerThanScreen: true,
         show: false,
-        paintWhenInitiallyHidden: true,
         backgroundColor: '#0d1117',
-        webPreferences: { contextIsolation: true }
+        webPreferences: { offscreen: true, contextIsolation: true }
     });
     try {
         await win.loadFile(tmpHtmlPath);
-        await new Promise(r => setTimeout(r, 600));
-        let jpegBuf = null;
-        try {
-            win.webContents.debugger.attach('1.3');
-            const shot = await win.webContents.debugger.sendCommand('Page.captureScreenshot', {
-                format: 'jpeg',
-                quality: 92,
-                captureBeyondViewport: true,
-                clip: { x: 0, y: 0, width: 928, height: 1040, scale: 1 }
-            });
-            if (shot && shot.data) {
-                jpegBuf = Buffer.from(shot.data, 'base64');
-            }
-        } catch (dbgErr) {
-            logger.log('Schedule', `Infographic CDP capture fallback: ${dbgErr.message}`);
-        } finally {
-            try { if (win.webContents.debugger.isAttached()) win.webContents.debugger.detach(); } catch (e) {}
-        }
-        if (!jpegBuf) {
-            const img = await win.webContents.capturePage();
-            jpegBuf = img.toJPEG(92);
-        }
-        return jpegBuf;
+        await new Promise(r => setTimeout(r, 450));
+        const img = await win.webContents.capturePage({ x: 0, y: 0, width: 928, height: 1040 });
+        return img.toJPEG(92);
     } finally {
         if (!win.isDestroyed()) win.destroy();
         try { if (fs.existsSync(tmpHtmlPath)) fs.unlinkSync(tmpHtmlPath); } catch (_) {}
@@ -5957,8 +5935,7 @@ function setupIpcHandlers() {
     ipcMain.handle('get-roster', () => db.data.roster);
     ipcMain.handle('get-live-telegram-dashboard', () => db.data.liveTelegramDashboard || { enabled: false, destKey: 'adminDiagnostics' });
     ipcMain.handle('open-setup-guide', async () => {
-        const p = path.join(__dirname, 'docs', 'Setup_Guide.pdf');
-        return await shell.openPath(p);
+        return await shell.openExternal('https://wjoshua1984.github.io/miner-wars-clan-ops/setup-guide.html');
     });
     ipcMain.handle('get-ota-status', () => {
         let cur = '1.5.246';
