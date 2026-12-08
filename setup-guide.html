@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miner Wars Clan Ops Setup Guide — GoMining &amp; Telegram Bot Configuration</title>
+  <meta name="description" content="Step-by-step setup guide for Miner Wars Clan Ops: install on Windows, find your GoMining Clan ID, create a @BotFather Telegram bot, connect topic threads, and launch live arena tracking." />
+  <meta name="keywords" content="Miner Wars Clan Ops setup guide, GoMining Miner Wars setup, @BotFather Miner Wars, GoMining Clan ID, Miner Wars Telegram bot setup" />
+  <link rel="canonical" href="https://wjoshua1984.github.io/miner-wars-clan-ops/setup-guide.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Miner Wars Clan Ops — Complete Setup Guide" />
+  <meta property="og:description" content="Install Miner Wars Clan Ops, connect your GoMining clan and Telegram bot in under 5 minutes." />
+  <meta property="og:url" content="https://wjoshua1984.github.io/miner-wars-clan-ops/setup-guide.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "How to Set Up Miner Wars Clan Ops",
+    "description": "Configure Miner Wars Clan Ops on Windows with your GoMining Clan ID and Telegram bot.",
+    "step": [
+      { "@type": "HowToStep", "name": "Download & Install", "text": "Download the Windows Setup or Portable executable from GitHub Releases and launch it." },
+      { "@type": "HowToStep", "name": "Find Clan Name & ID", "text": "Open your clan pool page on app.gomining.com/miner-wars/pool/<ID> and copy your numeric Clan ID." },
+      { "@type": "HowToStep", "name": "Create Telegram Bot", "text": "Create a bot with @BotFather (/newbot), add it to your clan group as Admin with Post, Edit, Delete, and Manage Topics permissions." },
+      { "@type": "HowToStep", "name": "Connect in Telegram & Topics", "text": "Enter your Clan Name, Clan ID, Bot Token, Admin Diagnostics Chat ID, and Channel/Topic links in the app." },
+      { "@type": "HowToStep", "name": "Sign In to GoMining Arena", "text": "Sign in inside the Game Arena tab (or import your browser session) to start 24/7 read-only telemetry." }
+    ]
+  }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0E11; color: #EAECEF; line-height: 1.55; padding: 32px 16px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .topnav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 22px; }
+    .topnav a { color: #B7BDC6; text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #2B313A; background: #1E2329; }
+    .topnav a:hover, .topnav a.active { color: #F0B90B; border-color: #F0B90B; }
+    .hero { text-align: center; margin-bottom: 26px; }
+    .hero h1 { font-size: 30px; color: #F0B90B; margin-bottom: 8px; }
+    .hero p { color: #848E9C; max-width: 680px; margin: 0 auto 14px; }
+    .dl-btn { display: inline-block; background: #0ECB81; color: #0B0E11; font-weight: 700; padding: 10px 20px; border-radius: 8px; text-decoration: none; }
+    .step-card { background: #1E2329; border: 1px solid #2B313A; border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
+    .step-card h2 { font-size: 17px; color: #F0B90B; margin-bottom: 10px; }
+    .step-card ul, .step-card ol { padding-left: 20px; color: #B7BDC6; font-size: 14px; }
+    .step-card li { margin-bottom: 6px; }
+    code { color: #0ECB81; background: #0B0E11; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2B313A; }
+    th { color: #F0B90B; font-weight: 700; }
+    td { color: #B7BDC6; }
+    .tip { background: rgba(14,203,129,0.08); border: 1px solid rgba(14,203,129,0.35); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #EAECEF; margin-top: 10px; }
+    .partner-bar { background: #1E2329; border: 1px solid #2B313A; border-radius: 10px; padding: 12px 16px; margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; }
+    .partner-link { color: #EAECEF; text-decoration: none; font-size: 13px; font-weight: 600; flex: 1; text-align: center; }
+    .partner-link span.badge { color: #F0B90B; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin-right: 8px; }
+    .partner-link:hover { color: #0ECB81; }
+    .partner-nav { background: #0B0E11; border: 1px solid #2B313A; color: #B7BDC6; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-size: 15px; line-height: 1; padding: 0; }
+    .partner-nav:hover { border-color: #F0B90B; color: #F0B90B; }
+    .site-footer { text-align: center; color: #848E9C; font-size: 12px; margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .site-footer a { color: #848E9C; text-decoration: none; }
+    .site-footer a:hover { color: #F0B90B; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav" aria-label="Primary">
+      <a href="index.html">🏠 Home &amp; Download</a>
+      <a href="calculator.html">🧮 Block Equity Calculator</a>
+      <a href="telegram-bot.html">🤖 Telegram Bot &amp; Alerts</a>
+      <a href="setup-guide.html" class="active">📖 Setup Guide</a>
+      <a href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank" rel="noopener">⬇️ Latest Release</a>
+    </nav>
+
+    <div class="hero">
+      <h1>Miner Wars Clan Ops — Setup Guide</h1>
+      <p>Get your Windows desktop companion, GoMining arena telemetry, and Telegram clan alerts running in under 5 minutes.</p>
+      <a class="dl-btn" href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank" rel="noopener">⬇️ Download Windows Release</a>
+    </div>
+
+    <div class="step-card">
+      <h2>1. Prerequisites &amp; Windows Installation</h2>
+      <ul>
+        <li>An active <strong>GoMining</strong> account in a registered Miner Wars clan (<code>app.gomining.com/miner-wars</code>).</li>
+        <li>A <strong>Telegram</strong> account and a Telegram group or channel for your clan alerts.</li>
+        <li>Download either the Windows Installer (<code>Setup.exe</code>) or <code>Portable.exe</code> from <a href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank" rel="noopener" style="color:#0ECB81;">GitHub Releases</a>.</li>
+      </ul>
+      <div class="tip"><strong>Windows SmartScreen note:</strong> If Windows shows <em>"Windows protected your PC"</em> on first launch for an unsigned build, click <strong>More info</strong> &rarr; <strong>Run anyway</strong>.</div>
+    </div>
+
+    <div class="step-card">
+      <h2>2. Find Your GoMining Clan Name &amp; Clan ID</h2>
+      <ol>
+        <li>Open <code>https://app.gomining.com/miner-wars</code> and sign in.</li>
+        <li>Open your clan's pool page and note your exact <strong>Clan Name</strong>.</li>
+        <li>Copy the numeric <strong>Clan ID</strong> from the URL bar (for example, in <code>.../miner-wars/pool/12345</code>, your Clan ID is <code>12345</code>).</li>
+      </ol>
+    </div>
+
+    <div class="step-card">
+      <h2>3. Create &amp; Configure Your Telegram Bot</h2>
+      <ol>
+        <li>Message <code>@BotFather</code> on Telegram and run <code>/newbot</code>.</li>
+        <li>Choose a display name and a username ending in <code>bot</code>, then copy the generated <strong>Bot Token</strong>.</li>
+        <li>Add the bot to your clan Telegram group or channel and promote it to <strong>Administrator</strong> with these permissions:
+          <strong>Post Messages</strong>, <strong>Edit Messages</strong> (for the live 20s dashboard), <strong>Delete Messages</strong> (for 15m auto-expiring multiplier alerts), and <strong>Manage Topics</strong> (if using forum threads).</li>
+      </ol>
+    </div>
+
+    <div class="step-card">
+      <h2>4. Collect Your Admin Chat ID &amp; Topic Links</h2>
+      <ul>
+        <li><strong>Admin Diagnostics Chat ID:</strong> Message <code>@userinfobot</code> on Telegram to get your personal numeric User ID for private health/OTA alerts.</li>
+        <li><strong>Channel / Topic Links:</strong> Copy the link for each destination (you can route everything to one channel or split across topics):</li>
+      </ul>
+      <table>
+        <thead><tr><th>Destination Type</th><th>Example Format</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Public Group Topic</td><td><code>https://t.me/YourClanGroup/216</code></td><td><code>216</code> is the Topic/Thread ID</td></tr>
+          <tr><td>Private Supergroup Topic</td><td><code>https://t.me/c/1234567890/216</code></td><td>App parses both <code>-100...</code> and <code>/c/</code> formats</td></tr>
+          <tr><td>Public Channel</td><td><code>@YourClanChannel</code></td><td>Standard channel handle</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="step-card">
+      <h2>5. Connect Settings &amp; Sign In</h2>
+      <ol>
+        <li>Open the <strong>Telegram &amp; Topics</strong> tab in Miner Wars Clan Ops.</li>
+        <li>Optional: Paste a Trial, Hybrid, or Pro key in <strong>License &amp; Plan</strong> and click <strong>Verify</strong> (Free tier works with no key).</li>
+        <li>Enter your <strong>Clan Name</strong>, <strong>Clan ID</strong>, <strong>Bot Token</strong>, and <strong>Admin Diagnostics Chat ID</strong>, then click <strong>Save Credentials</strong>.</li>
+        <li>Paste your destination links under <strong>4 Channel / Topic Connections</strong> (Miner Wars Updates, General Chat, WARZONE, Daily Solo Earnings) and run a quick test message.</li>
+        <li>Switch to the <strong>Game Arena</strong> tab and sign in to GoMining (or use <strong>Import Browser Session</strong> under Self-Diagnosis). The app is strictly read-only for gameplay—no auto-boosting or macro clicking.</li>
+      </ol>
+    </div>
+
+    <div class="partner-bar" aria-label="Partner Spotlight">
+      <button class="partner-nav" type="button" onclick="stepPartner(-1)" aria-label="Previous partner">&#8249;</button>
+      <a id="partnerSpotlightLink" class="partner-link" href="https://gomining.com/?ref=uqycc" target="_blank" rel="noopener noreferrer sponsored">
+        <span class="badge">Partner Spotlight</span>
+        <span id="partnerSpotlightText">⛏️ GoMining — 5% Cashback on First Purchase (30 Days)</span>
+      </a>
+      <button class="partner-nav" type="button" onclick="stepPartner(1)" aria-label="Next partner">&#8250;</button>
+    </div>
+
+    <footer class="site-footer">
+      <a href="index.html">Home</a>
+      <a href="calculator.html">Block Equity Calculator</a>
+      <a href="telegram-bot.html">Telegram Bot Guide</a>
+      <a href="setup-guide.html">Setup Guide</a>
+      <a href="https://github.com/wjoshua1984/miner-wars-clan-ops" target="_blank" rel="noopener">GitHub Repo</a>
+      <a href="sitemap.xml">Sitemap</a>
+    </footer>
+  </div>
+
+  <script>
+    const PARTNER_SPOTS = [
+      { url: 'https://gomining.com/?ref=uqycc', text: '⛏️ GoMining — 5% Cashback on First Purchase (30 Days)' },
+      { url: 'https://stake.us/?c=findingfreedom', text: '🎰 Stake.us — Join with Code: findingfreedom' },
+      { url: 'https://www.coinpayu.com/?r=caspr', text: '🪙 Coinpayu — Earn Free Crypto & Rewards' },
+      { url: 'https://firefaucet.win/ref/902881', text: '🔥 FireFaucet — Auto Faucet & Crypto Rewards' },
+      { url: 'https://cointiply.com/r/WMRMW', text: '💰 Cointiply — Earn Free Bitcoin Every Hour' },
+      { url: 'https://r.upland.me/E1Lq', text: '🏙️ Upland — Collect Virtual Properties & Earn' },
+      { url: 'https://join.honeygain.com/WJOSHEA0FD', text: '🐝 Honeygain — Earn Passive Income Sharing Unused Bandwidth' },
+      { url: 'https://www.jumptask.io/r/divamuvijopy', text: '⚡ JumpTask — +10% Bonus Earnings on Your 1st Task' },
+      { url: 'https://crimeradar.go.link/34fDS?adj_label=33E7EZ3J', text: '🚨 CrimeRadar — Real-Time Local Safety & Crime Alerts' },
+      { url: 'https://zbd.link/hcHi/invite?af_sub1=7J63G4&deep_link_value=fwb_two_for_two', text: '⚡ ZBD — Earn Bitcoin Playing Games & Tasks' },
+      { url: 'https://nowpayments.io/donation/FindingFreedom', text: '❤️ Support Miner Wars Clan Ops — Donate Crypto (NOWPayments)' }
+    ];
+    let partnerIdx = Math.floor(Math.random() * PARTNER_SPOTS.length);
+    function renderPartnerSpotlight() {
+      const item = PARTNER_SPOTS[partnerIdx];
+      const a = document.getElementById('partnerSpotlightLink');
+      const t = document.getElementById('partnerSpotlightText');
+      if (a && t && item) {
+        a.href = item.url;
+        t.textContent = item.text;
+      }
+    }
+    function stepPartner(delta) {
+      partnerIdx = (partnerIdx + delta + PARTNER_SPOTS.length) % PARTNER_SPOTS.length;
+      renderPartnerSpotlight();
+    }
+    renderPartnerSpotlight();
+    setInterval(() => { if (!document.hidden) stepPartner(1); }, 12000);
+  </script>
+</body>
+</html>
