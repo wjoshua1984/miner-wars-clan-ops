@@ -10,19 +10,19 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoMining Miner Wars Calculator — Block Equity &amp; Clan Win Chance</title>
-  <meta name="description" content="Free GoMining Miner Wars calculator: estimate your clan win chance, personal share of BTC block rewards, and 1x-equivalent cycle equity across Dune, Horizon, Eclipse &amp; Odyssey." />
-  <meta name="keywords" content="GoMining Miner Wars calculator, Miner Wars block equity calculator, Miner Wars win chance calculator, GoMining clan BTC share, Miner Wars Clan Ops" />
+  <title>GoMining ROI Calculator — Reinvestment, Marketplace Deals, veGOMINING &amp; Miner Wars</title>
+  <meta name="description" content="Free 6-in-1 GoMining calculator: Solo ROI with 2028 halving toggle, +TH reinvestment compounding simulator, marketplace deal comparator, veGOMINING discount planner, Solo vs. Miner Wars, and block equity." />
+  <meta name="keywords" content="GoMining ROI calculator, GoMining reinvestment calculator, GoMining marketplace calculator, veGOMINING calculator, GoMining 2028 halving, GoMining solo vs Miner Wars, Miner Wars block equity calculator" />
   <link rel="canonical" href="https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="GoMining Miner Wars Calculator — Block Equity &amp; Win Chance" />
-  <meta property="og:description" content="Estimate your Miner Wars clan win probability and gross BTC block reward share in seconds." />
+  <meta property="og:title" content="GoMining 6-in-1 ROI, Reinvestment &amp; Miner Wars Calculator" />
+  <meta property="og:description" content="Simulate +TH reinvestment, compare marketplace deals, plan veGOMINING discounts, test the 2028 halving, and compare Solo vs. Miner Wars." />
   <meta property="og:url" content="https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "GoMining Miner Wars Block Equity Calculator",
+    "name": "GoMining 6-in-1 ROI & Miner Wars Strategy Suite",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Web",
     "url": "https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html",
@@ -36,102 +36,446 @@
     .topnav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 22px; }
     .topnav a { color: #B7BDC6; text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #2B313A; background: #1E2329; }
     .topnav a:hover, .topnav a.active { color: #F0B90B; border-color: #F0B90B; }
-    .hero { text-align: center; margin-bottom: 26px; }
+    .hero { text-align: center; margin-bottom: 20px; }
     .hero h1 { font-size: 30px; color: #F0B90B; margin-bottom: 8px; }
-    .hero p { color: #848E9C; max-width: 660px; margin: 0 auto; }
+    .hero p { color: #848E9C; max-width: 720px; margin: 0 auto; }
+    .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 20px; }
+    .tab-btn { background: #1E2329; border: 1px solid #2B313A; color: #B7BDC6; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: #F0B90B; color: #0B0E11; border-color: #F0B90B; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
     .card { background: #1E2329; border: 1px solid #2B313A; border-radius: 12px; padding: 22px; }
     .card.accent { border-color: #F0B90B; }
-    label { display: block; font-size: 13px; color: #B7BDC6; margin-bottom: 5px; margin-top: 12px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; color: #B7BDC6; margin-bottom: 4px; margin-top: 10px; }
     label:first-of-type { margin-top: 0; }
-    input, select { width: 100%; background: #0B0E11; border: 1px solid #2B313A; color: #EAECEF; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
-    .stat-box { background: #0B0E11; border: 1px solid #2B313A; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    input, select { width: 100%; background: #0B0E11; border: 1px solid #2B313A; color: #EAECEF; padding: 9px 11px; border-radius: 8px; font-size: 14px; }
+    .chk-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: #F0B90B; font-weight: 600; cursor: pointer; }
+    .chk-row input { width: auto; accent-color: #F0B90B; }
+    .stat-box { background: #0B0E11; border: 1px solid #2B313A; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
     .stat-label { font-size: 12px; color: #848E9C; }
-    .stat-val { font-size: 24px; font-weight: 800; color: #0ECB81; margin-top: 2px; }
+    .stat-val { font-size: 21px; font-weight: 800; color: #0ECB81; margin-top: 2px; }
     .stat-val.gold { color: #F0B90B; }
-    .dl-btn { display: inline-block; background: #0ECB81; color: #0B0E11; font-weight: 700; padding: 10px 20px; border-radius: 8px; text-decoration: none; margin-top: 10px; }
+    .stat-val.red { color: #F6465D; }
+    .stat-sub { font-size: 12px; color: #B7BDC6; margin-top: 2px; }
+    .verdict { border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 13px; font-weight: 600; background: rgba(14,203,129,0.1); border: 1px solid rgba(14,203,129,0.4); color: #EAECEF; }
+    .verdict.gold { background: rgba(240,185,11,0.1); border-color: rgba(240,185,11,0.45); }
+    .dl-btn { display: inline-block; background: #0ECB81; color: #0B0E11; font-weight: 700; padding: 10px 18px; border-radius: 8px; text-decoration: none; margin-top: 8px; font-size: 14px; }
     .note { text-align: center; color: #848E9C; font-size: 12px; margin-top: 18px; }
-    .site-footer { text-align: center; color: #848E9C; font-size: 12px; margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-    .site-footer a { color: #848E9C; text-decoration: none; }
-    .site-footer a:hover { color: #F0B90B; }
     .partner-bar { background: #1E2329; border: 1px solid #2B313A; border-radius: 10px; padding: 12px 16px; margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; }
     .partner-link { color: #EAECEF; text-decoration: none; font-size: 13px; font-weight: 600; flex: 1; text-align: center; }
     .partner-link span.badge { color: #F0B90B; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin-right: 8px; }
     .partner-link:hover { color: #0ECB81; }
     .partner-nav { background: #0B0E11; border: 1px solid #2B313A; color: #B7BDC6; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-size: 15px; line-height: 1; padding: 0; }
     .partner-nav:hover { border-color: #F0B90B; color: #F0B90B; }
+    .site-footer { text-align: center; color: #848E9C; font-size: 12px; margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .site-footer a { color: #848E9C; text-decoration: none; }
+    .site-footer a:hover { color: #F0B90B; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <nav class="topnav" aria-label="Primary">
       <a href="index.html">🏠 Home &amp; Download</a>
-      <a href="calculator.html" class="active">🧮 Block Equity Calculator</a>
+      <a href="calculator.html" class="active">🧮 Strategy Calculators</a>
       <a href="telegram-bot.html">🤖 Telegram Bot &amp; Alerts</a>
       <a href="setup-guide.html">📖 Setup Guide</a>
       <a href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank" rel="noopener">⬇️ Latest Release</a>
     </nav>
 
     <div class="hero">
-      <h1>GoMining Miner Wars Block Equity Calculator</h1>
-      <p>Estimate your clan's round win odds, your personal share of clan BTC block rewards, and 1x-equivalent cycle equity before you boost.</p>
+      <h1>GoMining 6-in-1 ROI &amp; Miner Wars Strategy Suite</h1>
+      <p>Model solo ROI &amp; 2028 halving stress tests, simulate +TH reinvestment compounding, compare marketplace deals, plan veGOMINING discounts, and test Solo vs. Miner Wars.</p>
     </div>
 
-    <div class="grid">
-      <div class="card">
-        <strong style="color:#F0B90B;font-size:16px;display:block;margin-bottom:12px;">⚙️ Your Farm &amp; Clan Inputs</strong>
-        <label for="myTh">Your Active Power (TH/s)</label>
-        <input id="myTh" type="number" min="0" step="0.01" value="250" oninput="calc()" />
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" type="button" onclick="switchTab('roi', this)">📈 Solo ROI &amp; Upgrade</button>
+      <button class="tab-btn" type="button" onclick="switchTab('reinvest', this)">🔁 Reinvest Simulator</button>
+      <button class="tab-btn" type="button" onclick="switchTab('market', this)">🏷️ Marketplace Deals</button>
+      <button class="tab-btn" type="button" onclick="switchTab('vegmt', this)">🔒 veGOMINING &amp; Discount</button>
+      <button class="tab-btn" type="button" onclick="switchTab('versus', this)">⚔️ Solo vs. Miner Wars</button>
+      <button class="tab-btn" type="button" onclick="switchTab('equity', this)">🧮 Live Block Equity</button>
+    </div>
 
-        <label for="clanTh">Total Clan Power (TH/s)</label>
-        <input id="clanTh" type="number" min="1" step="0.01" value="8416.37" oninput="calc()" />
-
-        <label for="leagueTh">Total League / Division Power (TH/s)</label>
-        <input id="leagueTh" type="number" min="1" step="1" value="196000" oninput="calc()" />
-
-        <label for="mult">Round Multiplier</label>
-        <select id="mult" onchange="calc()">
-          <option value="1">1x</option>
-          <option value="2">2x</option>
-          <option value="4">4x</option>
-          <option value="8" selected>8x</option>
-          <option value="16">16x</option>
-          <option value="32">32x (Dune Max)</option>
-          <option value="64">64x (Horizon Max)</option>
-          <option value="128">128x (Eclipse Max)</option>
-          <option value="256">256x (Odyssey Max)</option>
-        </select>
-
-        <label for="poolBtc">Estimated Base 1x Block Reward (BTC)</label>
-        <input id="poolBtc" type="number" min="0" step="0.0001" value="0.012" oninput="calc()" />
-      </div>
-
-      <div class="card accent">
-        <strong style="color:#0ECB81;font-size:16px;display:block;margin-bottom:12px;">📊 Live Equity Breakdown</strong>
-        <div class="stat-box">
-          <div class="stat-label">Your Share of Clan Power</div>
-          <div id="outClanShare" class="stat-val">2.97%</div>
+    <!-- TAB 1: SOLO ROI & UPGRADE + 2028 HALVING -->
+    <div id="tab-roi" class="tab-panel active">
+      <div class="grid">
+        <div class="card">
+          <strong style="color:#F0B90B;font-size:16px;display:block;margin-bottom:10px;">⚙️ Farm, Market &amp; Upgrade Inputs</strong>
+          <div class="row2">
+            <div>
+              <label for="roiTh">Current Power (TH/s)</label>
+              <input id="roiTh" type="number" min="1" step="0.1" value="100" oninput="calcAll()" />
+            </div>
+            <div>
+              <label for="roiWth">Efficiency (W/TH)</label>
+              <input id="roiWth" type="number" min="12" max="50" step="1" value="15" oninput="calcAll()" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="roiBtc">BTC Price (USD)</label>
+              <input id="roiBtc" type="number" min="1000" step="100" value="90000" oninput="calcAll()" />
+            </div>
+            <div>
+              <label for="roiNet">Network Hashrate (EH/s)</label>
+              <input id="roiNet" type="number" min="100" step="10" value="1000" oninput="calcAll()" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="roiGmtDisc">GMT Token Discount (%)</label>
+              <input id="roiGmtDisc" type="number" min="0" max="20" step="0.5" value="20" oninput="calcAll()" />
+            </div>
+            <div>
+              <label for="roiOtherDisc">Service + VIP Disc (%)</label>
+              <input id="roiOtherDisc" type="number" min="0" max="9" step="0.3" value="3" oninput="calcAll()" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="roiBudget">Upgrade Budget ($)</label>
+              <input id="roiBudget" type="number" min="10" step="10" value="500" oninput="calcAll()" />
+            </div>
+            <div>
+              <label for="roiPriceTh">Market Price ($/TH)</label>
+              <input id="roiPriceTh" type="number" min="5" step="0.5" value="22" oninput="calcAll()" />
+            </div>
+          </div>
+          <label for="roiCostPerWatt">Est. Cost to Drop 1 W/TH across Farm ($)</label>
+          <input id="roiCostPerWatt" type="number" min="10" step="10" value="180" oninput="calcAll()" />
+          <label class="chk-row"><input id="roiHalving" type="checkbox" onchange="calcAll()" /> ⚡ Stress-Test Post-2028 Halving (225 BTC/day)</label>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Base Clan Win Chance (Unboosted)</div>
-          <div id="outWinOdds" class="stat-val gold">4.29%</div>
+
+        <div class="card accent">
+          <strong style="color:#0ECB81;font-size:16px;display:block;margin-bottom:10px;">📊 Profitability &amp; Upgrade Verdict</strong>
+          <div id="roiVerdict" class="verdict">Calculating upgrade strategy...</div>
+          <div class="stat-box">
+            <div class="stat-label">Current Net Solo Profit</div>
+            <div id="roiNetDay" class="stat-val">$0.00 / day</div>
+            <div id="roiNetMonth" class="stat-sub">$0.00 / mo • 0.000000 BTC / day</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Break-Even BTC Price</div>
+            <div id="roiBreakEven" class="stat-val gold">$0</div>
+            <div id="roiMaintInfo" class="stat-sub">Net maintenance: $0.00 / day</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Option A: Buy More TH (+<span id="roiAddTh">0</span> TH)</div>
+            <div id="roiThPayback" class="stat-val">0 mo payback</div>
+            <div id="roiThApr" class="stat-sub">0.0% annual ROI</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Option B: Improve Efficiency (<span id="roiNewWth">15</span> W/TH)</div>
+            <div id="roiEffPayback" class="stat-val gold">0 mo payback</div>
+            <div id="roiEffApr" class="stat-sub">0.0% annual ROI</div>
+          </div>
+          <a class="dl-btn" href="https://gomining.com/?ref=uqycc" target="_blank" rel="noopener noreferrer sponsored">⛏️ Get 5% Cashback on GoMining Upgrades</a>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Estimated Gross Round Payout (If Clan Wins)</div>
-          <div id="outGrossBtc" class="stat-val">0.00285 BTC</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">1x-Equivalent Cycle Weight (vs. 3,950 Weekly Baseline)</div>
-          <div id="outCyclePct" class="stat-val gold">0.203% of 1x-eq week</div>
-        </div>
-        <p style="font-size:12px;color:#848E9C;margin-top:6px;">
-          Gross estimate only—actual Tuesday GoMining payouts deduct cycle maintenance fees, efficiency adjustments, and boost/spell splits.
-        </p>
-        <a class="dl-btn" href="index.html">⚡ Automate This Live with Miner Wars Clan Ops</a>
       </div>
     </div>
 
-    <p class="note">Want automatic live tracking of every block win, MVP equity split, and Telegram <code>/myshare</code> reports? <a href="index.html" style="color:#0ECB81;">Download Miner Wars Clan Ops</a>.</p>
+    <!-- TAB 2: REINVESTMENT COMPOUNDING SIMULATOR -->
+    <div id="tab-reinvest" class="tab-panel">
+      <div class="grid">
+        <div class="card">
+          <strong style="color:#F0B90B;font-size:16px;display:block;margin-bottom:10px;">🔁 Reinvestment Strategy Inputs</strong>
+          <div class="row2">
+            <div>
+              <label for="reTh">Starting Power (TH/s)</label>
+              <input id="reTh" type="number" min="1" step="0.1" value="100" oninput="calcReinvest()" />
+            </div>
+            <div>
+              <label for="reWth">Efficiency (W/TH)</label>
+              <input id="reWth" type="number" min="12" max="50" step="1" value="15" oninput="calcReinvest()" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="reMonths">Horizon (Months)</label>
+              <select id="reMonths" onchange="calcReinvest()">
+                <option value="3">3 Months</option>
+                <option value="6">6 Months</option>
+                <option value="12" selected>12 Months</option>
+                <option value="24">24 Months</option>
+              </select>
+            </div>
+            <div>
+              <label for="reBonus">+TH Reinvest Bonus (%)</label>
+              <input id="reBonus" type="number" min="0" max="15" step="0.5" value="5" oninput="calcReinvest()" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="rePriceTh">Reinvest Price ($/TH)</label>
+              <input id="rePriceTh" type="number" min="5" step="0.5" value="22" oninput="calcReinvest()" />
+            </div>
+            <div>
+              <label for="reDisc">Maint. Discount (%)</label>
+              <input id="reDisc" type="number" min="0" max="29" step="0.5" value="23" oninput="calcReinvest()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card accent">
+          <strong style="color:#0ECB81;font-size:16px;display:block;margin-bottom:10px;">📊 Compounded Projection</strong>
+          <div id="reVerdict" class="verdict">Simulating daily compounding...</div>
+          <div class="stat-box">
+            <div class="stat-label">Ending Farm Size (+TH Reinvest Mode)</div>
+            <div id="reEndTh" class="stat-val">0.0 TH</div>
+            <div id="reGainTh" class="stat-sub">+0.0 TH added from rewards</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">New Daily Net Profit at End of Period</div>
+            <div id="reEndDaily" class="stat-val gold">$0.00 / day</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">vs. Taking Pure BTC Payouts (No Compounding)</div>
+            <div id="reBtcTotal" class="stat-val">$0.00</div>
+            <div id="reBtcSub" class="stat-sub">0.000000 BTC stacked</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SECONDARY MARKETPLACE DEAL COMPARATOR -->
+    <div id="tab-market" class="tab-panel">
+      <div class="grid">
+        <div class="card">
+          <strong style="color:#F0B90B;font-size:16px;display:block;margin-bottom:10px;">🏷️ Compare Two Miners Side-by-Side</strong>
+          <div class="row2">
+            <div>
+              <label for="mATh">Miner A: Power (TH)</label>
+              <input id="mATh" type="number" min="1" step="0.1" value="50" oninput="calcMarket()" />
+            </div>
+            <div>
+              <label for="mBTh">Miner B: Power (TH)</label>
+              <input id="mBTh" type="number" min="1" step="0.1" value="50" oninput="calcMarket()" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="mAWth">Miner A: W/TH</label>
+              <input id="mAWth" type="number" min="12" max="50" step="1" value="20" oninput="calcMarket()" />
+            </div>
+            <div>
+              <label for="mBWth">Miner B: W/TH</label>
+              <input id="mBWth" type="number" min="12" max="50" step="1" value="12" oninput="calcMarket()" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="mAPrice">Miner A: Price ($)</label>
+              <input id="mAPrice" type="number" min="10" step="10" value="850" oninput="calcMarket()" />
+            </div>
+            <div>
+              <label for="mBPrice">Miner B: Price ($)</label>
+              <input id="mBPrice" type="number" min="10" step="10" value="1100" oninput="calcMarket()" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="mDisc">Maint. Discount (%)</label>
+              <input id="mDisc" type="number" min="0" max="29" step="0.5" value="23" oninput="calcMarket()" />
+            </div>
+            <div>
+              <label for="mUpCost">Upgrade Cost ($/W per TH)</label>
+              <input id="mUpCost" type="number" min="0.2" step="0.1" value="1.5" oninput="calcMarket()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card accent">
+          <strong style="color:#0ECB81;font-size:16px;display:block;margin-bottom:10px;">⚖️ Deal Winner &amp; True Cost</strong>
+          <div id="mVerdict" class="verdict">Comparing Miner A vs. Miner B...</div>
+          <div class="stat-box">
+            <div class="stat-label">Miner A Net APR &amp; Break-Even BTC</div>
+            <div id="mAOut" class="stat-val">0.0% APR</div>
+            <div id="mASub" class="stat-sub">Break-even: $0 • Upgrade to 12W: $0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Miner B Net APR &amp; Break-Even BTC</div>
+            <div id="mBOut" class="stat-val gold">0.0% APR</div>
+            <div id="mBSub" class="stat-sub">Break-even: $0 • Upgrade to 12W: $0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: veGOMINING & 20% TOKEN DISCOUNT PLANNER -->
+    <div id="tab-vegmt" class="tab-panel">
+      <div class="grid">
+        <div class="card">
+          <strong style="color:#F0B90B;font-size:16px;display:block;margin-bottom:10px;">🔒 GOMINING Token &amp; Lock Inputs</strong>
+          <div class="row2">
+            <div>
+              <label for="vgTh">Farm Power (TH/s)</label>
+              <input id="vgTh" type="number" min="1" step="0.1" value="250" oninput="calcVeGmt()" />
+            </div>
+            <div>
+              <label for="vgWth">Efficiency (W/TH)</label>
+              <input id="vgWth" type="number" min="12" max="50" step="1" value="15" oninput="calcVeGmt()" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="vgPrice">GOMINING Price ($)</label>
+              <input id="vgPrice" type="number" min="0.01" step="0.01" value="0.33" oninput="calcVeGmt()" />
+            </div>
+            <div>
+              <label for="vgApr">Est. veGOMINING APR (%)</label>
+              <input id="vgApr" type="number" min="0" max="100" step="0.5" value="18" oninput="calcVeGmt()" />
+            </div>
+          </div>
+          <label for="vgDays">Token Buffer Target (Days of Maint.)</label>
+          <select id="vgDays" onchange="calcVeGmt()">
+            <option value="30">30 Days</option>
+            <option value="90" selected>90 Days</option>
+            <option value="180">180 Days</option>
+            <option value="365">365 Days</option>
+          </select>
+        </div>
+
+        <div class="card accent">
+          <strong style="color:#0ECB81;font-size:16px;display:block;margin-bottom:10px;">💎 20% Discount Reserve &amp; Lock Math</strong>
+          <div class="stat-box">
+            <div class="stat-label">Daily Maintenance Savings (Paying in GOMINING -20%)</div>
+            <div id="vgSaveDay" class="stat-val">$0.00 / day</div>
+            <div id="vgSaveYear" class="stat-sub">$0.00 saved per year</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Tokens Needed for Selected Buffer</div>
+            <div id="vgTokensNeed" class="stat-val gold">0 GMT</div>
+            <div id="vgCostNeed" class="stat-sub">$0.00 USD value</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">veGOMINING Lock Needed to Cover Daily Maint. via APR</div>
+            <div id="vgSelfSustain" class="stat-val">0 GMT locked</div>
+            <div id="vgSelfSub" class="stat-sub">$0.00 lock value at current APR</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: SOLO VS MINER WARS -->
+    <div id="tab-versus" class="tab-panel">
+      <div class="grid">
+        <div class="card">
+          <strong style="color:#F0B90B;font-size:16px;display:block;margin-bottom:10px;">⚔️ Your Account &amp; Clan Inputs</strong>
+          <div class="row2">
+            <div>
+              <label for="vsMyTh">Your Power (TH/s)</label>
+              <input id="vsMyTh" type="number" min="1" step="0.1" value="250" oninput="calcVersus()" />
+            </div>
+            <div>
+              <label for="vsWth">Your Efficiency (W/TH)</label>
+              <input id="vsWth" type="number" min="12" max="50" step="1" value="15" oninput="calcVersus()" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="vsClanTh">Total Clan Power (TH/s)</label>
+              <input id="vsClanTh" type="number" min="1" step="1" value="8416.37" oninput="calcVersus()" />
+            </div>
+            <div>
+              <label for="vsBlocks">Clan 1x-eq Blocks / Week</label>
+              <input id="vsBlocks" type="number" min="0" step="1" value="108" oninput="calcVersus()" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="vsPoolBtc">Base 1x Block Pool (BTC)</label>
+              <input id="vsPoolBtc" type="number" min="0.001" step="0.001" value="0.012" oninput="calcVersus()" />
+            </div>
+            <div>
+              <label for="vsSpellsUsd">Weekly Spell Spend ($)</label>
+              <input id="vsSpellsUsd" type="number" min="0" step="1" value="15" oninput="calcVersus()" />
+            </div>
+          </div>
+          <label for="vsDisc">Total Maintenance Discount (%)</label>
+          <input id="vsDisc" type="number" min="0" max="29" step="0.5" value="23" oninput="calcVersus()" />
+        </div>
+
+        <div class="card accent">
+          <strong style="color:#0ECB81;font-size:16px;display:block;margin-bottom:10px;">🏆 Weekly Profit Comparison</strong>
+          <div id="vsVerdict" class="verdict">Comparing Solo vs. Miner Wars...</div>
+          <div class="stat-box">
+            <div class="stat-label">Solo Mining Net Weekly Profit</div>
+            <div id="vsSoloNet" class="stat-val">$0.00 / wk</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Miner Wars Net Weekly Profit (After Maint. &amp; Spells)</div>
+            <div id="vsMwNet" class="stat-val gold">$0.00 / wk</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Break-Even Clan Pace Needed to Beat Solo</div>
+            <div id="vsBreakBlocks" class="stat-val">0 blocks / wk</div>
+          </div>
+          <a class="dl-btn" href="index.html">⚡ Track Real Clan Pace Live with Miner Wars Clan Ops</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 6: LIVE BLOCK EQUITY -->
+    <div id="tab-equity" class="tab-panel">
+      <div class="grid">
+        <div class="card">
+          <strong style="color:#F0B90B;font-size:16px;display:block;margin-bottom:10px;">⚙️ Round &amp; Clan Inputs</strong>
+          <label for="myTh">Your Active Power (TH/s)</label>
+          <input id="myTh" type="number" min="0" step="0.01" value="250" oninput="calc()" />
+
+          <label for="clanTh">Total Clan Power (TH/s)</label>
+          <input id="clanTh" type="number" min="1" step="0.01" value="8416.37" oninput="calc()" />
+
+          <label for="leagueTh">Total League / Division Power (TH/s)</label>
+          <input id="leagueTh" type="number" min="1" step="1" value="196000" oninput="calc()" />
+
+          <label for="mult">Round Multiplier</label>
+          <select id="mult" onchange="calc()">
+            <option value="1">1x</option>
+            <option value="2">2x</option>
+            <option value="4">4x</option>
+            <option value="8" selected>8x</option>
+            <option value="16">16x</option>
+            <option value="32">32x (Dune Max)</option>
+            <option value="64">64x (Horizon Max)</option>
+            <option value="128">128x (Eclipse Max)</option>
+            <option value="256">256x (Odyssey Max)</option>
+          </select>
+
+          <label for="poolBtc">Estimated Base 1x Block Reward (BTC)</label>
+          <input id="poolBtc" type="number" min="0" step="0.0001" value="0.012" oninput="calc()" />
+        </div>
+
+        <div class="card accent">
+          <strong style="color:#0ECB81;font-size:16px;display:block;margin-bottom:10px;">📊 Live Equity Breakdown</strong>
+          <div class="stat-box">
+            <div class="stat-label">Your Share of Clan Power</div>
+            <div id="outClanShare" class="stat-val">2.97%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Base Clan Win Chance (Unboosted)</div>
+            <div id="outWinOdds" class="stat-val gold">4.29%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Estimated Gross Round Payout (If Clan Wins)</div>
+            <div id="outGrossBtc" class="stat-val">0.00285 BTC</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">1x-Equivalent Cycle Weight (vs. 3,950 Weekly Baseline)</div>
+            <div id="outCyclePct" class="stat-val gold">0.203% of 1x-eq week</div>
+          </div>
+          <p style="font-size:12px;color:#848E9C;margin-top:6px;">
+            Gross estimate only—actual Tuesday GoMining payouts deduct cycle maintenance fees, efficiency adjustments, and boost/spell splits.
+          </p>
+          <a class="dl-btn" href="index.html">⚡ Automate This Live with Miner Wars Clan Ops</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">Uses GoMining's public maintenance model ($0.0089/TH/day service + $0.0012/W/day electricity) and 450 BTC/day network issuance (225 post-2028 halving). Not financial advice.</p>
+
     <div class="partner-bar" aria-label="Partner Spotlight">
       <button class="partner-nav" type="button" onclick="stepPartner(-1)" aria-label="Previous partner">&#8249;</button>
       <a id="partnerSpotlightLink" class="partner-link" href="https://gomining.com/?ref=uqycc" target="_blank" rel="noopener noreferrer sponsored">
@@ -143,7 +487,7 @@
 
     <footer class="site-footer">
       <a href="index.html">Home</a>
-      <a href="calculator.html">Block Equity Calculator</a>
+      <a href="calculator.html">Strategy Calculators</a>
       <a href="telegram-bot.html">Telegram Bot Guide</a>
       <a href="setup-guide.html">Setup Guide</a>
       <a href="https://github.com/wjoshua1984/miner-wars-clan-ops" target="_blank" rel="noopener">GitHub Repo</a>
@@ -152,6 +496,204 @@
   </div>
 
   <script>
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function getMarket() {
+      const btc = Math.max(1000, Number(document.getElementById('roiBtc').value) || 90000);
+      const netEH = Math.max(100, Number(document.getElementById('roiNet').value) || 1000);
+      const halving = Boolean(document.getElementById('roiHalving')?.checked);
+      return { btc, netEH, dailyIssuance: halving ? 225 : 450 };
+    }
+
+    function calcSoloDay(th, wth, btcPrice, netEH, discFrac, dailyIssuance = 450) {
+      const grossBtc = (th / (netEH * 1e6)) * dailyIssuance;
+      const grossUsd = grossBtc * btcPrice;
+      const rawMaintUsd = th * (0.0089 + 0.0012 * wth);
+      const netMaintUsd = rawMaintUsd * (1 - discFrac);
+      return { grossBtc, grossUsd, netMaintUsd, netUsd: grossUsd - netMaintUsd, netBtc: (grossUsd - netMaintUsd) / btcPrice };
+    }
+
+    function calcRoi() {
+      const th = Math.max(1, Number(document.getElementById('roiTh').value) || 1);
+      const wth = Math.min(50, Math.max(12, Number(document.getElementById('roiWth').value) || 15));
+      const { btc, netEH, dailyIssuance } = getMarket();
+      const discFrac = Math.min(0.29, ((Number(document.getElementById('roiGmtDisc').value) || 0) + (Number(document.getElementById('roiOtherDisc').value) || 0)) / 100);
+      const budget = Math.max(10, Number(document.getElementById('roiBudget').value) || 500);
+      const priceTh = Math.max(1, Number(document.getElementById('roiPriceTh').value) || 22);
+      const costWatt = Math.max(1, Number(document.getElementById('roiCostPerWatt').value) || 180);
+
+      const cur = calcSoloDay(th, wth, btc, netEH, discFrac, dailyIssuance);
+      const beBtc = cur.grossBtc > 0 ? (cur.netMaintUsd / cur.grossBtc) : 0;
+
+      const dayEl = document.getElementById('roiNetDay');
+      dayEl.textContent = (cur.netUsd >= 0 ? '$' : '-$') + Math.abs(cur.netUsd).toFixed(2) + ' / day';
+      dayEl.className = 'stat-val ' + (cur.netUsd >= 0 ? '' : 'red');
+      document.getElementById('roiNetMonth').textContent = `$${(cur.netUsd * 30.4).toFixed(2)} / mo • ${cur.netBtc.toFixed(6)} BTC / day`;
+      document.getElementById('roiBreakEven').textContent = '$' + Math.round(beBtc).toLocaleString();
+      document.getElementById('roiMaintInfo').textContent = `Net maintenance: $${cur.netMaintUsd.toFixed(2)} / day (${(discFrac * 100).toFixed(1)}% off)`;
+
+      const addTh = budget / priceTh;
+      const afterTh = calcSoloDay(th + addTh, wth, btc, netEH, discFrac, dailyIssuance);
+      const gainThDay = Math.max(0, afterTh.netUsd - cur.netUsd);
+      const thPayMo = gainThDay > 0 ? (budget / gainThDay / 30.4) : Infinity;
+      const thApr = (gainThDay * 365 / budget) * 100;
+
+      document.getElementById('roiAddTh').textContent = addTh.toFixed(1);
+      document.getElementById('roiThPayback').textContent = isFinite(thPayMo) ? `${thPayMo.toFixed(1)} mo payback` : 'Unprofitable';
+      document.getElementById('roiThApr').textContent = `${thApr.toFixed(1)}% annual ROI (+$${(gainThDay * 30.4).toFixed(2)}/mo)`;
+
+      const dropW = Math.min(wth - 12, budget / costWatt);
+      const newWth = Math.max(12, wth - dropW);
+      const actualEffSpend = Math.max(1, (wth - newWth) * costWatt);
+      const afterEff = calcSoloDay(th, newWth, btc, netEH, discFrac, dailyIssuance);
+      const gainEffDay = Math.max(0, afterEff.netUsd - cur.netUsd);
+      const effPayMo = gainEffDay > 0 ? (actualEffSpend / gainEffDay / 30.4) : Infinity;
+      const effApr = (gainEffDay * 365 / actualEffSpend) * 100;
+
+      document.getElementById('roiNewWth').textContent = newWth.toFixed(1);
+      document.getElementById('roiEffPayback').textContent = wth <= 12 ? 'Already at 12 W/TH floor' : (isFinite(effPayMo) ? `${effPayMo.toFixed(1)} mo payback` : 'No savings');
+      document.getElementById('roiEffApr').textContent = wth <= 12 ? 'Buy TH to scale further' : `${effApr.toFixed(1)}% annual ROI (+$${(gainEffDay * 30.4).toFixed(2)}/mo)`;
+
+      const vEl = document.getElementById('roiVerdict');
+      if (cur.netUsd < 0) {
+        vEl.textContent = '⚠️ Negative net margin — lowering W/TH or raising GMT discount is safer than adding TH.';
+        vEl.className = 'verdict gold';
+      } else if (wth > 12 && effApr > thApr) {
+        vEl.textContent = `💡 Efficiency Wins: Dropping W/TH (${effApr.toFixed(1)}% ROI) beats buying raw TH (${thApr.toFixed(1)}% ROI).`;
+        vEl.className = 'verdict gold';
+      } else {
+        vEl.textContent = `🚀 Adding Power Wins: Buying +${addTh.toFixed(1)} TH (${thApr.toFixed(1)}% ROI) beats efficiency upgrades (${effApr.toFixed(1)}% ROI).`;
+        vEl.className = 'verdict';
+      }
+    }
+
+    function calcReinvest() {
+      const startTh = Math.max(1, Number(document.getElementById('reTh').value) || 1);
+      const wth = Math.min(50, Math.max(12, Number(document.getElementById('reWth').value) || 15));
+      const months = Math.max(1, Number(document.getElementById('reMonths').value) || 12);
+      const bonus = Math.max(0, Number(document.getElementById('reBonus').value) || 0) / 100;
+      const priceTh = Math.max(1, Number(document.getElementById('rePriceTh').value) || 22);
+      const discFrac = Math.min(0.29, (Number(document.getElementById('reDisc').value) || 0) / 100);
+      const { btc, netEH, dailyIssuance } = getMarket();
+
+      const days = Math.round(months * 30.4);
+      let simTh = startTh;
+      for (let d = 0; d < days; d++) {
+        const res = calcSoloDay(simTh, wth, btc, netEH, discFrac, dailyIssuance);
+        if (res.netUsd > 0) simTh += (res.netUsd * (1 + bonus)) / priceTh;
+      }
+      const endDay = calcSoloDay(simTh, wth, btc, netEH, discFrac, dailyIssuance);
+      const flatDay = calcSoloDay(startTh, wth, btc, netEH, discFrac, dailyIssuance);
+      const flatTotalUsd = flatDay.netUsd * days;
+      const addedTh = simTh - startTh;
+
+      document.getElementById('reEndTh').textContent = simTh.toFixed(1) + ' TH';
+      document.getElementById('reGainTh').textContent = `+${addedTh.toFixed(1)} TH added (+${((addedTh / startTh) * 100).toFixed(1)}%)`;
+      document.getElementById('reEndDaily').textContent = `$${endDay.netUsd.toFixed(2)} / day`;
+      document.getElementById('reBtcTotal').textContent = `$${flatTotalUsd.toFixed(2)}`;
+      document.getElementById('reBtcSub').textContent = `${(flatDay.netBtc * days).toFixed(6)} BTC stacked without compounding`;
+      document.getElementById('reVerdict').textContent = addedTh > 0
+        ? `🔁 Compounding with +${(bonus * 100).toFixed(0)}% TH bonus grows your daily profit from $${flatDay.netUsd.toFixed(2)} to $${endDay.netUsd.toFixed(2)}/day in ${months} mo.`
+        : '⚠️ Net daily profit must be positive to compound TH.';
+    }
+
+    function calcMarket() {
+      const { btc, netEH, dailyIssuance } = getMarket();
+      const discFrac = Math.min(0.29, (Number(document.getElementById('mDisc').value) || 0) / 100);
+      const upCost = Math.max(0.1, Number(document.getElementById('mUpCost').value) || 1.5);
+
+      const evalMiner = (thId, wthId, priceId) => {
+        const th = Math.max(1, Number(document.getElementById(thId).value) || 1);
+        const wth = Math.min(50, Math.max(12, Number(document.getElementById(wthId).value) || 15));
+        const price = Math.max(1, Number(document.getElementById(priceId).value) || 100);
+        const d = calcSoloDay(th, wth, btc, netEH, discFrac, dailyIssuance);
+        const apr = (d.netUsd * 365 / price) * 100;
+        const be = d.grossBtc > 0 ? (d.netMaintUsd / d.grossBtc) : 0;
+        const to12 = Math.max(0, wth - 12) * th * upCost;
+        return { apr, be, to12, netDay: d.netUsd };
+      };
+
+      const a = evalMiner('mATh', 'mAWth', 'mAPrice');
+      const b = evalMiner('mBTh', 'mBWth', 'mBPrice');
+
+      document.getElementById('mAOut').textContent = `${a.apr.toFixed(1)}% Net APR ($${a.netDay.toFixed(2)}/d)`;
+      document.getElementById('mASub').textContent = `Break-even: $${Math.round(a.be).toLocaleString()} • To 12W: +$${Math.round(a.to12).toLocaleString()}`;
+      document.getElementById('mBOut').textContent = `${b.apr.toFixed(1)}% Net APR ($${b.netDay.toFixed(2)}/d)`;
+      document.getElementById('mBSub').textContent = `Break-even: $${Math.round(b.be).toLocaleString()} • To 12W: +$${Math.round(b.to12).toLocaleString()}`;
+
+      const vEl = document.getElementById('mVerdict');
+      if (a.apr >= b.apr) {
+        vEl.textContent = `🏆 Miner A wins on Net APR (${a.apr.toFixed(1)}% vs. ${b.apr.toFixed(1)}%), though check its $${Math.round(a.be).toLocaleString()} break-even BTC.`;
+        vEl.className = 'verdict';
+      } else {
+        vEl.textContent = `🏆 Miner B wins on Net APR (${b.apr.toFixed(1)}% vs. ${a.apr.toFixed(1)}%) with a lower $${Math.round(b.be).toLocaleString()} break-even BTC.`;
+        vEl.className = 'verdict gold';
+      }
+    }
+
+    function calcVeGmt() {
+      const th = Math.max(1, Number(document.getElementById('vgTh').value) || 1);
+      const wth = Math.min(50, Math.max(12, Number(document.getElementById('vgWth').value) || 15));
+      const gmtPrice = Math.max(0.01, Number(document.getElementById('vgPrice').value) || 0.33);
+      const apr = Math.max(0, Number(document.getElementById('vgApr').value) || 0) / 100;
+      const days = Math.max(1, Number(document.getElementById('vgDays').value) || 90);
+
+      const rawMaintDay = th * (0.0089 + 0.0012 * wth);
+      const saveDay = rawMaintDay * 0.20;
+      const discountedDay = rawMaintDay * 0.80;
+      const bufferTokens = (discountedDay * days) / gmtPrice;
+      const selfSustainTokens = apr > 0 ? ((discountedDay * 365) / apr / gmtPrice) : 0;
+
+      document.getElementById('vgSaveDay').textContent = `$${saveDay.toFixed(2)} / day`;
+      document.getElementById('vgSaveYear').textContent = `$${(saveDay * 365).toFixed(2)} saved per year`;
+      document.getElementById('vgTokensNeed').textContent = `${Math.round(bufferTokens).toLocaleString()} GOMINING`;
+      document.getElementById('vgCostNeed').textContent = `$${(bufferTokens * gmtPrice).toFixed(2)} USD (${days}-day reserve)`;
+      document.getElementById('vgSelfSustain').textContent = apr > 0 ? `${Math.round(selfSustainTokens).toLocaleString()} GOMINING` : 'Enter APR > 0%';
+      document.getElementById('vgSelfSub').textContent = `$${(selfSustainTokens * gmtPrice).toFixed(2)} lock value at ${(apr * 100).toFixed(1)}% APR`;
+    }
+
+    function calcVersus() {
+      const myTh = Math.max(1, Number(document.getElementById('vsMyTh').value) || 1);
+      const wth = Math.min(50, Math.max(12, Number(document.getElementById('vsWth').value) || 15));
+      const clanTh = Math.max(myTh, Number(document.getElementById('vsClanTh').value) || myTh);
+      const blocks = Math.max(0, Number(document.getElementById('vsBlocks').value) || 0);
+      const poolBtc = Math.max(0, Number(document.getElementById('vsPoolBtc').value) || 0);
+      const spellsUsd = Math.max(0, Number(document.getElementById('vsSpellsUsd').value) || 0);
+      const discFrac = Math.min(0.29, (Number(document.getElementById('vsDisc').value) || 0) / 100);
+      const { btc, netEH, dailyIssuance } = getMarket();
+
+      const soloDay = calcSoloDay(myTh, wth, btc, netEH, discFrac, dailyIssuance);
+      const soloWeekNet = soloDay.netUsd * 7;
+      const maintWeek = soloDay.netMaintUsd * 7;
+
+      const share = myTh / clanTh;
+      const mwGrossUsd = blocks * poolBtc * btc * share;
+      const mwWeekNet = mwGrossUsd - maintWeek - spellsUsd;
+      const perBlockUsd = poolBtc * btc * share;
+      const breakEvenBlocks = perBlockUsd > 0 ? ((soloWeekNet + maintWeek + spellsUsd) / perBlockUsd) : 0;
+
+      document.getElementById('vsSoloNet').textContent = (soloWeekNet >= 0 ? '$' : '-$') + Math.abs(soloWeekNet).toFixed(2) + ' / wk';
+      const mwEl = document.getElementById('vsMwNet');
+      mwEl.textContent = (mwWeekNet >= 0 ? '$' : '-$') + Math.abs(mwWeekNet).toFixed(2) + ' / wk';
+      mwEl.className = 'stat-val ' + (mwWeekNet >= soloWeekNet ? '' : 'red');
+      document.getElementById('vsBreakBlocks').textContent = Math.ceil(breakEvenBlocks) + ' blocks / wk';
+
+      const diff = mwWeekNet - soloWeekNet;
+      const vEl = document.getElementById('vsVerdict');
+      if (diff >= 0) {
+        vEl.textContent = `⚔️ Miner Wars Wins by +$${diff.toFixed(2)} / week (your clan pace of ${blocks} blocks beats the ${Math.ceil(breakEvenBlocks)}-block break-even).`;
+        vEl.className = 'verdict';
+      } else {
+        vEl.textContent = `⛏️ Solo Mining Wins by +$${Math.abs(diff).toFixed(2)} / week — your clan needs ${Math.ceil(breakEvenBlocks)}+ 1x-eq blocks/wk (or lower spell spend) to beat Solo.`;
+        vEl.className = 'verdict gold';
+      }
+    }
+
     function calc() {
       const myTh = Math.max(0, Number(document.getElementById('myTh').value) || 0);
       const clanTh = Math.max(1, Number(document.getElementById('clanTh').value) || 1);
@@ -169,7 +711,27 @@
       document.getElementById('outGrossBtc').textContent = grossBtc.toFixed(6) + ' BTC';
       document.getElementById('outCyclePct').textContent = cycleWeightPct.toFixed(3) + '% of 1x-eq week';
     }
-    calc();
+
+    function calcAll() {
+      calcRoi();
+      calcReinvest();
+      calcMarket();
+      calcVeGmt();
+      calcVersus();
+      calc();
+    }
+
+    fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,gmt-token&vs_currencies=usd')
+      .then(r => r.json())
+      .then(d => {
+        if (d?.bitcoin?.usd) document.getElementById('roiBtc').value = Math.round(d.bitcoin.usd);
+        if (d?.['gmt-token']?.usd) document.getElementById('vgPrice').value = Number(d['gmt-token'].usd).toFixed(3);
+        calcAll();
+      })
+      .catch(() => {});
+
+    calcAll();
+
     const PARTNER_SPOTS = [
       { url: 'https://gomining.com/?ref=uqycc', text: '⛏️ GoMining — 5% Cashback on First Purchase (30 Days)' },
       { url: 'https://stake.us/?c=findingfreedom', text: '🎰 Stake.us — Join with Code: findingfreedom' },
