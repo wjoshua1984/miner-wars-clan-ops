@@ -3,7 +3,7 @@ name: Sync Drive OTA & Publish Release
 on:
   schedule:
     # Checks Google Drive OTA manifest every 30 minutes
-    - cron: '*/30 * * * *'
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 
 permissions:
