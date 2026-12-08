@@ -303,6 +303,44 @@ startLiveTelegramDashboardLoop();
     startAutoUpdater();
 }
 
+let lastStalledGameViewReloadAt = 0;
+let lastStalledTelegramAlertAt = 0;
+let lastObservedRoundNumForStall = null;
+let lastObservedRoundChangedAt = Date.now();
+
+function triggerStalledGameViewReload(reason) {
+    const now = Date.now();
+    if (now - lastStalledGameViewReloadAt < 10 * 60 * 1000) return false;
+    if (!gameView || !gameView.webContents || gameView.webContents.isDestroyed()) return false;
+    lastStalledGameViewReloadAt = now;
+    const safeReason = String(reason || 'unknown').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    logger.log('System', `Auto-reloading stalled GoMining gameView (${reason})...`, { severity: 'WARN' });
+    if (now - lastStalledTelegramAlertAt >= 30 * 60 * 1000) {
+        lastStalledTelegramAlertAt = now;
+        const curRnd = liveGameState?.roundNumber ? `#${liveGameState.roundNumber}` : 'Unknown';
+        sendTelegramMessage(
+            `⚠️ <b>GoMining Arena Stalled</b>\n\n<b>Reason:</b> ${safeReason}\n<b>Last Round:</b> ${curRnd}\n<b>Action:</b> Auto-reloading GoMining gameView now.`,
+            'adminDiagnostics'
+        ).catch(() => {});
+    }
+    try { gameView.webContents.reloadIgnoringCache(); } catch (_) {}
+    return true;
+}
+
+function checkStaleRoundWatchdog() {
+    const r = liveGameState?.roundNumber;
+    if (!r) return;
+    if (r !== lastObservedRoundNumForStall) {
+        lastObservedRoundNumForStall = r;
+        lastObservedRoundChangedAt = Date.now();
+        return;
+    }
+    const staleMins = Math.round((Date.now() - lastObservedRoundChangedAt) / 60000);
+    if (staleMins >= 45) {
+        triggerStalledGameViewReload(`Round #${r} unchanged for ${staleMins}m`);
+    }
+}
+
 function updateViewBounds() {
     if (!mainWindow || !gameView) return;
     const [width, height] = typeof mainWindow.getContentSize === 'function' ? mainWindow.getContentSize() : mainWindow.getSize();
@@ -5773,6 +5811,9 @@ async function scrapeHistoryDrawer(targetRound = null, maxPagesOverride = null, 
         if (historyBlocks && Array.isArray(historyBlocks.blocks)) {
             if (historyBlocks.blocks.length === 0 && historyBlocks.diag) {
                 logger.log('History', `🔍 History drawer debug: btn=${historyBlocks.diag.historyBtnFound} (${historyBlocks.diag.clickedText || 'none'} @ ${historyBlocks.diag.clickedRect || 'n/a'}), cand=${historyBlocks.diag.midCardCand || 0}, reconn=${historyBlocks.diag.wasReconnecting}, url=${historyBlocks.diag.endUrl}, api=${historyBlocks.diag.apiUrl || 'none'}, sample="${historyBlocks.diag.bodySample}"`);
+                if (!historyBlocks.diag.historyBtnFound && !String(historyBlocks.diag.bodySample || '').trim() && !historyBlocks.diag.wasReconnecting) {
+                    triggerStalledGameViewReload('History drawer blank DOM');
+                }
             }
             if (historyBlocks.diag && historyBlocks.diag.pageTrace) { historyBlocks.blocks._pageTrace = historyBlocks.diag.pageTrace; }
             return historyBlocks.blocks;
@@ -6987,6 +7028,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
         }
         if (!domReadyAfterClick) {
             logger.log('Roster', 'MY CLAN scan aborted: Angular spinner still LOADING or clan cards not rendered after 15s.');
+            triggerStalledGameViewReload('MY CLAN Angular spinner stuck LOADING >15s');
             return db.data.roster;
         }
         await new Promise(r => setTimeout(r, 800));
@@ -7462,6 +7504,7 @@ setInterval(() => {
         const mult = liveGameState.multiplier || 1;
         const rank = liveGameState.clanRank || '—';
         const upMins = Math.round(process.uptime() / 60);
+        checkStaleRoundWatchdog();
         logger.log('Heartbeat', `Alive • Round ${rNum || '#—'} (${mult}x) • Rank #${rank} • Uptime ${upMins}m`, { roundNumber: rNum });
     } catch (e) {}
 }, 10 * 60 * 1000);
@@ -7779,16 +7822,31 @@ async function checkAndApplyOtaUpdate(forceApply = false) {
         let lastFetchErr = null;
         for (let attempt = 0; attempt < 3; attempt++) {
             try {
+                let ghRaw = null;
                 const customGhRepo = String(db.data?.config?.githubOtaRepo || GITHUB_OTA_REPO || '').trim();
                 if (customGhRepo) {
                     try {
-                        rawText = await fetchUrlTextWithRedirects(`https://github.com/${customGhRepo}/releases/latest/download/manifest.json`);
+                        ghRaw = await fetchUrlTextWithRedirects(`https://github.com/${customGhRepo}/releases/latest/download/manifest.json`);
                     } catch (_) {
-                        rawText = null;
+                        ghRaw = null;
                     }
                 }
-                if (!rawText) {
-                    rawText = await fetchUrlTextWithRedirects(OTA_MANIFEST_URL);
+                let driveRaw = null;
+                try {
+                    driveRaw = await fetchUrlTextWithRedirects(OTA_MANIFEST_URL);
+                } catch (_) {
+                    driveRaw = null;
+                }
+                const parseVer = (txt) => {
+                    try {
+                        const m = String(txt || '').replace(/^\uFEFF/, '').trim().match(/\{[\s\S]*\}/);
+                        return m ? (JSON.parse(m[0]).version || '0.0.0') : '0.0.0';
+                    } catch (_) { return '0.0.0'; }
+                };
+                if (ghRaw && driveRaw) {
+                    rawText = compareSemver(parseVer(driveRaw), parseVer(ghRaw)) > 0 ? driveRaw : ghRaw;
+                } else {
+                    rawText = ghRaw || driveRaw;
                 }
                 break;
             } catch (fe) {
