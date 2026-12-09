@@ -1,5 +1,5 @@
 # Checkout the free calculator suite setup for Gomining users, Minerwars Players and Solo alike!
-**[GoMining 6-in-1 ROI & Miner Wars Strategy Suite](https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html)**
+> **[GoMining 6-in-1 ROI & Miner Wars Strategy Suite](https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html)**
 
 - **⚙️ Model Solo ROI & 2028 Halving Stress Tests**
 - **🔁 Simulate +TH Reinvestment Compounding**
