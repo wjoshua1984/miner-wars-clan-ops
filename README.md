@@ -52,4 +52,4 @@
 
 ## Support
 
-Need help configuring your Telegram bot or license key? Use the support form on the [Miner Wars Clan Ops page](https://wjoshua1984.github.io/miner-wars-clan-ops/) or run `/support` inside Telegram.
+Need help configuring your Telegram bot or license key? Use the support form on the [Miner Wars Clan Ops page](https://wjoshua1984.github.io/miner-wars-clan-ops/).
