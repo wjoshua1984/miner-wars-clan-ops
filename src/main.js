@@ -6654,8 +6654,8 @@ function setupIpcHandlers() {
                     if (targetView) {
                         const img = await targetView.webContents.capturePage();
                         const sz = img.getSize();
-                        const resized = (sz && sz.width > 1000) ? img.resize({ width: 1000 }) : img;
-                        screenshotBase64 = resized.toJPEG(78).toString('base64');
+                        const resized = (sz && sz.width > 800) ? img.resize({ width: 800 }) : img;
+                        screenshotBase64 = resized.toJPEG(68).toString('base64');
                     }
                 } catch (_) {}
             }
