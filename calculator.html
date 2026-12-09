@@ -476,6 +476,21 @@
 
     <p class="note">Uses GoMining's public maintenance model ($0.0089/TH/day service + $0.0012/W/day electricity) and 450 BTC/day network issuance (225 post-2028 halving). Not financial advice.</p>
 
+    <div class="card" style="margin-top:22px;margin-bottom:18px;">
+      <strong style="color:#F0B90B;font-size:16px;">💬 Spot a Calculation Inconsistency or Formula Issue?</strong>
+      <p style="color:#848E9C;font-size:13px;margin:4px 0 12px;">If any payout, discount, or ROI figure looks off compared to GoMining, send a quick note straight to our Telegram support inbox so we can verify and fix it.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;">
+        <input id="calcFeedbackContact" type="text" placeholder="Your Telegram @ or Email" style="background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;padding:9px 12px;border-radius:8px;font-size:14px;">
+        <input id="calcFeedbackTab" type="text" placeholder="Calculator Tab (e.g. Solo ROI, veGOMINING)" style="background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;padding:9px 12px;border-radius:8px;font-size:14px;">
+        <input id="calcFeedbackWeb" type="text" style="display:none;" tabindex="-1" autocomplete="off">
+      </div>
+      <textarea id="calcFeedbackMsg" rows="3" placeholder="Share the inputs you used, what the calculator showed, and what you expected..." style="width:100%;box-sizing:border-box;background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:10px;font-family:inherit;"></textarea>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <button id="calcFeedbackBtn" type="button" onclick="sendCalcFeedback()" style="background:#0ECB81;color:#0B0E11;border:none;font-weight:700;padding:10px 18px;border-radius:8px;font-size:14px;cursor:pointer;">Send to Telegram Support</button>
+        <span id="calcFeedbackStatus" style="font-size:13px;color:#848E9C;"></span>
+      </div>
+    </div>
+
     <div class="partner-bar" aria-label="Partner Spotlight">
       <button class="partner-nav" type="button" onclick="stepPartner(-1)" aria-label="Previous partner">&#8249;</button>
       <a id="partnerSpotlightLink" class="partner-link" href="https://gomining.com/?ref=uqycc" target="_blank" rel="noopener noreferrer sponsored">
@@ -496,6 +511,59 @@
   </div>
 
   <script>
+    const CALC_API = 'https://clanops.wjoshua1984.workers.dev';
+
+    function activateTabFromHash() {
+      const h = (window.location.hash || '').replace(/^#tab-/, '');
+      if (!h) return;
+      const panel = document.getElementById('tab-' + h);
+      const btn = document.querySelector(`.tab-btn[onclick*="'${h}'"]`);
+      if (panel && btn) switchTab(h, btn);
+    }
+    window.addEventListener('hashchange', activateTabFromHash);
+    window.addEventListener('DOMContentLoaded', activateTabFromHash);
+
+    async function sendCalcFeedback() {
+      const btn = document.getElementById('calcFeedbackBtn');
+      const st = document.getElementById('calcFeedbackStatus');
+      const contact = document.getElementById('calcFeedbackContact').value.trim();
+      const tab = document.getElementById('calcFeedbackTab').value.trim();
+      const msg = document.getElementById('calcFeedbackMsg').value.trim();
+      if (!contact || !msg) {
+        st.style.color = '#F6465D';
+        st.textContent = 'Please enter your Telegram @/email and describe the issue.';
+        return;
+      }
+      btn.disabled = true;
+      st.style.color = '#848E9C';
+      st.textContent = 'Sending to Telegram...';
+      try {
+        const res = await fetch(`${CALC_API}/contact`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contact,
+            clanId: tab ? `Calc: ${tab}` : 'Calculator Feedback',
+            message: `[Calculator Feedback${tab ? ' — ' + tab : ''}] ${msg}`,
+            website: document.getElementById('calcFeedbackWeb').value
+          })
+        });
+        const d = await res.json();
+        if (d && d.ok) {
+          st.style.color = '#0ECB81';
+          st.textContent = '✅ Sent to Telegram support! Thanks for helping us keep the math accurate.';
+          document.getElementById('calcFeedbackMsg').value = '';
+        } else {
+          st.style.color = '#F6465D';
+          st.textContent = d.error || 'Could not send message.';
+        }
+      } catch (e) {
+        st.style.color = '#F6465D';
+        st.textContent = 'Network error sending message.';
+      }
+      btn.disabled = false;
+    }
+
     function switchTab(id, btn) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
