@@ -81,7 +81,7 @@ const { ipcRenderer } = require('electron');
         DAILY_SCHEDULE_TIME: "12:00",
         NOTIFY_DIAGNOSTICS: true,
         ADMIN_CHAT_ID: "",
-        SHEET_WEBHOOK_URL: "",
+        // Google Sheet webhook deprecated; errors stream to D1
         OTA_URL: "",
         POLL_INTERVAL_SECONDS: 20,
         ROSTER_POLL_INTERVAL_SECONDS: 60,
@@ -180,8 +180,7 @@ const { ipcRenderer } = require('electron');
         const adminChat = newCfg.adminChatId !== undefined ? newCfg.adminChatId : newCfg.ADMIN_CHAT_ID;
         if (adminChat !== undefined) CONFIG.ADMIN_CHAT_ID = String(adminChat).trim();
 
-        const sheetUrl = newCfg.sheetWebhookUrl !== undefined ? newCfg.sheetWebhookUrl : newCfg.SHEET_WEBHOOK_URL;
-        if (sheetUrl !== undefined) CONFIG.SHEET_WEBHOOK_URL = String(sheetUrl).trim();
+        
 
         const diag = newCfg.notifyDiagnostics !== undefined ? newCfg.notifyDiagnostics : newCfg.NOTIFY_DIAGNOSTICS;
         if (diag !== undefined) CONFIG.NOTIFY_DIAGNOSTICS = !!diag;
@@ -428,7 +427,7 @@ const { ipcRenderer } = require('electron');
         }
 
         // Forward to Google Sheet 7-day rolling log
-        if (CONFIG.SHEET_WEBHOOK_URL) {
+        if (false) {
             try {
                 const sev = (title.includes("Error") || title.includes("Exception")) ? "ERROR" : 
                             (title.includes("Warning") || title.includes("Refresh") || title.includes("Session") ? "WARNING" : "INFO");
@@ -1489,7 +1488,7 @@ function pickNextAffiliateAd() {
                         sendTelegram(upgradeMsg, false, "memberUpgrade");
 
                         // Also log upgrade event to Google Sheet
-                        if (CONFIG.SHEET_WEBHOOK_URL) {
+                        if (false) {
                             try {
                                 fetch(CONFIG.SHEET_WEBHOOK_URL, {
                                     method: "POST",
@@ -1558,7 +1557,7 @@ function pickNextAffiliateAd() {
                         
                         /* Disabled in renderer: Prevent false departure alerts */
 
-                        if (CONFIG.SHEET_WEBHOOK_URL) {
+                        if (false) {
                             try {
                                 fetch(CONFIG.SHEET_WEBHOOK_URL, {
                                     method: "POST",
@@ -1990,7 +1989,7 @@ function pickNextAffiliateAd() {
                             /* Disabled in renderer: Prevent false departure alerts */
                             
                             pushRosterSnapshotToSheet(getSavedRoster() || {}, currentMembersCount, `Clan Size Drop (-${lostCount})`);
-                        if (CONFIG.SHEET_WEBHOOK_URL) {
+                        if (false) {
                                 try {
                                     fetch(CONFIG.SHEET_WEBHOOK_URL, {
                                         method: "POST",
@@ -2762,7 +2761,7 @@ function pickNextAffiliateAd() {
         sendTelegram(victoryMsg, false, "victory"); // isMultiplierAlert = false (Permanent celebration, NEVER expires)
 
         // Log Block Win victory to Google Sheet
-        if (CONFIG.SHEET_WEBHOOK_URL) {
+        if (false) {
             try {
                 fetch(CONFIG.SHEET_WEBHOOK_URL, {
                     method: "POST",

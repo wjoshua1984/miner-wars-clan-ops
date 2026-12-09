@@ -98,7 +98,6 @@ class ClanDatabase {
                 autoDismissModals: true,
                 dailyScheduleEnabled: true,
                 dailyScheduleTime: "23:50",
-                sheetWebhookUrl: "",
                 licenseKey: "",
                 licenseTier: "free",
                 licenseExpiresAt: null,
@@ -455,7 +454,6 @@ Looking for an organized, active clan where your hashrate actually works for you
         if (!mergedConfig.dailyScheduleTime || mergedConfig.dailyScheduleTime === "12:00" || mergedConfig.dailyScheduleTime === "00:00") {
             mergedConfig.dailyScheduleTime = "23:50";
         }
-        // Keep user-configured sheetWebhookUrl (blank by default on fresh installs)
 
         // Purge legacy learning samples that lack a valid round duration (durationSec > 0)
         const cleanLearnedPools = {};

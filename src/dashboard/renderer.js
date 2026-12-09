@@ -429,7 +429,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (document.getElementById('clanIdInput')) document.getElementById('clanIdInput').value = cfg.clanId || '';
         if (document.getElementById('botTokenInput')) document.getElementById('botTokenInput').value = cfg.telegramBotToken || '';
         if (document.getElementById('adminChatInput')) document.getElementById('adminChatInput').value = cfg.adminChatId || '';
-        if (document.getElementById('sheetWebhookInput')) document.getElementById('sheetWebhookInput').value = cfg.sheetWebhookUrl || '';
         if (document.getElementById('evBlockGmt1xInput')) document.getElementById('evBlockGmt1xInput').value = cfg.evBlockGmt1x ?? 10;
         if (document.getElementById('evGmtPer1mPpsInput')) document.getElementById('evGmtPer1mPpsInput').value = cfg.evGmtPer1mPps ?? 1.5;
         if (document.getElementById('minerWarsTopicInput')) document.getElementById('minerWarsTopicInput').value = cfg.channelMinerWars || '';
@@ -1147,7 +1146,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const cIdEl = document.getElementById('clanIdInput');
         const botEl = document.getElementById('botTokenInput');
         const adminEl = document.getElementById('adminChatInput');
-        const sheetEl = document.getElementById('sheetWebhookInput');
         const mwEl = document.getElementById('minerWarsTopicInput');
         const genEl = document.getElementById('generalChatTopicInput');
         const wzEl = document.getElementById('warzoneTopicInput');
@@ -1156,7 +1154,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (cIdEl) currentConfig.clanId = cIdEl.value.trim();
         if (botEl) currentConfig.telegramBotToken = botEl.value.trim();
         if (adminEl) currentConfig.adminChatId = adminEl.value.trim();
-        if (sheetEl) currentConfig.sheetWebhookUrl = sheetEl.value.trim();
         const evRewardEl = document.getElementById('evBlockGmt1xInput');
         const evCostEl = document.getElementById('evGmtPer1mPpsInput');
         if (evRewardEl) currentConfig.evBlockGmt1x = parseFloat(evRewardEl.value) || 10;
@@ -1299,7 +1296,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const contact = document.getElementById('bugReportContact')?.value.trim() || '';
         const description = document.getElementById('bugReportDesc')?.value.trim() || '';
         const includeLogs = document.getElementById('bugReportIncludeLogs')?.checked !== false;
-        const includeScreenshot = document.getElementById('bugReportIncludeShot')?.checked !== false;
+        const issueTypes = Array.from(document.querySelectorAll('input[name="bugIssueType"]:checked')).map(el => el.value);
 
         if (!description) {
             if (st) { st.style.color = '#F6465D'; st.textContent = 'Please enter a brief description first.'; }
@@ -1308,7 +1305,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (btn) btn.disabled = true;
         if (st) { st.style.color = '#848E9C'; st.textContent = 'Capturing logs & sending report...'; }
         try {
-            const res = await window.electronAPI.submitBugReport({ contact, description, includeLogs, includeScreenshot });
+            const res = await window.electronAPI.submitBugReport({ contact, description, includeLogs, issueTypes });
             if (res && res.ok) {
                 if (st) {
                     st.style.color = '#0ECB81';
@@ -1440,7 +1437,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     if (res.driveUrl) {
                         showToast("✅ Screenshot saved to PC & Google Drive!");
                     } else if (res.cloudUploaded) {
-                        showToast("✅ Screenshot saved to PC & Sheet!");
+                        showToast("✅ Screenshot saved to PC!");
                     } else {
                         showToast("✅ Screenshot saved to PC (" + (res.cloudMessage || "Offline") + ")");
                     }

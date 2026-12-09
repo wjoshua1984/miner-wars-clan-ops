@@ -40,7 +40,8 @@ let isPageDomReady = false;
 const db = new ClanDatabase(app.getPath('userData'));
 const patchGen = new PatchGenerator(db.patchDir);
 const AppLogger = require('./logger');
-const logger = new AppLogger(app.getPath('userData'), __dirname, db.data?.config?.sheetWebhookUrl || '');
+const logger = new AppLogger(app.getPath('userData'), __dirname);
+logger.setClanId(db.data?.config?.clanId || '');
 
 // Current Live Runtime State (Initialized dynamically from database)
 let liveGameState = {
@@ -6087,7 +6088,7 @@ function setupIpcHandlers() {
         const mergedDests = { ...(db.data.config.templateDestinations || {}), ...(newConfig.templateDestinations || {}) };
         db.data.config = { ...db.data.config, ...newConfig, templates: mergedTemplates, templateDestinations: mergedDests };
         db.save();
-        logger.setSheetWebhookUrl(db.data?.config?.sheetWebhookUrl || '');
+        logger.setClanId(db.data?.config?.clanId || '');
         if (typeof registerTelegramBotCommands === 'function') registerTelegramBotCommands();
         if (gameView && gameView.webContents && !gameView.webContents.isDestroyed()) {
             gameView.webContents.send('config-updated', db.data.config);
@@ -6629,33 +6630,130 @@ function setupIpcHandlers() {
 
     ipcMain.handle('submit-bug-report', async (_event, payload = {}) => {
         try {
+            const { nativeImage } = require('electron');
             const contact = String(payload.contact || '').trim().slice(0, 120);
             const description = String(payload.description || '').trim().slice(0, 2000);
             const includeLogs = payload.includeLogs !== false;
-            const includeScreenshot = payload.includeScreenshot !== false;
+            const issueTypes = Array.isArray(payload.issueTypes)
+                ? payload.issueTypes.map(x => String(x).trim().toLowerCase()).filter(Boolean)
+                : ['arena'];
             if (!description) return { ok: false, error: 'Please describe the issue before sending.' };
+
+            const redact = (txt) => String(txt || '')
+                .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
+                .replace(/\b\d{8,12}:[A-Za-z0-9_-]{25,}\b/g, '[BOT_TOKEN_REDACTED]')
+                .replace(/https:\/\/script\.google\.com\/macros\/s\/[^\s"']+/gi, '[SHEET_WEBHOOK_REDACTED]')
+                .replace(/(MWOPS-[A-Z0-9-]+|PRO-[A-Z0-9-]+|HYBRID-[A-Z0-9-]+)/gi, '[LICENSE_REDACTED]');
 
             let logsText = '';
             if (includeLogs) {
-                const rawLogs = String(logger.getFullLog() || '').split(/\r?\n/).slice(-80).join('\n');
-                logsText = rawLogs
-                    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
-                    .replace(/\b\d{8,12}:[A-Za-z0-9_-]{25,}\b/g, '[BOT_TOKEN_REDACTED]')
-                    .replace(/https:\/\/script\.google\.com\/macros\/s\/[^\s"']+/gi, '[SHEET_WEBHOOK_REDACTED]')
-                    .replace(/(MWOPS-[A-Z0-9-]+|PRO-[A-Z0-9-]+|HYBRID-[A-Z0-9-]+)/gi, '[LICENSE_REDACTED]');
+                const catMap = {
+                    victory: ['Victory', 'Tactical', 'History', 'Auto-Clicker'],
+                    multiplier: ['Multiplier', 'Tactical', 'Pace-Engine', 'Cause-and-Effect'],
+                    telegram: ['Telegram', 'Schedule', 'Economics', 'Auto-Delete', 'Template'],
+                    dashboard: ['Telegram', 'Tactical', 'Pace-Engine', 'API-Listener'],
+                    raffles: ['Raffle', 'Telegram'],
+                    system: ['Auto-Update', 'System', 'Heartbeat', 'Visual-Inspection'],
+                    roster: ['Roster', 'API-Listener'],
+                    intelligence: ['Pace-Engine', 'History', 'Tactical', 'Economics'],
+                    arena: ['Visual-Inspection', 'Auto-Clicker', 'Cause-and-Effect', 'Tactical']
+                };
+                const wantedCats = new Set();
+                issueTypes.forEach(t => (catMap[t] || []).forEach(c => wantedCats.add(c.toLowerCase())));
+                const allLines = String(logger.getFullLog() || '').split(/\r?\n/).filter(Boolean);
+                let matched = [];
+                if (wantedCats.size > 0) {
+                    matched = allLines.filter(line => {
+                        const low = line.toLowerCase();
+                        for (const c of wantedCats) {
+                            if (low.includes(`[${c}]`) || low.includes(`| ${c} |`) || low.includes(c)) return true;
+                        }
+                        return false;
+                    }).slice(-90);
+                }
+                const tailLines = allLines.slice(-25);
+                const combined = Array.from(new Set([...matched, ...tailLines])).slice(-110);
+                logsText = redact(combined.join('\n'));
             }
 
-            let screenshotBase64 = '';
-            if (includeScreenshot) {
+            const encodeResizedJpeg = (img) => {
+                if (!img || img.isEmpty()) return '';
+                const sz = img.getSize();
+                const resized = (sz && sz.width > 800) ? img.resize({ width: 800 }) : img;
+                return resized.toJPEG(68).toString('base64');
+            };
+
+            const screenshots = [];
+            const ssDir = path.join(db.baseDir, 'screenshots');
+            const findLatestLocalShot = (keyword) => {
                 try {
-                    const targetView = (gameView && !gameView.webContents.isDestroyed())
-                        ? gameView
-                        : (mainWindow && !mainWindow.isDestroyed() ? mainWindow : null);
-                    if (targetView) {
-                        const img = await targetView.webContents.capturePage();
-                        const sz = img.getSize();
-                        const resized = (sz && sz.width > 800) ? img.resize({ width: 800 }) : img;
-                        screenshotBase64 = resized.toJPEG(68).toString('base64');
+                    if (!fs.existsSync(ssDir)) return null;
+                    const files = fs.readdirSync(ssDir)
+                        .filter(f => f.toLowerCase().includes(keyword) && /\.(jpg|jpeg|png)$/i.test(f))
+                        .map(f => ({ f, mtime: fs.statSync(path.join(ssDir, f)).mtimeMs }))
+                        .sort((a, b) => b.mtime - a.mtime);
+                    if (!files.length) return null;
+                    const img = nativeImage.createFromPath(path.join(ssDir, files[0].f));
+                    const b64 = encodeResizedJpeg(img);
+                    return b64 ? { name: files[0].f, b64 } : null;
+                } catch (_) { return null; }
+            };
+
+            if (issueTypes.includes('victory')) {
+                const s = findLatestLocalShot('victory');
+                if (s) screenshots.push({ label: `Latest Victory Capture (${s.name})`, base64: s.b64 });
+            }
+            if (issueTypes.includes('multiplier')) {
+                const s = findLatestLocalShot('multiplier');
+                if (s) screenshots.push({ label: `Latest Multiplier Capture (${s.name})`, base64: s.b64 });
+            }
+
+            const captureDashboardTab = async (tabId, label) => {
+                if (!mainWindow || mainWindow.isDestroyed()) return;
+                try {
+                    const prevTab = currentActiveTab || 'tab-diagnostics';
+                    await mainWindow.webContents.executeJavaScript(`
+                        new Promise((resolve) => {
+                            const btn = document.querySelector('.nav-tab[data-tab="${tabId}"]');
+                            if (btn) btn.click();
+                            requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 450)));
+                        });
+                    `);
+                    const img = await mainWindow.webContents.capturePage();
+                    const b64 = encodeResizedJpeg(img);
+                    if (b64) screenshots.push({ label, base64: b64 });
+                    await mainWindow.webContents.executeJavaScript(`
+                        new Promise((resolve) => {
+                            const btn = document.querySelector('.nav-tab[data-tab="${prevTab}"]') || document.querySelector('.nav-tab[data-tab="tab-diagnostics"]');
+                            if (btn) btn.click();
+                            requestAnimationFrame(() => setTimeout(resolve, 60));
+                        });
+                    `);
+                } catch (_) {}
+            };
+
+            if (issueTypes.includes('roster') && screenshots.length < 5) {
+                await captureDashboardTab('tab-roster', 'Roster & Upgrades Page');
+            }
+            if (issueTypes.includes('intelligence') && screenshots.length < 5) {
+                await captureDashboardTab('tab-intelligence', 'Clan Intelligence Page');
+            }
+
+            if (issueTypes.includes('arena') && screenshots.length < 5) {
+                try {
+                    if (gameView && !gameView.webContents.isDestroyed()) {
+                        const [w, h] = (mainWindow && !mainWindow.isDestroyed()) ? mainWindow.getSize() : [1360, 960];
+                        const wasOff = (currentActiveTab !== 'tab-game');
+                        if (wasOff) {
+                            gameView.setBounds({ x: 0, y: 52, width: w, height: h - 52 });
+                            await new Promise(r => setTimeout(r, 90));
+                        }
+                        const img = await gameView.webContents.capturePage();
+                        if (wasOff) {
+                            gameView.setBounds({ x: -10000, y: -10000, width: w, height: h - 52 });
+                        }
+                        const b64 = encodeResizedJpeg(img);
+                        if (b64) screenshots.push({ label: 'Live Game Arena', base64: b64 });
                     }
                 } catch (_) {}
             }
@@ -6663,6 +6761,7 @@ function setupIpcHandlers() {
             const postBody = JSON.stringify({
                 contact: contact || 'Not provided',
                 description,
+                issueTypes,
                 appVersion: app.getVersion(),
                 platform: `${process.platform} ${process.arch}`,
                 clanId: String(db.data?.config?.clanId || ''),
@@ -6670,7 +6769,7 @@ function setupIpcHandlers() {
                 roundNum: String(liveGameState?.roundNumber || ''),
                 rank: String(liveGameState?.clanRank || ''),
                 logs: logsText,
-                screenshotBase64
+                screenshots
             });
 
             const res = await new Promise((resolve) => {
@@ -6691,13 +6790,13 @@ function setupIpcHandlers() {
                     });
                 });
                 req.on('error', e => resolve({ ok: false, error: e.message }));
-                req.setTimeout(25000, () => { try { req.destroy(); } catch (_) {} resolve({ ok: false, error: 'Request timed out' }); });
+                req.setTimeout(30000, () => { try { req.destroy(); } catch (_) {} resolve({ ok: false, error: 'Request timed out' }); });
                 req.write(postBody);
                 req.end();
             });
 
             if (res && res.ok) {
-                logger.log('BugReport', `Submitted bug report${res.issueUrl ? ` -> ${res.issueUrl}` : ''}.`, { severity: 'SUCCESS' });
+                logger.log('BugReport', `Submitted bug report [${issueTypes.join(', ')}] (${screenshots.length} screenshot(s))${res.issueUrl ? ` -> ${res.issueUrl}` : ''}.`, { severity: 'SUCCESS' });
             } else {
                 logger.log('BugReport', `Bug report submission failed: ${res?.error || 'unknown'}`, { severity: 'WARN' });
             }

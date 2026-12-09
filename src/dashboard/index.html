@@ -516,11 +516,6 @@
                             <input type="text" id="adminChatInput" placeholder="e.g. 123456789 (your Telegram User ID)">
                             <small class="helper-text">Private chat receiving lowest contributors audit & system health alerts.</small>
                         </div>
-                        <div class="form-group">
-                            <label for="sheetWebhookInput">Google Sheet Tracker Webhook URL (Optional)</label>
-                            <input type="text" id="sheetWebhookInput" placeholder="e.g. https://script.google.com/macros/s/.../exec">
-                            <small class="helper-text">Optional Google Apps Script Web App URL for logging diagnostics & screenshots to your own Google Sheet.</small>
-                        </div>
                         <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                             <div>
                                 <label for="evBlockGmt1xInput">Avg 1x Block Reward (GMT)</label>
@@ -891,12 +886,21 @@
                         <p class="section-desc">Describe the bug below. Sending opens a public GitHub Issue with sanitized logs &amp; screenshot and sends your contact info privately to Telegram Support.</p>
                         <input id="bugReportContact" type="text" placeholder="Your Telegram @ or Email (for reply)" style="width:100%;box-sizing:border-box;background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;padding:9px 12px;border-radius:8px;font-size:13px;margin-bottom:8px;">
                         <textarea id="bugReportDesc" class="code-editor" rows="3" placeholder="Briefly describe what happened vs. what you expected..." style="margin-bottom:8px;"></textarea>
-                        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:#B7BDC6;">
-                            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
-                                <input type="checkbox" id="bugReportIncludeLogs" checked /> Attach recent logs (sanitized)
-                            </label>
-                            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
-                                <input type="checkbox" id="bugReportIncludeShot" checked /> Attach Arena screenshot
+                        <div style="margin-bottom:10px;">
+                            <div style="font-size:12px;font-weight:600;color:#F0B90B;margin-bottom:6px;">Select Issue Type(s) &amp; Pages to Capture:</div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px 12px;font-size:12px;color:#B7BDC6;">
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" name="bugIssueType" value="victory" /> 🏆 Victory / Block Win</label>
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" name="bugIssueType" value="multiplier" /> ⚡ Multiplier Alert</label>
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" name="bugIssueType" value="telegram" /> 💬 Telegram / Briefings</label>
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" name="bugIssueType" value="dashboard" /> 📊 Live Dashboard / Edge</label>
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" name="bugIssueType" value="raffles" /> 🎟️ Raffles</label>
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" name="bugIssueType" value="system" /> 🔄 Auto-Update / System</label>
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" name="bugIssueType" value="roster" /> 👥 Roster &amp; Upgrades Page</label>
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" name="bugIssueType" value="intelligence" /> 📈 Clan Intelligence Page</label>
+                                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" name="bugIssueType" value="arena" checked /> 🎮 Live Game Arena</label>
+                            </div>
+                            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:#848E9C;margin-top:8px;">
+                                <input type="checkbox" id="bugReportIncludeLogs" checked /> Attach matching sanitized diagnostic logs
                             </label>
                         </div>
                         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">

@@ -1,39 +1,38 @@
 /**
- * Finding Freedom Clan Companion - Operational Event & Activity Logger (v1.5.4)
+ * Finding Freedom Clan Companion - Operational Event & Activity Logger
  * Keeps an in-memory rolling buffer, live UI IPC broadcast stream, local activity.log,
- * and live cloud telemetry streaming to the Google Sheet Diagnostic Ledger.
+ * and streams strictly WARN/ERROR telemetry to Cloudflare D1 -> GitHub Issues.
  */
 
 const fs = require('fs');
 const path = require('path');
 
-// Optional Google Apps Script webhook URL (configured via Settings -> sheetWebhookUrl)
+const TELEMETRY_ERROR_URL = 'https://clanops.wjoshua1984.workers.dev/telemetry-error';
 
 class AppLogger {
-    constructor(userDataDir, appRootDir, sheetWebhookUrl = "") {
+    constructor(userDataDir, appRootDir) {
         this.userDataDir = userDataDir || process.cwd();
         this.appRootDir = appRootDir || process.cwd();
         this.logFile = path.join(this.userDataDir, 'activity.log');
         this.localLogFile = path.join(this.appRootDir, 'activity.log');
         this.buffer = []; // In-memory ring buffer (up to 500 lines)
         this.mainWindow = null;
-        this.lastSheetPostTime = 0;
-        this.sheetQueue = [];
-        this.sheetWebhookUrl = String(sheetWebhookUrl || "").trim();
+        this.clanId = '';
+        this.lastErrorSentAt = {};
+
+        this.appVersion = '1.5.261';
+        try { this.appVersion = require('../package.json').version || this.appVersion; } catch (_) {}
 
         const bootLine = `[${this.getTimestamp()}] [SYSTEM] ================= Miner Wars Clan Ops Started =================`;
         this.appendLine(bootLine);
-        let appVer = '1.5.10';
-        try { appVer = require('../package.json').version || appVer; } catch(e) {}
-        this.streamToSheet('SYSTEM', `Miner Wars Clan Ops v${appVer} started online`, { severity: 'SUCCESS', context: 'Runtime Boot' });
     }
 
     setMainWindow(win) {
         this.mainWindow = win;
     }
 
-    setSheetWebhookUrl(url) {
-        this.sheetWebhookUrl = String(url || "").trim();
+    setClanId(clanId) {
+        this.clanId = String(clanId || '').trim();
     }
 
     getTimestamp() {
@@ -44,7 +43,7 @@ class AppLogger {
         const cat = (category || 'INFO').toUpperCase();
         const line = `[${this.getTimestamp()}] [${cat}] ${message}`;
         this.appendLine(line);
-        this.streamToSheet(cat, message, metadata);
+        this.streamTelemetryError(cat, message, metadata);
     }
 
     appendLine(line) {
@@ -67,80 +66,47 @@ class AppLogger {
         }
     }
 
-    streamToSheet(cat, message, metadata = {}) {
-        if (!this.sheetWebhookUrl) return;
-
-        // CRITICAL QUOTA GUARD: Never spam Google Apps Script with routine network logs!
-        // Google has a hard quota of max 30 simultaneous running scripts per user.
-        // Routine HTTP 200 network events belong strictly in local activity.log.
-        if (cat === 'API-LISTENER' && !String(message).toUpperCase().includes('ERROR') && !String(message).toLowerCase().includes('network error')) {
-            return;
-        }
-        if (cat === 'VISUAL-INSPECTION' && !message.includes('ERROR') && !message.includes('updated')) {
-            return;
-        }
-
-        // Determine severity
-        let severity = metadata.severity;
+    streamTelemetryError(cat, message, metadata = {}) {
+        const msgStr = String(message || '');
+        const sevRaw = String(metadata?.severity || '').toUpperCase();
+        const mLow = msgStr.toLowerCase();
+        let severity = sevRaw;
         if (!severity) {
-            const mLower = message.toLowerCase();
-            const cLower = cat.toLowerCase();
-            if (mLower.includes('error') || cLower.includes('error')) severity = 'ERROR';
-            else if (mLower.includes('warning') || cLower.includes('warning') || mLower.includes('notice')) severity = 'WARNING';
-            else if (mLower.includes('success') || mLower.includes('victory') || cLower.includes('victory') || cLower.includes('multiplier')) severity = 'SUCCESS';
-            else severity = 'INFO';
+            if (mLow.includes('error') || cat.includes('ERROR')) severity = 'ERROR';
+            else if (mLow.includes('warn') || mLow.includes('failed') || mLow.includes('stalled')) severity = 'WARN';
+            else return;
         }
+        if (severity !== 'ERROR' && severity !== 'WARN' && severity !== 'CRITICAL') return;
 
-        // Throttle high-frequency visual scan heartbeats to 1 per 20 seconds to prevent rate-limiting
+        // Avoid recursive telemetry loops
+        if (cat === 'TELEMETRY' && mLow.includes('telemetry-error')) return;
+
         const now = Date.now();
-        const isRoutineScan = cat === 'VISUAL-INSPECTION' && !message.includes('ERROR') && !message.includes('updated');
-        if (isRoutineScan && (now - this.lastSheetPostTime < 20000)) {
-            return;
-        }
+        const key = `${cat}:${severity}`;
+        if (now - (this.lastErrorSentAt[key] || 0) < 10000) return;
+        this.lastErrorSentAt[key] = now;
 
-        // Extract round and rank from message if not provided
-        const roundMatch = message.match(/#(\d{6,7})/);
-        const roundNum = metadata.roundNumber || (roundMatch ? roundMatch[1] : '');
+        const sanitized = msgStr
+            .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
+            .replace(/\b\d{8,12}:[A-Za-z0-9_-]{25,}\b/g, '[BOT_TOKEN_REDACTED]')
+            .replace(/(MWOPS-[A-Z0-9-]+|PRO-[A-Z0-9-]+|HYBRID-[A-Z0-9-]+)/gi, '[LICENSE_REDACTED]')
+            .slice(0, 1000);
 
-        const rankMatch = message.match(/(?:rank|standing)\s*#?(\d{1,3})/i);
-        const clanRank = metadata.clanRank || (rankMatch ? rankMatch[1] : '28');
-
-        // Context / Endpoint mapping
-        let context = metadata.context;
-        if (!context) {
-            if (cat.includes('VISUAL')) context = 'DOM Arena Scan';
-            else if (cat.includes('API')) context = 'GoMining Server API';
-            else if (cat.includes('CAUSE')) context = 'Cause & Effect Engine';
-            else if (cat.includes('AUTO-CLICKER')) context = 'Modal Auto-Clicker';
-            else if (cat.includes('MULTIPLIER')) context = 'Multiplier Monitor';
-            else if (cat.includes('VICTORY')) context = 'Block Victory Watcher';
-            else context = 'Desktop Runtime';
-        }
-
-        const payload = {
-            eventType: cat,
-            severity: severity,
-            roundNumber: roundNum ? `#${roundNum}` : '',
-            blockId: metadata.blockId || '',
-            context: context,
-            details: (String(message).startsWith('=') ? ' ' + String(message) : String(message)).slice(0, 1000)
-        };
-        if (metadata && metadata.screenshotBase64) {
-            payload.screenshotBase64 = metadata.screenshotBase64;
-        }
-
-        this.lastSheetPostTime = now;
-
-        // Non-blocking fetch to Google Apps Script webhook
         try {
             if (typeof fetch === 'function') {
-                fetch(this.sheetWebhookUrl, {
+                fetch(TELEMETRY_ERROR_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({
+                        clanId: this.clanId,
+                        appVersion: this.appVersion,
+                        category: cat,
+                        severity,
+                        message: sanitized
+                    })
                 }).catch(() => {});
             }
-        } catch(e) {}
+        } catch (_) {}
     }
 
     getFullLog() {
@@ -153,7 +119,7 @@ class AppLogger {
                 const lines = raw.split('\n');
                 return lines.slice(-300).join('\n');
             }
-        } catch(e) {}
+        } catch (_) {}
         return '';
     }
 
