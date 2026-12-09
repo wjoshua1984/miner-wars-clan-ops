@@ -1,11 +1,11 @@
 **[Free GoMining 6-in-1 ROI & Miner Wars Strategy Suite](https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html)**
 
-⚙️ Model Solo ROI & 2028 Halving Stress Tests
-🔁 Simulate +TH Reinvestment Compounding 
-🏷️ Compare Marketplace Deals
-🔒 Plan veGOMINING Discounts
-⚔️ Test Solo vs. Miner Wars
-⚙️ Live Block Equity 
+- **⚙️ Model Solo ROI & 2028 Halving Stress Tests
+- **🔁 Simulate +TH Reinvestment Compounding 
+- **🏷️ Compare Marketplace Deals
+- **🔒 Plan veGOMINING Discounts
+- **⚔️ Test Solo vs. Miner Wars
+- **⚙️ Live Block Equity 
 
 # ⚡ Miner Wars Clan Ops — GoMining Miner Wars & MinerWars Telegram Bot
 
