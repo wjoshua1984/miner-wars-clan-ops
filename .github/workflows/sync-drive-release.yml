@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   sync-and-release:
@@ -43,6 +44,8 @@ jobs:
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "download_url=$downloadUrl" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          $fixesIssues = if ($manifest.fixesIssues) { (($manifest.fixesIssues | ForEach-Object { "$_".Trim() }) -join ',') } else { '' }
+          "fixes_issues=$fixesIssues" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
           $delimiter = "EOF_$(Get-Random)"
           "changelog<<$delimiter" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
@@ -142,3 +145,20 @@ jobs:
           $assets += (Resolve-Path "dist/manifest.json").Path
 
           gh release create $tag @assets --title "Miner Wars Clan Ops $tag" --notes "$env:RELEASE_CHANGELOG" --latest
+
+      - name: Close Resolved GitHub Issues
+        if: steps.manifest.outputs.should_release == 'true' && steps.manifest.outputs.fixes_issues != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FIXES_ISSUES: ${{ steps.manifest.outputs.fixes_issues }}
+          RELEASE_CHANGELOG: ${{ steps.manifest.outputs.changelog }}
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.manifest.outputs.tag }}"
+          $relUrl = "https://github.com/${{ github.repository }}/releases/tag/$tag"
+          $comment = "Resolved in **$tag** ($relUrl).`n`n$env:RELEASE_CHANGELOG"
+          $nums = $env:FIXES_ISSUES.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^\d+$' } | Select-Object -Unique
+          foreach ($num in $nums) {
+            Write-Host "Closing issue #$num for $tag..."
+            gh issue close $num --comment $comment
+          }
