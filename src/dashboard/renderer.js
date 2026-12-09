@@ -1293,6 +1293,45 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
+    document.getElementById('btnSubmitBugReport')?.addEventListener('click', async () => {
+        const btn = document.getElementById('btnSubmitBugReport');
+        const st = document.getElementById('bugReportStatus');
+        const contact = document.getElementById('bugReportContact')?.value.trim() || '';
+        const description = document.getElementById('bugReportDesc')?.value.trim() || '';
+        const includeLogs = document.getElementById('bugReportIncludeLogs')?.checked !== false;
+        const includeScreenshot = document.getElementById('bugReportIncludeShot')?.checked !== false;
+
+        if (!description) {
+            if (st) { st.style.color = '#F6465D'; st.textContent = 'Please enter a brief description first.'; }
+            return;
+        }
+        if (btn) btn.disabled = true;
+        if (st) { st.style.color = '#848E9C'; st.textContent = 'Capturing logs & sending report...'; }
+        try {
+            const res = await window.electronAPI.submitBugReport({ contact, description, includeLogs, includeScreenshot });
+            if (res && res.ok) {
+                if (st) {
+                    st.style.color = '#0ECB81';
+                    st.innerHTML = res.issueUrl
+                        ? `✅ Sent! <a href="#" id="bugIssueLink" style="color:#F0B90B;text-decoration:underline;">View GitHub Issue</a>`
+                        : '✅ Report sent to Telegram Support!';
+                    document.getElementById('bugIssueLink')?.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        window.electronAPI.openExternalUrl(res.issueUrl);
+                    });
+                }
+                const descEl = document.getElementById('bugReportDesc');
+                if (descEl) descEl.value = '';
+                showToast('✓ Bug report sent!');
+            } else {
+                if (st) { st.style.color = '#F6465D'; st.textContent = res?.error || 'Failed to send report.'; }
+            }
+        } catch (err) {
+            if (st) { st.style.color = '#F6465D'; st.textContent = err.message || 'Error sending report.'; }
+        }
+        if (btn) btn.disabled = false;
+    });
+
     // 8. Real-Time Telemetry Updates from In-Game Poller
     if (window.electronAPI) {
         window.electronAPI.onGameStatus((data) => {

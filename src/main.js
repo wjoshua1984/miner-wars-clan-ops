@@ -3206,6 +3206,10 @@ function pickNextAffiliateAd() {
     return chosen;
 }
 
+function stripLoneSurrogates(str) {
+    return String(str || '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
+}
+
 function sendTelegramMessage(htmlText, destinationKey = "minerWarsUpdates", attempt = 0, options = {}) {
     return new Promise((resolve) => {
         const token = db.data.config.telegramBotToken;
@@ -3221,6 +3225,7 @@ function sendTelegramMessage(htmlText, destinationKey = "minerWarsUpdates", atte
             .replace(/\r\n/g, '\n')
             .replace(/\r/g, '\n')
             .replace(/&(?!(?:amp|lt|gt|quot);)/g, '&amp;');
+        cleanText = stripLoneSurrogates(cleanText);
         const activeTier = db.getEffectiveLicenseTier();
         let adChoice = null;
         if (options && options.includeAffiliateFooter) {
@@ -4064,6 +4069,7 @@ async function registerTelegramBotCommands() {
     const commands = [
         { command: 'arena', description: 'Live round, odds, Pool Pace & +EV Boost Playbook' },
         { command: 'btc', description: 'BTC price, difficulty retarget & mempool fees' },
+        { command: 'calc', description: 'Open GoMining ROI, Reinvest & Miner Wars calculators' },
         { command: 'clan', description: 'Division rank, total TH/s & top 5 miners' },
         { command: 'edge', description: 'Timing Split, Clan Pile-On, Whale Hangover & Heatmap' },
         { command: 'gmt', description: 'GOMINING price, burn stats, veGOMINING lock & cycle' },
@@ -4113,6 +4119,7 @@ async function handleTelegramCommand(msg) {
     const arg = parts.slice(1).join(' ').trim();
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     let replyHtml = '';
+    let replyMarkup = null;
 
     if (cmd === '/arena' || cmd === '/odds') {
         replyHtml = buildLiveTelegramDashboardText(null);
@@ -4299,6 +4306,7 @@ ${top5}` : `<i>No tickets earned yet — be the first!</i>`)
             `🤖 <b>${esc(getConfiguredClanName())} — BOT COMMANDS</b>\n\n` +
             `• /arena — Live round, odds, Pool Pace &amp; +EV Playbook\n` +
             `• /btc — Live BTC price, difficulty &amp; mempool fees\n` +
+            `• /calc — Open GoMining ROI, Reinvest &amp; Miner Wars calculators\n` +
             `• /clan — Division rank, total TH/s &amp; Top 5 miners\n` +
             `• /edge — Timing Split, Pile-On, Whale Hangover &amp; Heatmap\n` +
             `• /gmt — GOMINING price, supply burn, veGOMINING lock &amp; cycle\n` +
@@ -4356,6 +4364,34 @@ ${top5}` : `<i>No tickets earned yet — be the first!</i>`)
                 `👤 <b>Seen in TG, Not on Roster (${out.notInRoster.length}):</b>\n${extraLines || 'None'}\n\n` +
                 `<i>Tip: Members can run /link &lt;name&gt; to pair mismatched handles.</i>`;
         }
+    } else if (cmd === '/calc' || cmd === '/calculator' || cmd === '/calculators') {
+        const calcBase = 'https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html';
+        replyHtml =
+            `🧮 <b>GOMINING CALCULATOR SUITE</b>\n\n` +
+            `• <a href="${calcBase}#tab-roi"><b>Solo ROI &amp; 2028 Halving</b></a> — Net daily/monthly BTC &amp; USD, fees &amp; payback\n` +
+            `• <a href="${calcBase}#tab-reinvest"><b>+TH Reinvest Simulator</b></a> — Compounding TH/s growth vs. taking BTC\n` +
+            `• <a href="${calcBase}#tab-market"><b>Marketplace Deal Comparator</b></a> — Compare $/TH, W/TH &amp; break-even\n` +
+            `• <a href="${calcBase}#tab-vegmt"><b>veGOMINING &amp; 20% Discount</b></a> — Lock yield &amp; maintenance discount planner\n` +
+            `• <a href="${calcBase}#tab-versus"><b>Solo vs. Miner Wars</b></a> — Expected value by clan power &amp; luck\n` +
+            `• <a href="${calcBase}#tab-equity"><b>Live Block Equity</b></a> — Instant Cycle 171 block share &amp; sats estimator\n\n` +
+            `<i>Tap a button below to open any calculator directly:</i>`;
+        replyMarkup = {
+            inline_keyboard: [
+                [{ text: '🧮 Open Full Calculator Suite', url: calcBase }],
+                [
+                    { text: '📈 Solo ROI', url: `${calcBase}#tab-roi` },
+                    { text: '🔁 +TH Reinvest', url: `${calcBase}#tab-reinvest` }
+                ],
+                [
+                    { text: '⚖️ Solo vs. Miner Wars', url: `${calcBase}#tab-versus` },
+                    { text: '🔒 veGOMINING', url: `${calcBase}#tab-vegmt` }
+                ],
+                [
+                    { text: '🛒 Market Deals', url: `${calcBase}#tab-market` },
+                    { text: '⚡ Block Equity', url: `${calcBase}#tab-equity` }
+                ]
+            ]
+        };
     } else if (cmd === '/support') {
         const links = HARDCODED_AFFILIATE_ADS.map(ad => {
             const label = esc(ad.bannerText || ad.name);
@@ -4377,6 +4413,7 @@ ${top5}` : `<i>No tickets earned yet — be the first!</i>`)
         reply_to_message_id: msg.message_id
     };
     if (msg.message_thread_id) payload.message_thread_id = msg.message_thread_id;
+    if (replyMarkup) payload.reply_markup = replyMarkup;
 
     const sent = await tgApiPost('sendMessage', payload);
     if (sent && sent.ok && sent.result?.message_id && msg.chat.type !== 'private' && cmd !== '/link') {
@@ -4465,7 +4502,7 @@ function sendTelegramPhoto(imageBuffer, captionHtml = '', destinationKey = "admi
         addField('chat_id', String(chatId));
         if (threadId) addField('message_thread_id', String(threadId));
         if (captionHtml) {
-            const safeCap = String(captionHtml).slice(0, 1020);
+            const safeCap = stripLoneSurrogates(String(captionHtml).slice(0, 1020));
             addField('caption', safeCap);
             addField('parse_mode', 'HTML');
         }
@@ -4578,15 +4615,12 @@ function buildRecruitmentInfographicHtml(stats, avatarDataUri = '') {
     const clanIdStr = String(stats.clanId || '');
     const isFoundingClan = clanIdStr === '47806' || /finding\s*freedom/i.test(clanNameStr);
 
-    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-    // Exclusive Flagship Gold & Obsidian theme for Finding Freedom; 5 distinct themes for other clans
     const otherThemes = [
-        { accent: '#06b6d4', accent2: '#67e8f9', bgTop: '#0c2233', bgBot: '#070f18', border: '#1e3a4c', glow: 'rgba(6,182,212,0.32)', cardBg: 'rgba(6,182,212,0.06)', shape: '28px', ctaText: '#06131c' },
-        { accent: '#10b981', accent2: '#6ee7b7', bgTop: '#0b261e', bgBot: '#06110e', border: '#1b4336', glow: 'rgba(16,185,129,0.32)', cardBg: 'rgba(16,185,129,0.06)', shape: '32px', ctaText: '#05140e' },
-        { accent: '#ef4444', accent2: '#fca5a5', bgTop: '#2b1215', bgBot: '#110708', border: '#4a2024', glow: 'rgba(239,68,68,0.32)', cardBg: 'rgba(239,68,68,0.06)', shape: '22px', ctaText: '#ffffff' },
-        { accent: '#a855f7', accent2: '#d8b4fe', bgTop: '#221336', bgBot: '#0d0716', border: '#3d225e', glow: 'rgba(168,85,247,0.34)', cardBg: 'rgba(168,85,247,0.06)', shape: '36px', ctaText: '#ffffff' },
-        { accent: '#3b82f6', accent2: '#93c5fd', bgTop: '#101f3d', bgBot: '#070d1a', border: '#213a6b', glow: 'rgba(59,130,246,0.32)', cardBg: 'rgba(59,130,246,0.06)', shape: '26px', ctaText: '#ffffff' }
+        { accent: '#06b6d4', accent2: '#67e8f9', bgTop: '#0c2233', bgBot: '#070f18', border: '#1e3a4c', glow: 'rgba(6,182,212,0.32)', cardBg: 'rgba(6,182,212,0.06)', radius: 28, ctaText: '#06131c' },
+        { accent: '#10b981', accent2: '#6ee7b7', bgTop: '#0b261e', bgBot: '#06110e', border: '#1b4336', glow: 'rgba(16,185,129,0.32)', cardBg: 'rgba(16,185,129,0.06)', radius: 32, ctaText: '#05140e' },
+        { accent: '#ef4444', accent2: '#fca5a5', bgTop: '#2b1215', bgBot: '#110708', border: '#4a2024', glow: 'rgba(239,68,68,0.32)', cardBg: 'rgba(239,68,68,0.06)', radius: 22, ctaText: '#ffffff' },
+        { accent: '#a855f7', accent2: '#d8b4fe', bgTop: '#221336', bgBot: '#0d0716', border: '#3d225e', glow: 'rgba(168,85,247,0.34)', cardBg: 'rgba(168,85,247,0.06)', radius: 36, ctaText: '#ffffff' },
+        { accent: '#3b82f6', accent2: '#93c5fd', bgTop: '#101f3d', bgBot: '#070d1a', border: '#213a6b', glow: 'rgba(59,130,246,0.32)', cardBg: 'rgba(59,130,246,0.06)', radius: 26, ctaText: '#ffffff' }
     ];
 
     let theme;
@@ -4599,7 +4633,7 @@ function buildRecruitmentInfographicHtml(stats, avatarDataUri = '') {
             border: '#4d3819',
             glow: 'rgba(247, 147, 26, 0.42)',
             cardBg: 'rgba(247, 147, 26, 0.06)',
-            shape: '50%',
+            radius: 100,
             ctaText: '#0d1117'
         };
     } else {
@@ -4609,7 +4643,6 @@ function buildRecruitmentInfographicHtml(stats, avatarDataUri = '') {
         theme = otherThemes[Math.abs(hash) % otherThemes.length];
     }
 
-    // Build badge visual: Finding Freedom seal, or GoMining clan avatar, or custom SVG monogram crest
     const initials = clanNameStr
         .replace(/[^A-Za-z0-9 ]+/g, ' ')
         .trim()
@@ -4618,61 +4651,218 @@ function buildRecruitmentInfographicHtml(stats, avatarDataUri = '') {
         .map(w => w[0]?.toUpperCase() || '')
         .join('') || 'MW';
 
-    const fallbackSvg = `<svg viewBox="0 0 180 180" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${theme.accent}"/><stop offset="100%" stop-color="${theme.accent2}"/></linearGradient></defs>
-        <rect width="180" height="180" rx="28" fill="${theme.bgBot}"/>
-        <rect x="8" y="8" width="164" height="164" rx="22" fill="none" stroke="url(#g)" stroke-width="4" opacity="0.7"/>
-        <text x="90" y="108" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="68" font-weight="900" fill="url(#g)">${esc(initials)}</text>
-    </svg>`;
+    const payload = {
+        clanNameUpper: clanNameStr.toUpperCase(),
+        clanIdStr,
+        isFoundingClan,
+        leagueName: String(stats.leagueName || 'Horizon'),
+        leagueNameUpper: String(stats.leagueName || 'Horizon').toUpperCase(),
+        clanRank: String(stats.clanRank || '--'),
+        clanPower: String(stats.clanPower || '--'),
+        clanSize: String(stats.clanSize || '--'),
+        openSeats: String(stats.openSeats || '0'),
+        blocksWonToday: String(stats.blocksWonToday || '0'),
+        blocksWonWeek: String(stats.blocksWonWeek || '0'),
+        initials,
+        avatarDataUri: avatarDataUri || '',
+        theme
+    };
 
-    const badgeInner = avatarDataUri
-        ? `<img src="${avatarDataUri}" />`
-        : fallbackSvg;
+    const payloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
 
-    const topBadgePill = '';
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#0d1117;">
+<canvas id="c" width="928" height="1040"></canvas>
+<script>
+window.__renderInfographic = async function() {
+    const P = ${payloadJson};
+    const T = P.theme;
+    const W = 928, H = 1040;
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
 
-    return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body { width: 928px; height: 1040px; overflow: hidden; margin: 0; padding: 0; }
-        body { background: radial-gradient(circle at 50% 14%, ${theme.bgTop} 0%, ${theme.bgBot} 68%); color: #f0f6fc; font-family: 'Segoe UI', Arial, sans-serif; padding: 30px 36px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; border: 2px solid ${theme.border}; }
-        .vip-pill { background: rgba(247, 147, 26, 0.14); border: 1px solid rgba(247, 147, 26, 0.45); color: #ffbe55; font-size: 14px; font-weight: 800; letter-spacing: 2px; padding: 6px 16px; border-radius: 999px; margin-bottom: 10px; }
-        .seal-wrap { width: ${isFoundingClan ? '200px' : '184px'}; height: ${isFoundingClan ? '200px' : '184px'}; border-radius: ${theme.shape}; padding: 5px; background: linear-gradient(135deg, ${theme.accent}, ${theme.accent2}); box-shadow: 0 0 44px ${theme.glow}; overflow: hidden; }
-        .seal-wrap img, .seal-wrap svg { width: 100%; height: 100%; border-radius: ${theme.shape}; object-fit: cover; display: block; }
-        .eyebrow { color: ${theme.accent}; font-size: 22px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; margin-top: 10px; }
-        h1 { font-size: 52px; font-weight: 900; letter-spacing: 1px; margin: 6px 0; text-align: center; }
-        .sub { color: #9fb0c7; font-size: 20px; text-align: center; }
-        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; width: 100%; margin: 16px 0; }
-        .card { background: ${theme.cardBg}; border: 1px solid ${theme.border}; border-radius: 14px; padding: 18px 12px; text-align: center; }
-        .val { font-size: 32px; font-weight: 800; color: #ffffff; }
-        .lbl { font-size: 15px; font-weight: 700; color: ${theme.accent}; letter-spacing: 1px; margin-top: 6px; text-transform: uppercase; }
-        .list { width: 100%; display: flex; flex-direction: column; gap: 15px; padding: 6px 16px; }
-        .item { font-size: 21px; line-height: 1.35; color: #c9d5e6; display: flex; align-items: center; gap: 14px; }
-        .dot { width: 12px; height: 12px; border-radius: 50%; background: ${theme.accent}; flex-shrink: 0; }
-        .item b { color: #ffffff; }
-        .cta { width: 100%; background: linear-gradient(135deg, ${theme.accent}, ${theme.accent2}); color: ${theme.ctaText}; font-size: 26px; font-weight: 900; text-align: center; padding: 20px; border-radius: 14px; letter-spacing: 1px; }
-    </style></head><body>
-        <div style="display:flex;flex-direction:column;align-items:center;">
-            ${topBadgePill}
-            <div class="seal-wrap">${badgeInner}</div>
-        </div>
-        <div style="text-align:center;">
-            <div class="eyebrow">MINER WARS • ${esc(stats.leagueName)}</div>
-            <h1>JOIN ${esc(clanNameStr.toUpperCase())}</h1>
-            <div class="sub">Organized, Transparent Bitcoin Mining — Built for Long-Term Miners</div>
-        </div>
-        <div class="stats">
-            <div class="card"><div class="val">RANK #${esc(stats.clanRank)}</div><div class="lbl">${esc(stats.leagueName)}</div></div>
-            <div class="card"><div class="val">${esc(stats.clanPower)}</div><div class="lbl">Active Clan Power</div></div>
-            <div class="card"><div class="val">${esc(stats.clanSize)} / 50 SEATS</div><div class="lbl">${esc(stats.openSeats)} Spots Open</div></div>
-        </div>
-        <div class="list">
-            <div class="item"><span class="dot"></span><span><b>24/7 Live Telegram Alerts</b> — High Multipliers &amp; Block Wins</span></div>
-            <div class="item"><span class="dot"></span><span><b>${esc(stats.blocksWonToday)} Blocks Won Today</b> — Consistent ${esc(stats.leagueName)} Contender</span></div>
-            <div class="item"><span class="dot"></span><span><b>${esc(stats.blocksWonWeek)} Blocks Won This Cycle</b> — Active Weekly Momentum</span></div>
-            <div class="item"><span class="dot"></span><span><b>Transparent Tracking</b> — Daily Briefings &amp; Weekly MVP Leaderboards</span></div>
-        </div>
-        <div class="cta">CLAN ID: ${esc(clanIdStr)} • APPLY IN GOMINING MINER WARS</div>
-    </body></html>`;
+    function rrect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+    }
+
+    // Background radial gradient
+    const bgGrad = ctx.createRadialGradient(W / 2, H * 0.14, 0, W / 2, H * 0.14, H * 0.68);
+    bgGrad.addColorStop(0, T.bgTop);
+    bgGrad.addColorStop(1, T.bgBot);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Outer 2px border
+    ctx.strokeStyle = T.border;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, W - 2, H - 2);
+
+    // Top Seal / Crest
+    const sealSize = P.isFoundingClan ? 200 : 184;
+    const sealX = (W - sealSize) / 2;
+    const sealY = 42;
+    const sealR = P.isFoundingClan ? sealSize / 2 : T.radius;
+
+    ctx.save();
+    ctx.shadowColor = T.glow;
+    ctx.shadowBlur = 44;
+    const ringGrad = ctx.createLinearGradient(sealX, sealY, sealX + sealSize, sealY + sealSize);
+    ringGrad.addColorStop(0, T.accent);
+    ringGrad.addColorStop(1, T.accent2);
+    rrect(sealX, sealY, sealSize, sealSize, sealR);
+    ctx.fillStyle = ringGrad;
+    ctx.fill();
+    ctx.restore();
+
+    const innerPad = 5;
+    const inSize = sealSize - innerPad * 2;
+    const inX = sealX + innerPad;
+    const inY = sealY + innerPad;
+    const inR = Math.max(0, sealR - innerPad);
+
+    ctx.save();
+    rrect(inX, inY, inSize, inSize, inR);
+    ctx.clip();
+    let drewAvatar = false;
+    if (P.avatarDataUri) {
+        try {
+            const img = new Image();
+            img.src = P.avatarDataUri;
+            await img.decode();
+            const scale = Math.max(inSize / img.naturalWidth, inSize / img.naturalHeight);
+            const dw = img.naturalWidth * scale;
+            const dh = img.naturalHeight * scale;
+            ctx.drawImage(img, inX + (inSize - dw) / 2, inY + (inSize - dh) / 2, dw, dh);
+            drewAvatar = true;
+        } catch (_) {}
+    }
+    if (!drewAvatar) {
+        ctx.fillStyle = T.bgBot;
+        ctx.fillRect(inX, inY, inSize, inSize);
+        ctx.font = '900 68px "Segoe UI", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = ringGrad;
+        ctx.fillText(P.initials, W / 2, inY + inSize / 2 + 4);
+    }
+    ctx.restore();
+
+    // Eyebrow
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = T.accent;
+    ctx.font = '700 22px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(('MINER WARS \u2022 ' + P.leagueNameUpper).split('').join(' '), W / 2, 286);
+
+    // H1 Headline (auto-fit width)
+    let h1Size = 52;
+    const h1Text = 'JOIN ' + P.clanNameUpper;
+    while (h1Size > 30) {
+        ctx.font = '900 ' + h1Size + 'px "Segoe UI", Arial, sans-serif';
+        if (ctx.measureText(h1Text).width <= W - 80) break;
+        h1Size -= 2;
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(h1Text, W / 2, 344);
+
+    // Subtitle
+    ctx.fillStyle = '#9fb0c7';
+    ctx.font = '400 20px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('Organized, Transparent Bitcoin Mining \u2014 Built for Long-Term Miners', W / 2, 386);
+
+    // 3 Stat Cards
+    const padX = 36, gap = 18;
+    const cardW = (W - padX * 2 - gap * 2) / 3;
+    const cardY = 426, cardH = 112;
+    const cards = [
+        { val: 'RANK #' + P.clanRank, lbl: P.leagueNameUpper },
+        { val: P.clanPower, lbl: 'ACTIVE CLAN POWER' },
+        { val: P.clanSize + ' / 50 SEATS', lbl: P.openSeats + ' SPOTS OPEN' }
+    ];
+    cards.forEach((c, idx) => {
+        const cx = padX + idx * (cardW + gap);
+        rrect(cx, cardY, cardW, cardH, 14);
+        ctx.fillStyle = T.cardBg;
+        ctx.fill();
+        ctx.strokeStyle = T.border;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        let vSize = 32;
+        while (vSize > 20) {
+            ctx.font = '800 ' + vSize + 'px "Segoe UI", Arial, sans-serif';
+            if (ctx.measureText(c.val).width <= cardW - 24) break;
+            vSize -= 2;
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(c.val, cx + cardW / 2, cardY + 52);
+
+        ctx.fillStyle = T.accent;
+        ctx.font = '700 15px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(c.lbl, cx + cardW / 2, cardY + 86);
+    });
+
+    // 4 Feature Bullets
+    const bullets = [
+        { b: '24/7 Live Telegram Alerts', r: ' \u2014 High Multipliers & Block Wins' },
+        { b: P.blocksWonToday + ' Blocks Won Today', r: ' \u2014 Consistent ' + P.leagueName + ' Contender' },
+        { b: P.blocksWonWeek + ' Blocks Won This Cycle', r: ' \u2014 Active Weekly Momentum' },
+        { b: 'Transparent Tracking', r: ' \u2014 Daily Briefings & Weekly MVP Leaderboards' }
+    ];
+    let by = 612;
+    ctx.textAlign = 'left';
+    bullets.forEach((item) => {
+        ctx.beginPath();
+        ctx.arc(58, by - 7, 6, 0, Math.PI * 2);
+        ctx.fillStyle = T.accent;
+        ctx.fill();
+
+        let bSize = 21;
+        while (bSize > 16) {
+            ctx.font = '700 ' + bSize + 'px "Segoe UI", Arial, sans-serif';
+            const bw = ctx.measureText(item.b).width;
+            ctx.font = '400 ' + bSize + 'px "Segoe UI", Arial, sans-serif';
+            const rw = ctx.measureText(item.r).width;
+            if (bw + rw <= W - 120) break;
+            bSize -= 1;
+        }
+        ctx.font = '700 ' + bSize + 'px "Segoe UI", Arial, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(item.b, 80, by);
+        const bw = ctx.measureText(item.b).width;
+
+        ctx.font = '400 ' + bSize + 'px "Segoe UI", Arial, sans-serif';
+        ctx.fillStyle = '#c9d5e6';
+        ctx.fillText(item.r, 80 + bw, by);
+
+        by += 70;
+    });
+
+    // Bottom CTA Banner
+    const ctaX = 36, ctaY = 926, ctaW = W - 72, ctaH = 72;
+    const ctaGrad = ctx.createLinearGradient(ctaX, ctaY, ctaX + ctaW, ctaY + ctaH);
+    ctaGrad.addColorStop(0, T.accent);
+    ctaGrad.addColorStop(1, T.accent2);
+    rrect(ctaX, ctaY, ctaW, ctaH, 14);
+    ctx.fillStyle = ctaGrad;
+    ctx.fill();
+
+    const ctaText = 'CLAN ID: ' + P.clanIdStr + ' \u2022 APPLY IN GOMINING MINER WARS';
+    let cSize = 26;
+    while (cSize > 18) {
+        ctx.font = '900 ' + cSize + 'px "Segoe UI", Arial, sans-serif';
+        if (ctx.measureText(ctaText).width <= ctaW - 40) break;
+        cSize -= 1;
+    }
+    ctx.fillStyle = T.ctaText;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ctaText, W / 2, ctaY + ctaH / 2 + 1);
+
+    return canvas.toDataURL('image/jpeg', 0.92);
+};
+</script></body></html>`;
 }
 
 async function renderRecruitmentInfographicBuffer(stats) {
@@ -4705,19 +4895,19 @@ async function renderRecruitmentInfographicBuffer(stats) {
     const tmpHtmlPath = path.join(os.tmpdir(), `mw_recruit_${Date.now()}.html`);
     fs.writeFileSync(tmpHtmlPath, html, 'utf-8');
     const win = new BrowserWindow({
-        width: 928,
-        height: 1040,
+        width: 480,
+        height: 360,
         frame: false,
-        useContentSize: true,
         show: false,
         backgroundColor: '#0d1117',
-        webPreferences: { offscreen: true, contextIsolation: true }
+        webPreferences: { contextIsolation: true }
     });
     try {
         await win.loadFile(tmpHtmlPath);
-        await new Promise(r => setTimeout(r, 450));
-        const img = await win.webContents.capturePage({ x: 0, y: 0, width: 928, height: 1040 });
-        return img.toJPEG(92);
+        const dataUrl = await win.webContents.executeJavaScript('window.__renderInfographic()');
+        const b64 = String(dataUrl || '').replace(/^data:image\/jpeg;base64,/, '');
+        if (!b64) throw new Error('Canvas infographic returned empty data URL');
+        return Buffer.from(b64, 'base64');
     } finally {
         if (!win.isDestroyed()) win.destroy();
         try { if (fs.existsSync(tmpHtmlPath)) fs.unlinkSync(tmpHtmlPath); } catch (_) {}
@@ -6436,6 +6626,87 @@ function setupIpcHandlers() {
     });
 
     ipcMain.handle('get-running-logs', () => logger.getFullLog());
+
+    ipcMain.handle('submit-bug-report', async (_event, payload = {}) => {
+        try {
+            const contact = String(payload.contact || '').trim().slice(0, 120);
+            const description = String(payload.description || '').trim().slice(0, 2000);
+            const includeLogs = payload.includeLogs !== false;
+            const includeScreenshot = payload.includeScreenshot !== false;
+            if (!description) return { ok: false, error: 'Please describe the issue before sending.' };
+
+            let logsText = '';
+            if (includeLogs) {
+                const rawLogs = String(logger.getFullLog() || '').split(/\r?\n/).slice(-80).join('\n');
+                logsText = rawLogs
+                    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
+                    .replace(/\b\d{8,12}:[A-Za-z0-9_-]{25,}\b/g, '[BOT_TOKEN_REDACTED]')
+                    .replace(/https:\/\/script\.google\.com\/macros\/s\/[^\s"']+/gi, '[SHEET_WEBHOOK_REDACTED]')
+                    .replace(/(MWOPS-[A-Z0-9-]+|PRO-[A-Z0-9-]+|HYBRID-[A-Z0-9-]+)/gi, '[LICENSE_REDACTED]');
+            }
+
+            let screenshotBase64 = '';
+            if (includeScreenshot) {
+                try {
+                    const targetView = (gameView && !gameView.webContents.isDestroyed())
+                        ? gameView
+                        : (mainWindow && !mainWindow.isDestroyed() ? mainWindow : null);
+                    if (targetView) {
+                        const img = await targetView.webContents.capturePage();
+                        const sz = img.getSize();
+                        const resized = (sz && sz.width > 1000) ? img.resize({ width: 1000 }) : img;
+                        screenshotBase64 = resized.toJPEG(78).toString('base64');
+                    }
+                } catch (_) {}
+            }
+
+            const postBody = JSON.stringify({
+                contact: contact || 'Not provided',
+                description,
+                appVersion: app.getVersion(),
+                platform: `${process.platform} ${process.arch}`,
+                clanId: String(db.data?.config?.clanId || ''),
+                clanName: String(getConfiguredClanName() || ''),
+                roundNum: String(liveGameState?.roundNumber || ''),
+                rank: String(liveGameState?.clanRank || ''),
+                logs: logsText,
+                screenshotBase64
+            });
+
+            const res = await new Promise((resolve) => {
+                const req = https.request({
+                    hostname: 'clanops.wjoshua1984.workers.dev',
+                    port: 443,
+                    path: '/app-bug-report',
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Content-Length': Buffer.byteLength(postBody)
+                    }
+                }, (r) => {
+                    let body = '';
+                    r.on('data', c => body += c);
+                    r.on('end', () => {
+                        try { resolve(JSON.parse(body)); } catch (e) { resolve({ ok: false, error: e.message }); }
+                    });
+                });
+                req.on('error', e => resolve({ ok: false, error: e.message }));
+                req.setTimeout(25000, () => { try { req.destroy(); } catch (_) {} resolve({ ok: false, error: 'Request timed out' }); });
+                req.write(postBody);
+                req.end();
+            });
+
+            if (res && res.ok) {
+                logger.log('BugReport', `Submitted bug report${res.issueUrl ? ` -> ${res.issueUrl}` : ''}.`, { severity: 'SUCCESS' });
+            } else {
+                logger.log('BugReport', `Bug report submission failed: ${res?.error || 'unknown'}`, { severity: 'WARN' });
+            }
+            return res;
+        } catch (err) {
+            logger.log('BugReport', `ERROR in submit-bug-report: ${err.message}`, { severity: 'ERROR' });
+            return { ok: false, error: err.message };
+        }
+    });
     ipcMain.handle('open-screenshots-folder', () => {
         const p = path.join(db.baseDir, 'screenshots');
         if (!fs.existsSync(p)) fs.mkdirSync(p, { recursive: true });

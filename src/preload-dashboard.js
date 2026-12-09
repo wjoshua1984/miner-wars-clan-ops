@@ -35,6 +35,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     // Diagnostics & Self-Healing
     getDiagnostics: () => ipcRenderer.invoke('get-diagnostics'),
     generatePatchPrompt: () => ipcRenderer.invoke('generate-patch-prompt'),
+    submitBugReport: (payload) => ipcRenderer.invoke('submit-bug-report', payload),
     getRunningLogs: () => ipcRenderer.invoke('get-running-logs'),
     openLogFile: () => ipcRenderer.invoke('open-log-file'),
     openScreenshotsFolder: () => ipcRenderer.invoke('open-screenshots-folder'),

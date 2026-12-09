@@ -886,6 +886,25 @@
                         </div>
                     </div>
 
+                    <div class="card">
+                        <h3 class="card-title">🐛 Report an Issue (GitHub + Telegram)</h3>
+                        <p class="section-desc">Describe the bug below. Sending opens a public GitHub Issue with sanitized logs &amp; screenshot and sends your contact info privately to Telegram Support.</p>
+                        <input id="bugReportContact" type="text" placeholder="Your Telegram @ or Email (for reply)" style="width:100%;box-sizing:border-box;background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;padding:9px 12px;border-radius:8px;font-size:13px;margin-bottom:8px;">
+                        <textarea id="bugReportDesc" class="code-editor" rows="3" placeholder="Briefly describe what happened vs. what you expected..." style="margin-bottom:8px;"></textarea>
+                        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:#B7BDC6;">
+                            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+                                <input type="checkbox" id="bugReportIncludeLogs" checked /> Attach recent logs (sanitized)
+                            </label>
+                            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+                                <input type="checkbox" id="bugReportIncludeShot" checked /> Attach Arena screenshot
+                            </label>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <button type="button" id="btnSubmitBugReport" class="btn-primary" style="background:#0ECB81;color:#0B0E11;">🚀 Send Bug Report</button>
+                            <span id="bugReportStatus" class="helper-text" style="margin:0;"></span>
+                        </div>
+                    </div>
+
                     <div class="card full-width-card">
                         <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
                             <div>
