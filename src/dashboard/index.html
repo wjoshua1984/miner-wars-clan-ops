@@ -869,16 +869,20 @@
                         </div>
                     </div>
 
-                    <div class="card">
-                        <h3 class="card-title">📋 Flight-Recorder Patch Generator</h3>
-                        <p class="section-desc">If a layout shift or unexpected error occurs, click below to compile a flight-recorder snapshot prompt ready to paste into chat for an instant fix.</p>
-                        <button type="button" id="btnGeneratePatchPrompt" class="btn-primary" style="background: linear-gradient(135deg, #F7931A 0%, #D97706 100%);">
-                            📋 Compile & Copy Patch Prompt
-                        </button>
-                        <div id="patchPromptResult" class="patch-result-container" style="display: none;">
-                            <textarea id="patchPromptOutput" class="code-editor" rows="6" readonly></textarea>
-                            <span class="helper-text" style="color: #0ECB81;">✓ Copied to clipboard! Ready to paste into conversation.</span>
+                    <div class="card" id="githubIssuesCard">
+                        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <h3 class="card-title" style="margin:0;">🐙 GitHub Issues Tracker</h3>
+                                <span id="ghOpenCountBadge" class="badge badge-green" style="font-size:11px;">0 Open</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <button type="button" id="btnRefreshGithubIssues" class="btn-secondary" style="padding:4px 10px;font-size:12px;">🔄 Refresh</button>
+                                <button type="button" id="btnOpenGithubIssuesRepo" class="btn-secondary" style="padding:4px 10px;font-size:12px;">↗️ View All</button>
+                            </div>
                         </div>
+                        <p class="section-desc" style="margin-bottom:10px;">Live tracker for open bug reports &amp; auto-detected errors, plus the last 5 resolved issues.</p>
+                        <div id="githubIssuesStatus" class="helper-text" style="margin:0 0 8px 0;">Loading GitHub issues...</div>
+                        <div id="githubIssuesContainer" style="display:flex;flex-direction:column;gap:10px;max-height:310px;overflow-y:auto;padding-right:4px;"></div>
                     </div>
 
                     <div class="card">

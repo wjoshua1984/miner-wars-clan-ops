@@ -112,6 +112,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (tabId === 'tab-diagnostics') {
             loadRunningLogs();
+            if (typeof loadGithubIssues === 'function') loadGithubIssues(false);
             if (!logRefreshInterval) {
                 logRefreshInterval = setInterval(loadRunningLogs, 3000);
             }
@@ -1276,18 +1277,113 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    document.getElementById('btnGeneratePatchPrompt')?.addEventListener('click', async () => {
-        showToast("Compiling diagnostic snapshot...");
-        const promptRes = await window.electronAPI.generatePatchPrompt();
-        if (promptRes && promptRes.content) {
-            const container = document.getElementById('patchPromptResult');
-            const output = document.getElementById('patchPromptOutput');
-            if (output) output.value = promptRes.content;
-            if (container) container.style.display = 'block';
+    function escapeGhHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
 
-            navigator.clipboard.writeText(promptRes.content);
-            showToast("✓ Patch prompt copied to clipboard!");
+    function formatGhTime(isoStr) {
+        if (!isoStr) return '';
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return '';
+        const mon = d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+        const day = d.getUTCDate();
+        const hh = String(d.getUTCHours()).padStart(2, '0');
+        const mm = String(d.getUTCMinutes()).padStart(2, '0');
+        return `${mon} ${day}, ${hh}:${mm} UTC`;
+    }
+
+    function renderGhIssueRow(issue, isClosed) {
+        const labelsHtml = (issue.labels || []).map(l => {
+            const hex = /^[0-9a-fA-F]{6}$/.test(l.color || '') ? l.color : '30363D';
+            return `<span style="display:inline-block;padding:1px 6px;border-radius:10px;font-size:10px;font-weight:600;background:#${hex}26;color:#EAECEF;border:1px solid #${hex}80;">${escapeGhHtml(l.name)}</span>`;
+        }).join(' ');
+        const timeLabel = isClosed ? `Closed ${formatGhTime(issue.closed_at || issue.updated_at)}` : `Opened ${formatGhTime(issue.created_at)}`;
+        const commentsHtml = issue.comments > 0 ? `<span style="color:#848E9C;font-size:11px;">💬 ${issue.comments}</span>` : '';
+        const stateDot = isClosed ? '🟣' : '🟢';
+        return `
+            <div class="gh-issue-row" data-url="${escapeGhHtml(issue.html_url)}" style="padding:8px 10px;background:#0B0E11;border:1px solid #2B313A;border-radius:8px;cursor:pointer;transition:border-color 0.15s;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <div style="font-size:12.5px;font-weight:600;color:#EAECEF;line-height:1.35;">
+                        <span>${stateDot}</span>
+                        <span style="color:#848E9C;margin-right:4px;">#${issue.number}</span>
+                        <span>${escapeGhHtml(issue.title)}</span>
+                    </div>
+                    ${commentsHtml}
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;">
+                    <span style="font-size:11px;color:#848E9C;">${timeLabel}</span>
+                    ${labelsHtml}
+                </div>
+            </div>
+        `;
+    }
+
+    async function loadGithubIssues(force = false) {
+        const statusEl = document.getElementById('githubIssuesStatus');
+        const containerEl = document.getElementById('githubIssuesContainer');
+        const badgeEl = document.getElementById('ghOpenCountBadge');
+        const btnEl = document.getElementById('btnRefreshGithubIssues');
+        if (!containerEl || !window.electronAPI?.fetchGithubIssues) return;
+        if (btnEl) btnEl.disabled = true;
+        if (statusEl) {
+            statusEl.style.color = '#848E9C';
+            statusEl.textContent = force ? 'Refreshing from GitHub...' : 'Loading GitHub issues...';
         }
+        try {
+            const res = await window.electronAPI.fetchGithubIssues(force);
+            if (!res || !res.ok) {
+                if (statusEl) {
+                    statusEl.style.color = '#F6465D';
+                    statusEl.textContent = `Could not load issues: ${res?.error || 'Unknown error'}`;
+                }
+                if (btnEl) btnEl.disabled = false;
+                return;
+            }
+            const openList = Array.isArray(res.open) ? res.open : [];
+            const closedList = Array.isArray(res.closed) ? res.closed : [];
+            if (badgeEl) {
+                badgeEl.textContent = `${openList.length} Open`;
+                badgeEl.className = openList.length > 0 ? 'badge badge-gold' : 'badge badge-green';
+            }
+            if (statusEl) {
+                statusEl.style.color = '#848E9C';
+                statusEl.textContent = `Updated ${formatGhTime(res.fetchedAt)}${res.cached ? ' (cached)' : ''}`;
+            }
+            let html = `<div style="font-size:11px;font-weight:700;color:#0ECB81;text-transform:uppercase;letter-spacing:0.5px;">Open Issues (${openList.length})</div>`;
+            if (openList.length === 0) {
+                html += `<div style="padding:8px 10px;background:#0B0E11;border:1px solid #2B313A;border-radius:8px;font-size:12px;color:#0ECB81;">✅ No open issues — all caught up!</div>`;
+            } else {
+                html += openList.map(i => renderGhIssueRow(i, false)).join('');
+            }
+            html += `<div style="font-size:11px;font-weight:700;color:#B7BDC6;text-transform:uppercase;letter-spacing:0.5px;margin-top:4px;">Recently Closed (Last ${closedList.length})</div>`;
+            if (closedList.length === 0) {
+                html += `<div style="padding:8px 10px;background:#0B0E11;border:1px solid #2B313A;border-radius:8px;font-size:12px;color:#848E9C;">No recently closed issues found.</div>`;
+            } else {
+                html += closedList.map(i => renderGhIssueRow(i, true)).join('');
+            }
+            containerEl.innerHTML = html;
+            containerEl.querySelectorAll('.gh-issue-row').forEach(row => {
+                row.addEventListener('click', () => {
+                    const url = row.getAttribute('data-url');
+                    if (url) window.electronAPI.openExternalUrl(url);
+                });
+            });
+        } catch (err) {
+            if (statusEl) {
+                statusEl.style.color = '#F6465D';
+                statusEl.textContent = `Error: ${err.message || 'Failed to load issues'}`;
+            }
+        }
+        if (btnEl) btnEl.disabled = false;
+    }
+
+    document.getElementById('btnRefreshGithubIssues')?.addEventListener('click', () => loadGithubIssues(true));
+    document.getElementById('btnOpenGithubIssuesRepo')?.addEventListener('click', () => {
+        window.electronAPI?.openExternalUrl?.('https://github.com/wjoshua1984/miner-wars-clan-ops/issues');
     });
 
     document.getElementById('btnSubmitBugReport')?.addEventListener('click', async () => {
@@ -1320,6 +1416,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const descEl = document.getElementById('bugReportDesc');
                 if (descEl) descEl.value = '';
                 showToast('✓ Bug report sent!');
+                loadGithubIssues(true);
             } else {
                 if (st) { st.style.color = '#F6465D'; st.textContent = res?.error || 'Failed to send report.'; }
             }

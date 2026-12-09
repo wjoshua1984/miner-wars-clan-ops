@@ -3279,6 +3279,7 @@ function sendTelegramMessage(htmlText, destinationKey = "minerWarsUpdates", atte
         const req = https.request({
             hostname: 'api.telegram.org',
             port: 443,
+            family: 4,
             path: `/bot${token}/sendMessage`,
             method: 'POST',
             headers: {
@@ -3305,7 +3306,7 @@ function sendTelegramMessage(htmlText, destinationKey = "minerWarsUpdates", atte
                             if (threadId !== null && threadId !== undefined && !isNaN(threadId)) { plainPayload.message_thread_id = threadId; }
                             const pData = JSON.stringify(plainPayload);
                             const retryReq = https.request({
-                                hostname: 'api.telegram.org', port: 443, path: `/bot${token}/sendMessage`, method: 'POST',
+                                hostname: 'api.telegram.org', port: 443, family: 4, path: `/bot${token}/sendMessage`, method: 'POST',
                                 headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(pData) }
                             }, (retryRes) => {
                                 let rBody = ''; retryRes.on('data', c => rBody += c);
@@ -3351,21 +3352,31 @@ function sendTelegramMessage(htmlText, destinationKey = "minerWarsUpdates", atte
         });
 
         req.on('error', err => {
+            const errMsg = formatTelegramNetErr(err);
             if (attempt < 2) {
                 const waitMs = 2000 * (attempt + 1);
-                logger.log('Telegram', `Transient Telegram network error (${err.message}). Retrying in ${waitMs / 1000}s (attempt ${attempt + 2}/3)...`);
+                logger.log('Telegram', `Transient Telegram network error (${errMsg}). Retrying in ${waitMs / 1000}s (attempt ${attempt + 2}/3)...`);
                 setTimeout(() => resolve(sendTelegramMessage(cleanText, destinationKey, attempt + 1, options)), waitMs);
                 return;
             }
-            logger.log('Telegram', `ERROR: Network connection failed to api.telegram.org: ${err.message}`);
-            resolve({ ok: false, error: err.message });
+            logger.log('Telegram', `ERROR: Network connection failed to api.telegram.org: ${errMsg}`);
+            resolve({ ok: false, error: errMsg });
         });
         req.write(dataStr);
         req.end();
     });
 }
 
-function editTelegramMessage(chatId, messageId, htmlText, replyMarkup = null) {
+function formatTelegramNetErr(err) {
+    if (!err) return 'Unknown network error';
+    if (Array.isArray(err.errors) && err.errors.length) {
+        const parts = err.errors.map(e => e?.message || e?.code || String(e)).filter(Boolean);
+        if (parts.length) return parts.join(' | ');
+    }
+    return err.message || err.code || err.name || String(err);
+}
+
+function editTelegramMessage(chatId, messageId, htmlText, replyMarkup = null, attempt = 0) {
     return new Promise((resolve) => {
         const token = db.data.config.telegramBotToken;
         if (!token || !chatId || !messageId) return resolve({ ok: false, error: 'Missing token/chatId/messageId' });
@@ -3383,9 +3394,25 @@ function editTelegramMessage(chatId, messageId, htmlText, replyMarkup = null) {
             editPayload.reply_markup = replyMarkup;
         }
         const dataStr = JSON.stringify(editPayload);
+        let settled = false;
+        const finish = (val) => {
+            if (settled) return;
+            settled = true;
+            resolve(val);
+        };
+        const retryOrFinish = (errVal, isTransient) => {
+            if (settled) return;
+            if (isTransient && attempt < 1) {
+                settled = true;
+                setTimeout(() => resolve(editTelegramMessage(chatId, messageId, htmlText, replyMarkup, attempt + 1)), 1500);
+                return;
+            }
+            finish(errVal);
+        };
         const req = https.request({
             hostname: 'api.telegram.org',
             port: 443,
+            family: 4,
             path: `/bot${token}/editMessageText`,
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(dataStr) }
@@ -3395,21 +3422,28 @@ function editTelegramMessage(chatId, messageId, htmlText, replyMarkup = null) {
             res.on('end', () => {
                 try {
                     const parsed = JSON.parse(body);
-                    if (parsed.ok) return resolve(parsed);
+                    if (parsed.ok) return finish(parsed);
                     if (parsed.description && parsed.description.includes('message is not modified')) {
-                        return resolve({ ok: true, unchanged: true });
+                        return finish({ ok: true, unchanged: true });
                     }
-                    return resolve(parsed);
+                    if (!parsed.description && !parsed.error) {
+                        parsed.error = `HTTP ${res.statusCode || 0} error_code=${parsed.error_code || 'n/a'}`;
+                    }
+                    return retryOrFinish(parsed, Number(res.statusCode || 0) >= 500);
                 } catch(e) {
-                    return resolve({ ok: false, error: e.message });
+                    const msg = `HTTP ${res.statusCode || 0} parse error: ${e.message}`;
+                    return retryOrFinish({ ok: false, error: msg }, Number(res.statusCode || 0) >= 500);
                 }
             });
         });
         req.setTimeout(10000, () => {
             try { req.destroy(); } catch(e) {}
-            resolve({ ok: false, error: 'Telegram editMessageText timeout (10s)' });
+            retryOrFinish({ ok: false, error: 'Telegram editMessageText timeout (10s)' }, true);
         });
-        req.on('error', (err) => resolve({ ok: false, error: err.message }));
+        req.on('error', (err) => {
+            const errMsg = formatTelegramNetErr(err);
+            retryOrFinish({ ok: false, error: errMsg }, true);
+        });
         req.write(dataStr);
         req.end();
     });
@@ -4044,6 +4078,7 @@ function tgApiPost(method, payload = {}) {
         const req = https.request({
             hostname: 'api.telegram.org',
             port: 443,
+            family: 4,
             path: `/bot${botToken}/${method}`,
             method: 'POST',
             headers: {
@@ -4514,6 +4549,7 @@ function sendTelegramPhoto(imageBuffer, captionHtml = '', destinationKey = "admi
 
         const req = https.request({
             hostname: 'api.telegram.org',
+            family: 4,
             path: `/bot${botToken}/sendPhoto`,
             method: 'POST',
             headers: {
@@ -4933,6 +4969,7 @@ function deleteTelegramMessage(chatId, messageId) {
         const req = https.request({
             hostname: 'api.telegram.org',
             port: 443,
+            family: 4,
             path: `/bot${token}/deleteMessage`,
             method: 'POST',
             headers: {
@@ -6527,6 +6564,82 @@ function setupIpcHandlers() {
             context: "Dashboard GUI"
         };
         return patchGen.generatePrompt(lastErr, liveGameState);
+    });
+
+    let _ghIssuesCache = { data: null, ts: 0 };
+    ipcMain.handle('fetch-github-issues', async (_event, force = false) => {
+        try {
+            const now = Date.now();
+            if (!force && _ghIssuesCache.data && (now - _ghIssuesCache.ts) < 60000) {
+                return { ..._ghIssuesCache.data, cached: true };
+            }
+            const fetchGh = (apiPath) => new Promise((resolve) => {
+                const req = https.request({
+                    hostname: 'api.github.com',
+                    port: 443,
+                    path: apiPath,
+                    method: 'GET',
+                    headers: {
+                        'User-Agent': `Finding-Freedom-Desktop/${app.getVersion()}`,
+                        'Accept': 'application/vnd.github+json'
+                    }
+                }, (r) => {
+                    let body = '';
+                    r.on('data', c => body += c);
+                    r.on('end', () => {
+                        try {
+                            const parsed = JSON.parse(body);
+                            if (r.statusCode >= 200 && r.statusCode < 300 && Array.isArray(parsed)) {
+                                resolve({ ok: true, items: parsed });
+                            } else {
+                                resolve({ ok: false, error: parsed?.message || `HTTP ${r.statusCode}` });
+                            }
+                        } catch (e) {
+                            resolve({ ok: false, error: e.message });
+                        }
+                    });
+                });
+                req.on('error', e => resolve({ ok: false, error: e.message }));
+                req.setTimeout(15000, () => { try { req.destroy(); } catch (_) {} resolve({ ok: false, error: 'GitHub API request timed out' }); });
+                req.end();
+            });
+
+            const [openRes, closedRes] = await Promise.all([
+                fetchGh('/repos/wjoshua1984/miner-wars-clan-ops/issues?state=open&per_page=30'),
+                fetchGh('/repos/wjoshua1984/miner-wars-clan-ops/issues?state=closed&per_page=10&sort=updated&direction=desc')
+            ]);
+
+            if (!openRes.ok && !closedRes.ok) {
+                return { ok: false, error: openRes.error || closedRes.error || 'Failed to fetch GitHub issues' };
+            }
+
+            const mapIssue = (item) => ({
+                number: item.number,
+                title: String(item.title || ''),
+                state: item.state,
+                html_url: item.html_url,
+                created_at: item.created_at,
+                closed_at: item.closed_at || null,
+                updated_at: item.updated_at,
+                comments: Number(item.comments || 0),
+                user: item.user?.login || '',
+                labels: Array.isArray(item.labels) ? item.labels.map(l => ({ name: l.name, color: l.color || '30363D' })) : []
+            });
+
+            const openIssues = (openRes.ok ? openRes.items : []).filter(i => !i.pull_request).map(mapIssue);
+            const closedIssues = (closedRes.ok ? closedRes.items : []).filter(i => !i.pull_request).slice(0, 5).map(mapIssue);
+            const payload = {
+                ok: true,
+                open: openIssues,
+                closed: closedIssues,
+                fetchedAt: new Date().toISOString(),
+                cached: false
+            };
+            _ghIssuesCache = { data: payload, ts: now };
+            return payload;
+        } catch (err) {
+            return { ok: false, error: err.message };
+        }
     });
 
     ipcMain.on('switch-view-tab', (event, tabId) => {
