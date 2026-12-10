@@ -75,6 +75,38 @@
     .site-footer a { color: #848E9C; text-decoration: none; }
     .site-footer a:hover { color: #F0B90B; }
   </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is Solo mining or Miner Wars better in GoMining?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Solo mining delivers predictable daily BTC payouts based on your TH/s and W/TH efficiency, while Miner Wars pools your hashrate with a clan for higher-variance block rewards, multiplier rounds (4x to 256x+), and GOMINING token bonuses. Use the Solo vs. Miner Wars tab to compare weekly net profit after electricity, service fees, and clan boost costs."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do GoMining Miner Wars clan rewards and block equity work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "When your clan wins a Miner Wars block, the reward is split between personal score/contribution and clan TH/s share depending on your league rules. The Block Equity calculator estimates your exact BTC and GMT payout per block win based on your TH/s, clan total TH/s, round multiplier, and clan split."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What does the GoMining ROI and veGOMINING calculator include?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The 6-in-1 suite models Solo Mining ROI (with a 2028 Bitcoin halving toggle), +TH reinvestment compounding, side-by-side Marketplace miner deals, veGOMINING lock discount math (up to 20% maintenance discount), Solo vs. Miner Wars weekly profit, and Miner Wars clan block equity."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <div class="wrap">
@@ -364,7 +396,7 @@
     <div id="tab-versus" class="tab-panel">
       <div class="grid">
         <div class="card">
-          <strong style="color:#F0B90B;font-size:16px;display:block;margin-bottom:10px;">⚔️ Your Account &amp; Clan Inputs</strong>
+          <h2 style="color:#F0B90B;font-size:16px;margin:0 0 10px 0;font-weight:700;">⚔️ GoMining Solo vs. Miner Wars Inputs</h2>
           <div class="row2">
             <div>
               <label for="vsMyTh">Your Power (TH/s)</label>
@@ -400,7 +432,7 @@
         </div>
 
         <div class="card accent">
-          <strong style="color:#0ECB81;font-size:16px;display:block;margin-bottom:10px;">🏆 Weekly Profit Comparison</strong>
+          <h2 style="color:#0ECB81;font-size:16px;margin:0 0 10px 0;font-weight:700;">🏆 Solo vs. Miner Wars Weekly Profit Comparison</h2>
           <div id="vsVerdict" class="verdict">Comparing Solo vs. Miner Wars...</div>
           <div class="stat-box">
             <div class="stat-label">Solo Mining Net Weekly Profit</div>
@@ -423,7 +455,7 @@
     <div id="tab-equity" class="tab-panel">
       <div class="grid">
         <div class="card">
-          <strong style="color:#F0B90B;font-size:16px;display:block;margin-bottom:10px;">⚙️ Round &amp; Clan Inputs</strong>
+          <h2 style="color:#F0B90B;font-size:16px;margin:0 0 10px 0;font-weight:700;">⚙️ GoMining Clan Rewards &amp; Round Inputs</h2>
           <label for="myTh">Your Active Power (TH/s)</label>
           <input id="myTh" type="number" min="0" step="0.01" value="250" oninput="calc()" />
 
@@ -451,7 +483,7 @@
         </div>
 
         <div class="card accent">
-          <strong style="color:#0ECB81;font-size:16px;display:block;margin-bottom:10px;">📊 Live Equity Breakdown</strong>
+          <h2 style="color:#0ECB81;font-size:16px;margin:0 0 10px 0;font-weight:700;">📊 Live Clan Block Equity Breakdown</h2>
           <div class="stat-box">
             <div class="stat-label">Your Share of Clan Power</div>
             <div id="outClanShare" class="stat-val">2.97%</div>
@@ -478,8 +510,24 @@
 
     <p class="note">Uses GoMining's public maintenance model ($0.0089/TH/day service + $0.0012/W/day electricity) and 450 BTC/day network issuance (225 post-2028 halving). Not financial advice.</p>
 
+    <div class="card" style="margin-top:22px;">
+      <h2 style="color:#F0B90B;font-size:16px;margin:0 0 12px 0;font-weight:700;">❓ GoMining Solo vs. Miner Wars &amp; Clan Rewards FAQ</h2>
+      <div style="margin-bottom:12px;">
+        <h3 style="color:#EAECEF;font-size:14px;margin:0 0 4px 0;">Is Solo mining or Miner Wars better in GoMining?</h3>
+        <p style="color:#848E9C;font-size:13px;line-height:1.5;margin:0;">Solo mining gives predictable daily BTC payouts based on your TH/s and W/TH efficiency, whereas Miner Wars pools your hashrate with a clan for higher-variance block wins, 4x–256x+ multiplier rounds, and GOMINING rewards. Use the <strong>Solo vs. Miner Wars</strong> tab above to compare weekly net profit after fees and boost spend.</p>
+      </div>
+      <div style="margin-bottom:12px;">
+        <h3 style="color:#EAECEF;font-size:14px;margin:0 0 4px 0;">How do GoMining Miner Wars clan rewards and block equity work?</h3>
+        <p style="color:#848E9C;font-size:13px;line-height:1.5;margin:0;">Each won block distributes rewards across clan TH/s share and individual score/MVP contributions. The <strong>Block Equity</strong> tab calculates your exact expected BTC and GMT share per block win using your TH/s, clan total TH/s, and round multiplier.</p>
+      </div>
+      <div>
+        <h3 style="color:#EAECEF;font-size:14px;margin:0 0 4px 0;">What does the GoMining ROI &amp; veGOMINING calculator include?</h3>
+        <p style="color:#848E9C;font-size:13px;line-height:1.5;margin:0;">All six calculators run live in your browser: Solo ROI (with a 2028 halving toggle), +TH reinvestment compounding, Marketplace deal comparison, veGOMINING 20% discount lock math, Solo vs. Miner Wars comparison, and Clan Block Equity.</p>
+      </div>
+    </div>
+
     <div class="card" style="margin-top:22px;margin-bottom:18px;">
-      <strong style="color:#F0B90B;font-size:16px;">💬 Spot a Calculation Inconsistency or Formula Issue?</strong>
+      <h2 style="color:#F0B90B;font-size:16px;margin:0;font-weight:700;">💬 Spot a Calculation Inconsistency or Formula Issue?</h2>
       <p style="color:#848E9C;font-size:13px;margin:4px 0 12px;">If any payout, discount, or ROI figure looks off compared to GoMining, send a quick note straight to our Telegram support inbox so we can verify and fix it.</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;">
         <input id="calcFeedbackContact" type="text" placeholder="Your Telegram @ or Email" style="background:#0B0E11;border:1px solid #2B313A;color:#EAECEF;padding:9px 12px;border-radius:8px;font-size:14px;">
