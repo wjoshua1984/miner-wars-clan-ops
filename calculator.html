@@ -600,6 +600,7 @@
         });
         const d = await res.json();
         if (d && d.ok) {
+          trackEv('calculator_feedback_submit', { tab_id: tab || 'general' });
           st.style.color = '#0ECB81';
           st.textContent = '✅ Sent to Telegram support! Thanks for helping us keep the math accurate.';
           document.getElementById('calcFeedbackMsg').value = '';
@@ -614,11 +615,15 @@
       btn.disabled = false;
     }
 
+        function trackEv(name, params) {
+      try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (_) {}
+    }
     function switchTab(id, btn) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       if (btn) btn.classList.add('active');
+      trackEv('calculator_tab_view', { tab_id: id });
     }
 
     function getMarket() {
@@ -879,6 +884,17 @@
     }
     renderPartnerSpotlight();
     setInterval(() => { if (!document.hidden) stepPartner(1); }, 12000);
+    let _calcGaTimer = null;
+    document.querySelectorAll('.tab-panel input, .tab-panel select').forEach(el => {
+      el.addEventListener('change', () => {
+        clearTimeout(_calcGaTimer);
+        _calcGaTimer = setTimeout(() => {
+          const active = document.querySelector('.tab-panel.active')?.id?.replace('tab-', '') || 'unknown';
+          trackEv('calculator_interact', { tab_id: active, input_id: el.id || 'input' });
+        }, 1500);
+      });
+    });
+    document.getElementById('partnerSpotlightLink')?.addEventListener('click', () => trackEv('partner_click', { page: 'calculator' }));
   </script>
 </body>
 </html>

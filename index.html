@@ -457,6 +457,9 @@
     setInterval(refreshLiveFeed, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLiveFeed(); });
 
+        function trackEv(name, params) {
+      try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (_) {}
+    }
     function showKeyBox(title, sub, key) {
       document.getElementById('claimBox').style.display = 'block';
       document.getElementById('claimTitle').textContent = title;
@@ -483,6 +486,7 @@
         const d = await res.json();
         if (d && d.ok && d.licenseKey) {
           const exp = d.expiresAt ? `Expires ${d.expiresAt.slice(0, 10)}` : 'Never expires';
+          trackEv('trial_start', { already_claimed: Boolean(d.alreadyClaimed) });
           showKeyBox(
             d.alreadyClaimed ? 'ℹ️ Trial Already Claimed' : '🎉 14-Day Pro Trial Ready!',
             `Clan ID: ${clanId} • ${exp}`,
@@ -510,6 +514,7 @@
         });
         const data = await res.json();
         if (data && data.ok && data.invoiceUrl) {
+          trackEv('begin_checkout', { item_id: String(plan || 'pro'), currency: 'USD', transport_type: 'beacon' });
           window.location.href = data.invoiceUrl;
           return;
         }
@@ -532,6 +537,13 @@
           const r = await fetch(`${API}/claim-key?order_id=${encodeURIComponent(orderId)}`);
           const d = await r.json();
           if (d && d.ok && d.ready && d.licenseKey) {
+            try {
+              const pKey = 'mw_ga_pur_' + orderId;
+              if (!sessionStorage.getItem(pKey)) {
+                sessionStorage.setItem(pKey, '1');
+                trackEv('purchase', { transaction_id: orderId, item_id: String(d.tier || 'pro'), currency: 'USD' });
+              }
+            } catch (_) {}
             showKeyBox('🎉 License Ready!', `Plan: ${String(d.tier || '').toUpperCase()} • Order: ${orderId}`, d.licenseKey);
             return;
           }
@@ -560,6 +572,7 @@
         });
         const d = await res.json();
         if (d && d.ok) {
+          trackEv('support_submit', { source: 'index' });
           st.style.color = '#0ECB81';
           st.textContent = '✅ Message sent! We will reply shortly.';
           document.getElementById('supMsg').value = '';
@@ -602,6 +615,7 @@
     }
     renderPartnerSpotlight();
     setInterval(() => { if (!document.hidden) stepPartner(1); }, 12000);
+    document.getElementById('partnerSpotlightLink')?.addEventListener('click', () => trackEv('partner_click', { page: 'index' }));
   </script>
 </body>
 </html>
