@@ -61,6 +61,10 @@ const {
     fetchUrlTextWithRedirects,
     downloadFileWithRedirects
 } = require('./modules/network-helpers');
+const {
+    extractMembersFromClanDataCore,
+    pairRosterRenames
+} = require('./modules/roster-utils');
 const PatchGenerator = require('./patch-generator');
 
 let mainWindow = null;
@@ -4817,33 +4821,10 @@ function sanitizeRosterOnBoot() {
 }
 
 function extractMembersFromClanData(data) {
-    if (!data) return [];
-    const root = data.data || data;
-    const clanObj = root.clan || root;
-
-    // Strict Clan Identity Verification:
-    // Must belong to Finding Freedom (ID 47806)
-    const cId = clanObj.id || clanObj.clanId || root.clanId || root.id;
-    const cName = clanObj.name || clanObj.clanName || root.name || root.clanName;
-
-    const isIdMatch = isConfiguredClan(cId, payload?.name || payload?.clan?.name || "");
-    const isNameMatch = typeof cName === 'string' && /finding\s*freedom/i.test(cName);
-
-    if (!isIdMatch && !isNameMatch) {
-        return []; // Strictly ignore any payload that is not Finding Freedom!
-    }
-
-    // Comprehensive clan roster array candidate search (supports members, users, clanUsers, participants)
-    const candidates = [
-        clanObj.members, clanObj.clanMembers, clanObj.users, clanObj.clanUsers, clanObj.participants, clanObj.items,
-        root.members, root.clanMembers, root.users, root.clanUsers, root.participants, root.items
-    ];
-    for (const c of candidates) {
-        if (Array.isArray(c) && c.length > 0 && c.length <= 35) {
-            return c;
-        }
-    }
-    return [];
+    return extractMembersFromClanDataCore(data, {
+        clanId: getConfiguredClanId(),
+        clanName: getConfiguredClanName()
+    });
 }
 
 function processLeagueLeaderboardPayload(data) {
@@ -4961,27 +4942,6 @@ function processLeagueLeaderboardPayload(data) {
             broadcastStateToDashboard();
         }
     } catch(e) {}
-}
-
-function pairRosterRenames(departedList, joinedList) {
-    const renames = [];
-    if (!Array.isArray(departedList) || !Array.isArray(joinedList) || !departedList.length || !joinedList.length) {
-        return renames;
-    }
-    for (let i = departedList.length - 1; i >= 0; i--) {
-        const dm = departedList[i];
-        const dmPow = dm.power || 0;
-        const tol = Math.max(0.5, dmPow * 0.05);
-        const matches = joinedList.filter(nm => Math.abs((nm.power || 0) - dmPow) <= tol);
-        if (matches.length === 1) {
-            const nm = matches[0];
-            const jIdx = joinedList.indexOf(nm);
-            renames.push({ oldName: dm.name, newName: nm.name, power: nm.power || dmPow, efficiency: nm.efficiency });
-            departedList.splice(i, 1);
-            joinedList.splice(jIdx, 1);
-        }
-    }
-    return renames;
 }
 
 function dispatchMemberRenameAlert(rn) {
