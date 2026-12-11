@@ -53,3 +53,36 @@ test('ClanDatabase stores secrets encrypted on disk while keeping plaintext in m
         fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 });
+
+test('ClanDatabase unlockSecrets decrypts tokens after delayed Electron app.whenReady()', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-sec-delay-'));
+    let ready = true;
+    const delayedSafeStorage = {
+        isEncryptionAvailable: () => ready,
+        encryptString: (str) => Buffer.from(str.split('').reverse().join(''), 'utf8'),
+        decryptString: (buf) => buf.toString('utf8').split('').reverse().join('')
+    };
+    let db1 = null;
+    let db2 = null;
+    try {
+        db1 = new ClanDatabase(tmpDir, { safeStorage: delayedSafeStorage });
+        db1.data.config.telegramBotToken = '999888:XYZTOKEN';
+        db1.data.config.licenseKey = 'FF-KEY-123';
+        db1.saveNow();
+
+        // Simulate boot before app.whenReady() where isEncryptionAvailable() === false
+        ready = false;
+        db2 = new ClanDatabase(tmpDir, { safeStorage: delayedSafeStorage });
+        assert.equal(db2.data.config.telegramBotToken.startsWith(ENC_PREFIX), true);
+
+        // Simulate app.whenReady() unlocking secrets
+        ready = true;
+        db2.unlockSecrets(delayedSafeStorage);
+        assert.equal(db2.data.config.telegramBotToken, '999888:XYZTOKEN');
+        assert.equal(db2.data.config.licenseKey, 'FF-KEY-123');
+    } finally {
+        if (db1?._saveTimer) clearTimeout(db1._saveTimer);
+        if (db2?._saveTimer) clearTimeout(db2._saveTimer);
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+});

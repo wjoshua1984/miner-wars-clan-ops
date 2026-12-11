@@ -23,6 +23,14 @@ class ClanDatabase {
         this.init();
     }
 
+    unlockSecrets(safeStorageOverride = null) {
+        if (safeStorageOverride) this.safeStorage = safeStorageOverride;
+        if (this.data && this.data.config) {
+            unprotectConfigSecretsFromDisk(this.data.config, this.safeStorage);
+        }
+        return this.data?.config;
+    }
+
     hasPopulatedData(d) {
         if (!d || typeof d !== 'object') return false;
         const cfg = d.config || {};

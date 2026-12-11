@@ -144,6 +144,7 @@ if (!gotTheLock) {
 }
 
 function createApplication() {
+    db.unlockSecrets(safeStorage);
     mainWindow = new BrowserWindow({
     // Initialized logger
 
