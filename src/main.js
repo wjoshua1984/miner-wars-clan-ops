@@ -2600,7 +2600,7 @@ function getTelegramCommandsEngine() {
             fetchBtcNetworkHeartbeatData,
             fetchGmtTokenomicsHeartbeatData,
             formatRaffleTimeRemaining,
-            formatTelegramMention,
+            formatTelegramMention: (name, bold = true) => db.formatTelegramMention(name, bold),
             applyVictoryWinnerCorrection,
             deleteTelegramMessage
         });
