@@ -1641,6 +1641,7 @@ function startTelemetryPoller() {
                     if (global._activeRoundPool && global._activeRoundPool.peakPoolPps > 100000) {
                         const prevWon = (db.data.blockHistory || []).some(b => b.round === global._activeRoundPool.round && b.isOurClan);
                         db.recordLearnedRoundPool(global._activeRoundPool.round, global._activeRoundPool.multiplier, global._activeRoundPool.peakPoolPps, global._activeRoundPool.ourPps, prevWon, global._activeRoundPool.durationSec || 0, !!global._activeRoundPool.wasBoosted);
+                        const impliedPoolTracker = getArenaIntelEngine().getImpliedPoolTracker();
                         const paceSrc = (impliedPoolTracker.roundNumber === global._activeRoundPool.round && impliedPoolTracker.paceCount > 0)
                             ? impliedPoolTracker
                             : ((global._lastRoundPaceStats && global._lastRoundPaceStats.round === global._activeRoundPool.round && global._lastRoundPaceStats.paceCount > 0) ? global._lastRoundPaceStats : null);

@@ -385,7 +385,8 @@ function createArenaIntelEngine(deps = {}) {
         updateAndGetPoolVelocity,
         trackRivalLeaderboardActivity,
         getRivalActivitySummary,
-        buildArenaIntelligenceSnapshot
+        buildArenaIntelligenceSnapshot,
+        getImpliedPoolTracker: () => impliedPoolTracker
     };
 }
 
