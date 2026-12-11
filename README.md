@@ -1,16 +1,3 @@
-# 🧮 Strategy Suite - Free calculator suite for Minerwars & Solo
-
-> **[GoMining 6-in-1 ROI & Miner Wars Strategy Suite](https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html)**
-
-- **⚙️ Model Solo ROI & 2028 Halving Stress Tests**
-- **🔁 Simulate +TH Reinvestment Compounding**
-- **🏷️ Compare Marketplace Deals**
-- **🔒 Plan veGOMINING Discounts**
-- **⚔️ Test Solo vs. Miner Wars**
-- **⚙️ Live Block Equity**
-
----
-
 # ⚡ Miner Wars Clan Ops — GoMining Miner Wars & MinerWars Telegram Bot
 
 **Miner Wars Clan Ops** is a **ToS-safe, read-only** Windows desktop companion and **GoMining Miner Wars Telegram bot** built for clans competing across **Dune, Horizon, Eclipse, and Odyssey** leagues. Track live **clan win chance**, **multiplier alerts (`1x–256x+`)**, **MVP block equity**, and **automated clan raffles**—without risky auto-clicking bots.
@@ -52,4 +39,4 @@
 
 ## Support
 
-Need help configuring your Telegram bot or license key? Use the support form on the [Miner Wars Clan Ops page](https://wjoshua1984.github.io/miner-wars-clan-ops/).
+Need help configuring your Telegram bot or license key? Use the support form on the [Miner Wars Clan Ops page](https://wjoshua1984.github.io/miner-wars-clan-ops/) or run `/support` inside Telegram.

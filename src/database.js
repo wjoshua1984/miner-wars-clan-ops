@@ -862,6 +862,10 @@ Looking for an organized, active clan where your hashrate actually works for you
                 existing.winningPower = blockData.winningPower;
                 updated = true;
             }
+            if (blockData.telegramAlert && typeof blockData.telegramAlert === 'object') {
+                existing.telegramAlert = { ...(existing.telegramAlert || {}), ...blockData.telegramAlert };
+                updated = true;
+            }
             if (updated) this.save();
             return;
         }
@@ -876,6 +880,7 @@ Looking for an organized, active clan where your hashrate actually works for you
             duration: blockData.duration || "—",
             rewards: blockData.rewards || (blockData.multiplier > 1 ? `${blockData.multiplier}x BTC & GMT Rewards` : "1x BTC & GMT Rewards"),
             isOurClan: !!blockData.isOurClan,
+            ...(blockData.telegramAlert && typeof blockData.telegramAlert === 'object' ? { telegramAlert: blockData.telegramAlert } : {}),
             timestamp: new Date().toISOString()
         };
 
@@ -1904,6 +1909,95 @@ Looking for an organized, active clan where your hashrate actually works for you
             changed = true;
         }
         if (changed) this.save();
+    }
+
+    isFallbackMvpName(name) {
+        const clean = String(name || '').trim();
+        if (!clean) return true;
+        return /^(?:mvp miner|top contributor|unknown|unknown member)$/i.test(clean) || /\bsquad$/i.test(clean);
+    }
+
+    adjustRaffleVictory(oldMvpName, newMvpName, multiplier = 1) {
+        const mult = Math.max(1, parseInt(multiplier, 10) || 1);
+        const raffles = this.getRaffles();
+        let changed = false;
+
+        if (oldMvpName && !this.isFallbackMvpName(oldMvpName)) {
+            const oldKey = String(oldMvpName).trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (oldKey) {
+                for (const r of raffles.active) {
+                    if (r.status !== 'active' || r.type !== 'mvp' || !r.entries || !r.entries[oldKey]) continue;
+                    const entry = r.entries[oldKey];
+                    const ticketDelta = (r.mvpScoring === 'weighted' ? mult : 1);
+                    entry.rawWins = Math.max(0, (entry.rawWins || 0) - 1);
+                    entry.tickets = Math.max(0, (entry.tickets || 0) - ticketDelta);
+                    entry.updatedAt = new Date().toISOString();
+                    if (entry.rawWins === 0 && entry.tickets === 0) {
+                        delete r.entries[oldKey];
+                    }
+                    changed = true;
+                }
+            }
+        }
+        if (changed) this.save();
+        if (newMvpName && !this.isFallbackMvpName(newMvpName)) {
+            this.recordRaffleVictory(newMvpName, mult);
+        }
+    }
+
+    reassignBlockWinner(roundNum, newMvpName, newPowerStr = null) {
+        const targetRound = parseInt(String(roundNum || '').replace(/[^0-9]/g, ''), 10);
+        const cleanNew = String(newMvpName || '').trim();
+        if (!targetRound || !cleanNew) {
+            return { ok: false, error: 'Valid round number and winner name are required.' };
+        }
+        this.data.blockHistory = this.data.blockHistory || [];
+        const entry = this.data.blockHistory.find(b => b && Number(b.round) === targetRound);
+        if (!entry) {
+            return { ok: false, error: `Round #${targetRound} was not found in Block History.` };
+        }
+        if (!entry.isOurClan) {
+            return { ok: false, error: `Round #${targetRound} is recorded under ${entry.winnerClan || 'another clan'}, not your clan.` };
+        }
+
+        const oldMvp = entry.winnerMvp || '';
+        const multWeight = Math.max(1, parseInt(entry.multiplier, 10) || 1);
+        if (oldMvp === cleanNew) {
+            if (newPowerStr && entry.winningPower !== newPowerStr) {
+                entry.winningPower = newPowerStr;
+                this.save();
+            }
+            return { ok: true, changed: false, entry, oldMvp };
+        }
+
+        const entryDate = entry.timestamp ? String(entry.timestamp).slice(0, 10) : null;
+        const today = (entryDate && this.data.dailyHistory && this.data.dailyHistory[entryDate])
+            ? this.getDailyRecord(entryDate)
+            : this.getDailyRecord();
+        const week = this.getWeeklyRecord();
+
+        today.contributors = today.contributors || {};
+        if (oldMvp && today.contributors[oldMvp]) {
+            today.contributors[oldMvp] = Math.max(0, today.contributors[oldMvp] - multWeight);
+            if (today.contributors[oldMvp] === 0) delete today.contributors[oldMvp];
+        }
+        today.contributors[cleanNew] = (today.contributors[cleanNew] || 0) + multWeight;
+
+        week.topContributors = week.topContributors || {};
+        if (oldMvp && week.topContributors[oldMvp]) {
+            week.topContributors[oldMvp] = Math.max(0, week.topContributors[oldMvp] - multWeight);
+            if (week.topContributors[oldMvp] === 0) delete week.topContributors[oldMvp];
+        }
+        week.topContributors[cleanNew] = (week.topContributors[cleanNew] || 0) + multWeight;
+
+        this.adjustRaffleVictory(oldMvp, cleanNew, multWeight);
+
+        entry.winnerMvp = cleanNew;
+        if (newPowerStr) entry.winningPower = newPowerStr;
+        if (entry.telegramAlert) entry.telegramAlert.isFallbackSquad = this.isFallbackMvpName(cleanNew);
+        this.save();
+
+        return { ok: true, changed: true, entry, oldMvp, multWeight };
     }
 
     recordRaffleUpgrade(memberName, diffTH) {

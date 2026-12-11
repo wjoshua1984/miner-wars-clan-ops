@@ -2761,17 +2761,27 @@ ${lastVictoryAlertInfo.footerHtml}`;
             }).catch(() => {});
         }
         const { chatId: resolvedDestChat } = resolveDestination(dest);
-        lastVictoryAlertInfo = {
+        const alertMeta = {
             timestamp: Date.now(),
             roundNum: roundNum || null,
             mvpName,
-            isFallbackSquad: (mvpName === 'Finding Freedom Squad'),
+            isFallbackSquad: db.isFallbackMvpName(mvpName),
             multWeight,
             dest: dest || 'minerWarsUpdates',
             chatId: resolvedDestChat || null,
             messageId: sendRes?.result?.message_id || null,
-            footerHtml: victoryAd?.footerHtml || null
+            footerHtml: victoryAd?.footerHtml || null,
+            clanPower: liveGameState.clanPower || db.getTotalClanPower(),
+            clanRank: liveGameState.clanRank || '—'
         };
+        lastVictoryAlertInfo = alertMeta;
+        if (roundNum && Array.isArray(db.data.blockHistory)) {
+            const bh = db.data.blockHistory.find(b => b && Number(b.round) === Number(roundNum));
+            if (bh) {
+                bh.telegramAlert = alertMeta;
+                db.save();
+            }
+        }
     }
 
     if (sendRes && sendRes.ok) {
@@ -2786,6 +2796,85 @@ ${lastVictoryAlertInfo.footerHtml}`;
     if (mainWindow && mainWindow.webContents && !mainWindow.webContents.isDestroyed()) {
         mainWindow.webContents.send('dashboard-block-completed', db.data.blockHistory);
     }
+}
+
+function resolveRosterMemberForFix(rawName, fallbackPower = null) {
+    const clean = String(rawName || '').trim();
+    const roster = Object.values(db.data?.roster || {});
+    const q = clean.toLowerCase();
+    const match = roster.find(m => String(m.name || '').toLowerCase() === q)
+        || roster.find(m => String(m.name || '').toLowerCase().includes(q));
+    if (match) {
+        const p = parseFloat(match.power || 0);
+        const pStr = p > 0
+            ? `${p.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TH/s`
+            : (fallbackPower || liveGameState.clanPower || 'Verified in Arena');
+        return { name: match.name, power: pStr, matchedRoster: true };
+    }
+    return {
+        name: clean,
+        power: fallbackPower || liveGameState.clanPower || 'Verified in Arena',
+        matchedRoster: false
+    };
+}
+
+async function applyVictoryWinnerCorrection(roundNum, rawMvpName, memberPowerStr = null) {
+    const targetRound = parseInt(String(roundNum || '').replace(/[^0-9]/g, ''), 10);
+    const resolved = resolveRosterMemberForFix(rawMvpName, memberPowerStr);
+    const res = db.reassignBlockWinner(targetRound, resolved.name, resolved.power);
+    if (!res.ok) return res;
+
+    if (mainWindow && mainWindow.webContents && !mainWindow.webContents.isDestroyed()) {
+        mainWindow.webContents.send('dashboard-raffles-updated', db.getRaffles());
+        mainWindow.webContents.send('dashboard-block-completed', db.data.blockHistory);
+    }
+
+    const entry = res.entry;
+    const alertMeta = entry.telegramAlert || ((lastVictoryAlertInfo && Number(lastVictoryAlertInfo.roundNum) === targetRound) ? lastVictoryAlertInfo : null);
+    let telegramEdited = false;
+
+    if (alertMeta && alertMeta.chatId && alertMeta.messageId) {
+        const multWeight = Math.max(1, parseInt(entry.multiplier || alertMeta.multWeight || 1, 10) || 1);
+        const week = db.getWeeklyRecord();
+        let updatedMsg = db.renderTemplate('victory', {
+            roundNumber: targetRound,
+            multiplier: String(multWeight),
+            nextRoundNumber: typeof targetRound === 'number' ? (targetRound + 1) : 'Next',
+            winnerMemberName: db.formatTelegramMention(resolved.name, false),
+            memberPower: resolved.power,
+            clanPower: alertMeta.clanPower || liveGameState.clanPower || db.getTotalClanPower(),
+            clanRank: alertMeta.clanRank || liveGameState.clanRank || '—'
+        });
+        const equityBackfill = buildVictoryBlockEquitySection(targetRound, multWeight, resolved.name, week);
+        if (equityBackfill) updatedMsg = `${updatedMsg}\n\n${equityBackfill}`;
+        if (alertMeta.footerHtml) {
+            updatedMsg = `${updatedMsg}\n\n${alertMeta.footerHtml}`;
+        }
+        const editRes = await editTelegramMessage(alertMeta.chatId, alertMeta.messageId, updatedMsg);
+        if (editRes && editRes.ok) {
+            telegramEdited = true;
+            logger.log('Victory', `✏️ Backfilled Round #${targetRound} Telegram alert (msg #${alertMeta.messageId}) with MVP: ${resolved.name} (${resolved.power})!`);
+        } else {
+            logger.log('Victory', `⚠️ Ledger updated for Round #${targetRound} (${resolved.name}), but Telegram edit failed: ${editRes?.description || editRes?.error || 'Unknown error'}`, { severity: 'WARN' });
+        }
+    }
+
+    if (lastVictoryAlertInfo && Number(lastVictoryAlertInfo.roundNum) === targetRound) {
+        lastVictoryAlertInfo.mvpName = resolved.name;
+        lastVictoryAlertInfo.isFallbackSquad = db.isFallbackMvpName(resolved.name);
+    }
+
+    logger.log('Victory', `✅ Reassigned Round #${targetRound} winner: "${res.oldMvp || 'Fallback'}" → "${resolved.name}" (${resolved.power}).`, { severity: 'SUCCESS' });
+    return {
+        ok: true,
+        round: targetRound,
+        oldMvp: res.oldMvp,
+        winnerMvp: resolved.name,
+        winningPower: resolved.power,
+        telegramEdited,
+        blocks: db.data.blockHistory,
+        raffles: db.getRaffles()
+    };
 }
 
 const pendingMultiplierLocks = new Set();
@@ -4345,6 +4434,7 @@ ${top5}` : `<i>No tickets earned yet — be the first!</i>`)
             `• /calc — Open GoMining ROI, Reinvest &amp; Miner Wars calculators\n` +
             `• /clan — Division rank, total TH/s &amp; Top 5 miners\n` +
             `• /edge — Timing Split, Pile-On, Whale Hangover &amp; Heatmap\n` +
+            `• /fixwin &lt;round&gt; &lt;name&gt; — Admin: reassign a fallback block winner\n` +
             `• /gmt — GOMINING price, supply burn, veGOMINING lock &amp; cycle\n` +
             `• /link &lt;name&gt; — Pair your Telegram with your GoMining name\n` +
             `• /myshare [name] — Personal share % &amp; est. 1x sats (auto-uses /link)\n` +
@@ -4399,6 +4489,41 @@ ${top5}` : `<i>No tickets earned yet — be the first!</i>`)
                 `❓ <b>In Roster, Not Seen/Linked (${out.missingFromTelegram.length}):</b>\n${missLines || 'None — all matched!'}\n\n` +
                 `👤 <b>Seen in TG, Not on Roster (${out.notInRoster.length}):</b>\n${extraLines || 'None'}\n\n` +
                 `<i>Tip: Members can run /link &lt;name&gt; to pair mismatched handles.</i>`;
+        }
+    } else if (cmd === '/fixwin') {
+        let isAdmin = false;
+        const adminChat = String(resolveDestination('adminDiagnostics')?.chatId || db.data?.config?.telegramAdminChatId || '').trim();
+        if (msg.chat.type === 'private' || (adminChat && String(msg.chat.id) === adminChat)) {
+            isAdmin = true;
+        } else if (msg.from?.id) {
+            const adminsRes = await tgApiPost('getChatAdministrators', { chat_id: msg.chat.id });
+            if (adminsRes && adminsRes.ok && Array.isArray(adminsRes.result)) {
+                isAdmin = adminsRes.result.some(a => a.user && String(a.user.id) === String(msg.from.id));
+            }
+        }
+        if (!isAdmin) {
+            replyHtml = `🔒 <code>/fixwin</code> is restricted to clan admins.`;
+        } else {
+            const roundArg = (parts[1] || '').replace(/^#/, '').trim();
+            const winnerArg = parts.slice(2).join(' ').trim();
+            const roundNum = parseInt(roundArg, 10);
+            if (!roundNum || !winnerArg) {
+                replyHtml = `ℹ️ Usage: <code>/fixwin &lt;round&gt; &lt;GoMiningName&gt;</code>\nExample: <code>/fixwin 979660 Caspr</code>`;
+            } else {
+                const fixRes = await applyVictoryWinnerCorrection(roundNum, winnerArg);
+                if (!fixRes.ok) {
+                    replyHtml = `⚠️ ${esc(fixRes.error || 'Could not reassign block winner.')}`;
+                } else {
+                    const tgNote = fixRes.telegramEdited
+                        ? 'Telegram victory alert updated in-place.'
+                        : 'Ledger &amp; raffle credit updated (no saved Telegram message ID for that older round).';
+                    replyHtml =
+                        `✅ <b>Round #${fixRes.round} Winner Reassigned</b>\n\n` +
+                        `• <b>Previous:</b> ${esc(fixRes.oldMvp || 'Fallback')}\n` +
+                        `• <b>New MVP:</b> <b>${esc(fixRes.winnerMvp)}</b> (${esc(fixRes.winningPower)})\n` +
+                        `• <i>${tgNote}</i>`;
+                }
+            }
         }
     } else if (cmd === '/calc' || cmd === '/calculator' || cmd === '/calculators') {
         const calcBase = 'https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html';
@@ -6397,6 +6522,14 @@ function setupIpcHandlers() {
         }
     });
 
+    ipcMain.handle('reassign-block-winner', async (_event, payload = {}) => {
+        try {
+            return await applyVictoryWinnerCorrection(payload.round, payload.winnerMvp, payload.winningPower || null);
+        } catch (e) {
+            return { ok: false, error: e.message };
+        }
+    });
+
     ipcMain.handle('sync-history-now', async () => {
         if (!gameView || !gameView.webContents || gameView.webContents.isDestroyed()) {
             return { ok: false, error: "Arena view not connected" };
@@ -6409,6 +6542,10 @@ function setupIpcHandlers() {
                 logger.log('History', `Scraped History drawer: ${historyBlocks.length} block(s) detected. Active round: #${active}.`);
                 const filtered = historyBlocks.filter(b => b.round !== active);
                 for (const hb of filtered) {
+                    const existing = (db.data.blockHistory || []).find(b => b && Number(b.round) === Number(hb.round));
+                    if (existing && existing.isOurClan && db.isFallbackMvpName(existing.winnerMvp) && hb.isOurClan && hb.winnerMvp && !db.isFallbackMvpName(hb.winnerMvp)) {
+                        await applyVictoryWinnerCorrection(hb.round, hb.winnerMvp, hb.winningPower || null);
+                    }
                     db.recordCompletedBlock(hb);
                 }
                 if (mainWindow && mainWindow.webContents) {
@@ -7958,6 +8095,10 @@ async function checkAndBackfillRoundGaps(minJumpStart = null) {
             const existingSet = new Set((db.data.blockHistory || []).map(b => Number(b?.round)));
             for (const hb of filtered) {
                 if (!existingSet.has(hb.round)) added++;
+                const existing = (db.data.blockHistory || []).find(b => b && Number(b.round) === Number(hb.round));
+                if (existing && existing.isOurClan && db.isFallbackMvpName(existing.winnerMvp) && hb.isOurClan && hb.winnerMvp && !db.isFallbackMvpName(hb.winnerMvp)) {
+                    await applyVictoryWinnerCorrection(hb.round, hb.winnerMvp, hb.winningPower || null);
+                }
                 // Only increment today's ledger if this was a very recent gap (<= 15 rounds ago); older backfills update blockHistory without inflating today's count
                 db.recordCompletedBlock({
                     ...hb,

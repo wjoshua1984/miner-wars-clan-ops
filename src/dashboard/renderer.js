@@ -687,7 +687,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                             <td style="padding-left:24px;"><strong>#${b.round ? b.round.toLocaleString() : 'Recent'}</strong></td>
                             <td><span class="${mBadge}">${b.multiplier}x Multiplier</span></td>
                             <td>${g.isOurs ? '<span class="text-gold">🏆 ' + b.winnerClan + '</span>' : b.winnerClan}</td>
-                            <td><span class="text-green">👤 <strong>${b.winnerMvp || 'MVP Miner'}</strong></span></td>
+                            <td><span class="text-green">👤 <strong>${b.winnerMvp || 'MVP Miner'}</strong></span>${g.isOurs && b.round ? ` <button type="button" class="btn-edit-mvp" data-round="${b.round}" data-current="${String(b.winnerMvp || '').replace(/"/g, '&quot;')}" title="Reassign Block Winner" style="background:none;border:none;cursor:pointer;padding:0 4px;font-size:12px;opacity:0.8;">✏️</button>` : ''}</td>
                             <td>${b.duration || '—'}</td>
                             <td><span class="badge ${g.isOurs ? 'badge-gold' : ''}">${b.rewards || 'BTC Rewards'}</span></td>
                         `;
@@ -713,7 +713,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <td><strong>#${b.round ? b.round.toLocaleString() : 'Recent'}</strong></td>
                 <td><span class="${mBadge}">${b.multiplier}x Multiplier</span></td>
                 <td>${isOurs ? '<strong class="text-gold">🏆 ' + b.winnerClan + '</strong>' : '<strong>' + b.winnerClan + '</strong>'}</td>
-                <td><span class="text-green">👤 <strong>${b.winnerMvp || 'MVP Miner'}</strong></span></td>
+                <td><span class="text-green">👤 <strong>${b.winnerMvp || 'MVP Miner'}</strong></span>${isOurs && b.round ? ` <button type="button" class="btn-edit-mvp" data-round="${b.round}" data-current="${String(b.winnerMvp || '').replace(/"/g, '&quot;')}" title="Reassign Block Winner" style="background:none;border:none;cursor:pointer;padding:0 4px;font-size:12px;opacity:0.8;">✏️</button>` : ''}</td>
                 <td>${b.duration || '—'}</td>
                 <td><span class="badge ${isOurs ? 'badge-gold' : ''}">${b.rewards || 'BTC Rewards'}</span></td>
             `;
@@ -751,6 +751,30 @@ document.addEventListener('DOMContentLoaded', async () => {
         currentBlockFilter = 'ours';
         setBlockFilterButtonStyles('btnFilterClanBlocks');
         renderBlockHistory();
+    });
+
+    document.getElementById('blockHistoryTableBody')?.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.btn-edit-mvp');
+        if (!btn) return;
+        e.stopPropagation();
+        const round = Number(btn.getAttribute('data-round'));
+        const curName = btn.getAttribute('data-current') || '';
+        const nextName = window.prompt(`Assign MVP winner for Round #${round}:`, /squad$/i.test(curName) ? '' : curName);
+        if (!nextName || !nextName.trim()) return;
+        btn.disabled = true;
+        try {
+            const res = await window.electronAPI.reassignBlockWinner({ round, winnerMvp: nextName.trim() });
+            if (res && res.ok) {
+                if (Array.isArray(res.blocks)) cachedBlockHistory = res.blocks;
+                renderBlockHistory();
+            } else {
+                window.alert(res?.error || 'Failed to reassign block winner.');
+            }
+        } catch (err) {
+            window.alert(err.message || 'Failed to reassign block winner.');
+        } finally {
+            btn.disabled = false;
+        }
     });
 
     document.getElementById('blockHistorySortSelect')?.addEventListener('change', (e) => {

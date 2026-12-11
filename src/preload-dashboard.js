@@ -50,6 +50,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     syncRosterNow: () => ipcRenderer.invoke('sync-roster-now'),
     syncHistoryNow: () => ipcRenderer.invoke('sync-history-now'),
     recoverMissedBlockWin: (payload) => ipcRenderer.invoke('recover-missed-block-win', payload),
+    reassignBlockWinner: (payload) => ipcRenderer.invoke('reassign-block-winner', payload),
     getLiveTelegramDashboard: () => ipcRenderer.invoke('get-live-telegram-dashboard'),
     launchLiveTelegramDashboard: (destKey) => ipcRenderer.invoke('launch-live-telegram-dashboard', destKey),
     getLiveTelegramTacticalEdge: () => ipcRenderer.invoke('get-live-telegram-tactical-edge'),
