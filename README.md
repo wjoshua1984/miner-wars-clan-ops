@@ -37,6 +37,15 @@
 
 ---
 
+## Admin Winner Backfill (`/fixwin` & Block History Edit)
+
+If a block victory posts with the generic `<Clan> Squad` fallback because GoMining's modal closed before exposing the MVP name, the app automatically backfills the winner when Block History syncs. Admins can also reassign any clan block manually:
+
+- **Desktop App**: Click the `✏️` icon next to the MVP name on any of your clan's rows in the **Block History** tab.
+- **Telegram (Admin-Only, hidden from `/help`)**: Run `/fixwin <round> <GoMiningName>` (for example, `/fixwin 979660 Caspr`) in an admin chat or as a group admin to update daily/weekly MVPs, active MVP raffle tickets, and the saved Telegram alert in-place.
+
+---
+
 ## Support
 
 Need help configuring your Telegram bot or license key? Use the support form on the [Miner Wars Clan Ops page](https://wjoshua1984.github.io/miner-wars-clan-ops/) or run `/support` inside Telegram.

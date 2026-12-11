@@ -753,28 +753,98 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderBlockHistory();
     });
 
-    document.getElementById('blockHistoryTableBody')?.addEventListener('click', async (e) => {
+    async function openReassignWinnerModal(round, curName) {
+        let existing = document.getElementById('ffReassignMvpModal');
+        if (existing) existing.remove();
+
+        let rosterNames = [];
+        try {
+            const rosterObj = await window.electronAPI.getRoster();
+            rosterNames = Object.values(rosterObj || {})
+                .map(m => String(m?.name || '').trim())
+                .filter(Boolean)
+                .sort((a, b) => a.localeCompare(b));
+        } catch (e) {}
+
+        const modal = document.createElement('div');
+        modal.id = 'ffReassignMvpModal';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:99999;display:flex;align-items:center;justify-content:center;';
+        const initialVal = /squad$/i.test(curName) ? '' : curName;
+        modal.innerHTML = `
+            <div style="background:#181A20;border:1px solid #2B3139;border-radius:12px;padding:18px 20px;width:360px;max-width:92vw;box-shadow:0 12px 32px rgba(0,0,0,0.5);color:#EAECEF;font-family:inherit;">
+                <div style="font-size:15px;font-weight:700;margin-bottom:6px;">✏️ Reassign Round #${round} Winner</div>
+                <div style="font-size:12px;color:#848E9C;margin-bottom:12px;">Updates Block History, daily/weekly MVPs, active raffle credit, and saved Telegram alert.</div>
+                <input id="ffReassignMvpInput" list="ffReassignRosterList" type="text" placeholder="Enter GoMining member name..." style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:8px;border:1px solid #2B3139;background:#0B0E11;color:#EAECEF;font-size:13px;outline:none;margin-bottom:8px;">
+                <datalist id="ffReassignRosterList"></datalist>
+                <div id="ffReassignMvpErr" style="font-size:12px;color:#F6465D;min-height:16px;margin-bottom:10px;"></div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                    <button id="ffReassignCancelBtn" type="button" style="padding:7px 14px;border-radius:8px;border:1px solid #2B3139;background:#2B3139;color:#EAECEF;cursor:pointer;font-size:12px;">Cancel</button>
+                    <button id="ffReassignSaveBtn" type="button" style="padding:7px 14px;border-radius:8px;border:none;background:#F7931A;color:#0B0E11;font-weight:700;cursor:pointer;font-size:12px;">Save Winner</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        const datalist = document.getElementById('ffReassignRosterList');
+        rosterNames.forEach(nm => {
+            const opt = document.createElement('option');
+            opt.value = nm;
+            datalist.appendChild(opt);
+        });
+
+        const input = document.getElementById('ffReassignMvpInput');
+        const errEl = document.getElementById('ffReassignMvpErr');
+        const saveBtn = document.getElementById('ffReassignSaveBtn');
+        const cancelBtn = document.getElementById('ffReassignCancelBtn');
+        input.value = initialVal;
+        setTimeout(() => { input.focus(); input.select(); }, 20);
+
+        const close = () => modal.remove();
+        cancelBtn.addEventListener('click', close);
+        modal.addEventListener('click', (ev) => { if (ev.target === modal) close(); });
+
+        const submit = async () => {
+            const val = input.value.trim();
+            if (!val) {
+                errEl.textContent = 'Please enter a member name.';
+                input.focus();
+                return;
+            }
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving...';
+            errEl.textContent = '';
+            try {
+                const res = await window.electronAPI.reassignBlockWinner({ round, winnerMvp: val });
+                if (res && res.ok) {
+                    if (Array.isArray(res.blocks)) cachedBlockHistory = res.blocks;
+                    renderBlockHistory();
+                    close();
+                } else {
+                    errEl.textContent = res?.error || 'Failed to reassign block winner.';
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = 'Save Winner';
+                }
+            } catch (err) {
+                errEl.textContent = err.message || 'Failed to reassign block winner.';
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Save Winner';
+            }
+        };
+
+        saveBtn.addEventListener('click', submit);
+        input.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') { ev.preventDefault(); submit(); }
+            if (ev.key === 'Escape') { ev.preventDefault(); close(); }
+        });
+    }
+
+    document.getElementById('blockHistoryTableBody')?.addEventListener('click', (e) => {
         const btn = e.target.closest('.btn-edit-mvp');
         if (!btn) return;
         e.stopPropagation();
         const round = Number(btn.getAttribute('data-round'));
         const curName = btn.getAttribute('data-current') || '';
-        const nextName = window.prompt(`Assign MVP winner for Round #${round}:`, /squad$/i.test(curName) ? '' : curName);
-        if (!nextName || !nextName.trim()) return;
-        btn.disabled = true;
-        try {
-            const res = await window.electronAPI.reassignBlockWinner({ round, winnerMvp: nextName.trim() });
-            if (res && res.ok) {
-                if (Array.isArray(res.blocks)) cachedBlockHistory = res.blocks;
-                renderBlockHistory();
-            } else {
-                window.alert(res?.error || 'Failed to reassign block winner.');
-            }
-        } catch (err) {
-            window.alert(err.message || 'Failed to reassign block winner.');
-        } finally {
-            btn.disabled = false;
-        }
+        openReassignWinnerModal(round, curName);
     });
 
     document.getElementById('blockHistorySortSelect')?.addEventListener('change', (e) => {

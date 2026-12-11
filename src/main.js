@@ -4434,7 +4434,6 @@ ${top5}` : `<i>No tickets earned yet — be the first!</i>`)
             `• /calc — Open GoMining ROI, Reinvest &amp; Miner Wars calculators\n` +
             `• /clan — Division rank, total TH/s &amp; Top 5 miners\n` +
             `• /edge — Timing Split, Pile-On, Whale Hangover &amp; Heatmap\n` +
-            `• /fixwin &lt;round&gt; &lt;name&gt; — Admin: reassign a fallback block winner\n` +
             `• /gmt — GOMINING price, supply burn, veGOMINING lock &amp; cycle\n` +
             `• /link &lt;name&gt; — Pair your Telegram with your GoMining name\n` +
             `• /myshare [name] — Personal share % &amp; est. 1x sats (auto-uses /link)\n` +
