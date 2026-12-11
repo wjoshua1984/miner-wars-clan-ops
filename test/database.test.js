@@ -14,10 +14,7 @@ function withTempDb(fn) {
         db.data.config.clanName = 'Finding Freedom';
         fn(db, tmpDir);
     } finally {
-        if (db && db._saveTimer) {
-            clearTimeout(db._saveTimer);
-            db._saveTimer = null;
-        }
+        if (db) db.close();
         fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 }

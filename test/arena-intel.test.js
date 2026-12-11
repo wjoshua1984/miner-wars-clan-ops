@@ -8,8 +8,9 @@ const { createArenaIntelEngine } = require('../src/modules/arena-intel');
 
 test('arena-intel tracks pool velocity and builds tactical snapshot', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-arena-'));
+    let db = null;
     try {
-        const db = new ClanDatabase(tmpDir);
+        db = new ClanDatabase(tmpDir);
         const liveGameState = {
             multiplier: 8,
             roundNumber: 980100,
@@ -47,6 +48,7 @@ test('arena-intel tracks pool velocity and builds tactical snapshot', () => {
         assert.ok(snap.target50 > 0 && snap.target80 > snap.target50);
         assert.equal(snap.tacticalEdge.timingSplit.phase, 'Mid Window');
     } finally {
+        if (db) db.close();
         fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 });

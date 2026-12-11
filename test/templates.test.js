@@ -8,8 +8,9 @@ const templatesMod = require('../src/modules/templates');
 
 test('templates module preserves all 20 default templates and destinations', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-tmpl-'));
+    let db = null;
     try {
-        const db = new ClanDatabase(tmpDir);
+        db = new ClanDatabase(tmpDir);
         const cfg = db.data.config;
         const expectedKeys = [
             'multiplier', 'victory', 'roundCompleted', 'memberJoin', 'memberLeave',
@@ -24,6 +25,7 @@ test('templates module preserves all 20 default templates and destinations', () 
             assert.equal(typeof cfg.templateDestinations[k], 'string', `Missing destination ${k}`);
         }
     } finally {
+        if (db) db.close();
         fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 });
@@ -54,7 +56,7 @@ test('mergeWithDefaults preserves custom templates, destinations, and Telegram c
         };
         fs.writeFileSync(path.join(tmpDir, 'clan_ledger.json'), JSON.stringify(seed), 'utf-8');
 
-        const db = new ClanDatabase(tmpDir);
+        db = new ClanDatabase(tmpDir);
         assert.equal(db.data.config.telegramBotToken, '12345:ABC-DEF');
         assert.equal(db.data.config.channelMinerWars, '-100111');
         assert.equal(db.data.config.channelWarzone, '-100333');
@@ -71,14 +73,16 @@ test('mergeWithDefaults preserves custom templates, destinations, and Telegram c
             'Alert {multiplier}x expires in {expirationMinutes} minutes'
         );
     } finally {
+        if (db) db.close();
         fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 });
 
 test('renderTemplate interpolates context and strips unhandled placeholders', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-tmpl-render-'));
+    let db = null;
     try {
-        const db = new ClanDatabase(tmpDir);
+        db = new ClanDatabase(tmpDir);
         db.data.config.clanName = 'Finding Freedom';
         const out = db.renderTemplate('victory', {
             roundNumber: 980001,
@@ -92,6 +96,7 @@ test('renderTemplate interpolates context and strips unhandled placeholders', ()
         assert.ok(!/\{[a-zA-Z0-9_]+\}/.test(out), 'Unhandled placeholder remained');
         assert.equal(typeof templatesMod.sanitizeTemplateString, 'function');
     } finally {
+        if (db) db.close();
         fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 });

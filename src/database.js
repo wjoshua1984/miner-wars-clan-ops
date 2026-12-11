@@ -287,6 +287,16 @@ class ClanDatabase {
             this._saveTimer = null;
             this.saveNow();
         }, 500);
+        if (this._saveTimer && typeof this._saveTimer.unref === 'function') {
+            this._saveTimer.unref();
+        }
+    }
+
+    close() {
+        if (this._saveTimer) {
+            clearTimeout(this._saveTimer);
+            this._saveTimer = null;
+        }
     }
 
     // Persistent Multiplier Deduplication & Auto-Deletion Queue

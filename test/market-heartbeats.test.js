@@ -26,8 +26,9 @@ test('getNextTuesdayNoonUtcCountdown computes Tuesday 12:00 UTC rollover accurat
 
 test('buildBtcNetworkHeartbeatMessage and buildGmtTokenomicsHeartbeatMessage render templates cleanly', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ff-mkt-'));
+    let db = null;
     try {
-        const db = new ClanDatabase(tmpDir);
+        db = new ClanDatabase(tmpDir);
         const deps = { db, getConfiguredClanName: () => 'Finding Freedom' };
 
         const btcMsg = marketMod.buildBtcNetworkHeartbeatMessage(deps, {
@@ -62,6 +63,7 @@ test('buildBtcNetworkHeartbeatMessage and buildGmtTokenomicsHeartbeatMessage ren
         assert.ok(gmtMsg.includes('$0.4200'));
         assert.ok(!/\{[a-zA-Z0-9_]+\}/.test(gmtMsg));
     } finally {
+        if (db) db.close();
         fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 });
