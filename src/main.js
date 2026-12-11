@@ -46,6 +46,21 @@ const {
     stripLoneSurrogates,
     formatTelegramNetErr
 } = require('./modules/telegram-utils');
+const {
+    extractRoundFromPayload,
+    extractBlockIdFromPayload,
+    formatDurationSeconds,
+    extractRoundDurationCore,
+    parseTimerToSeconds,
+    getTacticalDirective
+} = require('./modules/arena-parsers');
+const {
+    fetchJsonWithTimeout,
+    fetchJsonGet,
+    fetchTextGet,
+    fetchUrlTextWithRedirects,
+    downloadFileWithRedirects
+} = require('./modules/network-helpers');
 const PatchGenerator = require('./patch-generator');
 
 let mainWindow = null;
@@ -851,75 +866,12 @@ function startApiPoller() {
     apiPollerTimer = setInterval(runGentleClanAndLeagueSync, 10 * 60 * 1000);
 }
 
-function extractRoundFromPayload(obj) {
-    if (!obj || typeof obj !== 'object') return null;
-    const directKeys = ['round', 'roundNumber', 'round_number', 'number', 'roundIndex'];
-    for (const k of directKeys) {
-        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') {
-            const parsed = parseInt(String(obj[k]).replace(/[^0-9]/g, ''), 10);
-            if (!isNaN(parsed) && parsed >= 850000 && parsed < 1450000) return parsed;
-        }
-    }
-    for (const [k, v] of Object.entries(obj)) {
-        if (v && typeof v === 'object') {
-            const nested = extractRoundFromPayload(v);
-            if (nested) return nested;
-        } else if (typeof v === 'number' || typeof v === 'string') {
-            const kLower = k.toLowerCase();
-            if (kLower.includes('round') && !kLower.includes('pps') && !kLower.includes('power') && !kLower.includes('pool') && !kLower.includes('block') && !kLower.includes('user')) {
-                const parsed = parseInt(String(v).replace(/[^0-9]/g, ''), 10);
-                if (!isNaN(parsed) && parsed >= 850000 && parsed < 1450000) {
-                    return parsed;
-                }
-            }
-        }
-    }
-    return null;
-}
-
-function extractBlockIdFromPayload(obj) {
-    if (!obj || typeof obj !== 'object') return null;
-    const blockKeys = ['blockHeight', 'block_height', 'blockId', 'block_id', 'id', 'roundId', 'round_id'];
-    for (const k of blockKeys) {
-        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') {
-            const parsed = parseInt(String(obj[k]).replace(/[^0-9]/g, ''), 10);
-            if (!isNaN(parsed) && (parsed >= 1400000 || (parsed >= 800000 && parsed < 900000))) return parsed;
-        }
-    }
-    return null;
-}
-
 let lastApiMultiplierAt = 0;
 let isDrawerScraping = false;
 let lastApiMultiplierRound = null;
 
-function formatDurationSeconds(sec) {
-    const s = Math.max(0, Math.round(Number(sec) || 0));
-    if (s <= 0) return null;
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const rem = s % 60;
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
-}
 function extractRoundDuration(obj, roundNum = null) {
-    if (obj && typeof obj === 'object') {
-        if (typeof obj.duration === 'string' && /^\d{1,2}:\d{2}(?::\d{2})?$/.test(obj.duration.trim())) {
-            const parts = obj.duration.trim().split(':');
-            return parts.length === 2 ? `00:${parts[0].padStart(2, '0')}:${parts[1]}` : `${parts[0].padStart(2, '0')}:${parts[1]}:${parts[2]}`;
-        }
-        const numSec = Number(obj.durationSec ?? obj.durationSeconds ?? obj.roundDuration ?? obj.elapsedSec ?? (typeof obj.duration === 'number' ? obj.duration : 0));
-        if (numSec > 0) return formatDurationSeconds(numSec);
-        const startRaw = obj.startedAt || obj.startTime || obj.createdAt;
-        const endRaw = obj.finishedAt || obj.endedAt || obj.endTime || obj.updatedAt;
-        if (startRaw && endRaw) {
-            const diffSec = (new Date(endRaw).getTime() - new Date(startRaw).getTime()) / 1000;
-            if (diffSec > 0 && diffSec < 86400) return formatDurationSeconds(diffSec);
-        }
-    }
-    if (roundNum && global._activeRoundPool && global._activeRoundPool.round === roundNum && global._activeRoundPool.durationSec > 0) {
-        return formatDurationSeconds(global._activeRoundPool.durationSec);
-    }
-    return null;
+    return extractRoundDurationCore(obj, roundNum, global._activeRoundPool);
 }
 
 function handleApiResponse(data, opts = {}) {
@@ -1550,15 +1502,6 @@ function handleGoMiningSessionRestored() {
     logger.log('System', `✅ GoMining session restored — live arena tracking resumed.`, { severity: 'SUCCESS' });
     sendTelegramMessage(`✅ <b>GoMining Session Restored</b> — live arena tracking resumed.`, 'adminDiagnostics').catch(() => {});
 }
-function parseTimerToSeconds(timerStr) {
-    if (!timerStr || typeof timerStr !== 'string') return 0;
-    const parts = timerStr.trim().split(':').map(n => parseInt(n, 10));
-    if (parts.some(isNaN)) return 0;
-    if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
-    if (parts.length === 2) return (parts[0] * 60) + parts[1];
-    return 0;
-}
-
 function startTelemetryPoller() {
     if (telemetryTimer) clearInterval(telemetryTimer);
 
@@ -1909,28 +1852,6 @@ function computeClanEconomics(rosterObj, roundMultiplier = 1, leagueTotalTH = nu
     return computeClanEconomicsCore(rosterObj, roundMultiplier, leagueTotalTH, dailySatsPerTH, leagueName, emp?.estimatedTH || 0);
 }
 
-function fetchJsonWithTimeout(url, timeoutMs = 5000) {
-    return new Promise((resolve) => {
-        try {
-            const req = https.get(url, { timeout: timeoutMs }, (res) => {
-                let body = '';
-                res.on('data', chunk => body += chunk);
-                res.on('end', () => {
-                    try {
-                        resolve(JSON.parse(body));
-                    } catch (_) {
-                        resolve(null);
-                    }
-                });
-            });
-            req.on('error', () => resolve(null));
-            req.on('timeout', () => { req.destroy(); resolve(null); });
-        } catch (_) {
-            resolve(null);
-        }
-    });
-}
-
 async function fetchLiveDailySatsPerTH() {
     const fallback = parseFloat(db.data?.config?.dailySatsPerTH) || 42;
     try {
@@ -1961,30 +1882,6 @@ async function fetchLiveDailySatsPerTH() {
         logger.log('Economics', `Live sats/TH fetch fallback (${fallback}): ${e.message}`);
     }
     return fallback;
-}
-
-function fetchJsonGet(url, timeoutMs = 6000) {
-    return new Promise((resolve) => {
-        try {
-            const req = https.get(url, { timeout: timeoutMs, headers: { 'Accept': 'application/json', 'User-Agent': 'MinerWarsClanOps/1.0' } }, (res) => {
-                let body = '';
-                res.on('data', chunk => body += chunk);
-                res.on('end', () => {
-                    try {
-                        if (res.statusCode >= 200 && res.statusCode < 300) {
-                            resolve(JSON.parse(body));
-                            return;
-                        }
-                    } catch (_) {}
-                    resolve(null);
-                });
-            });
-            req.on('error', () => resolve(null));
-            req.on('timeout', () => { req.destroy(); resolve(null); });
-        } catch (_) {
-            resolve(null);
-        }
-    });
 }
 
 async function fetchBtcNetworkHeartbeatData() {
@@ -2091,30 +1988,6 @@ function buildBtcNetworkHeartbeatMessage(data, utcDate, utcTime) {
         utcTime,
         clanName: getConfiguredClanName(),
         ...data
-    });
-}
-
-function fetchTextGet(url, timeoutMs = 8000) {
-    return new Promise((resolve) => {
-        try {
-            const req = https.get(url, {
-                timeout: timeoutMs,
-                headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MinerWarsClanOps/1.5)' }
-            }, (res) => {
-                if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-                    res.resume();
-                    resolve(fetchTextGet(res.headers.location, timeoutMs));
-                    return;
-                }
-                let body = '';
-                res.on('data', chunk => body += chunk);
-                res.on('end', () => resolve(res.statusCode >= 200 && res.statusCode < 300 ? body : null));
-            });
-            req.on('error', () => resolve(null));
-            req.on('timeout', () => { req.destroy(); resolve(null); });
-        } catch (_) {
-            resolve(null);
-        }
     });
 }
 
@@ -2703,13 +2576,6 @@ async function applyVictoryWinnerCorrection(roundNum, rawMvpName, memberPowerStr
 
 const pendingMultiplierLocks = new Set();
 const lastMultiplierSentAt = {};
-
-function getTacticalDirective(mult) {
-    const m = parseInt(mult, 10) || 1;
-    if (m >= 8) return `⚡ ${m}x Multiplier Active! Recommended Clan Action: Activate Level 2+ Spells Now to Dominate the Pool.`;
-    if (m === 4) return `🎯 4x Selective Boost Window: Light individual boosts recommended if competing clan PPS is low.`;
-    return `🛡️ ${m}x Conserve Mode: Ideal to conserve spells, optional to boost.`;
-}
 
 async function checkAndTriggerMultiplierAlert(roundNum, mult) {
     if (modalFirstSeenTime > 0 || liveGameState.isRoundFinishedModalOpen) return;
@@ -8114,44 +7980,6 @@ let availableOtaUpdate = null;
 function getAutoUpdateAlwaysEnabled() {
     if (typeof db.data?.config?.autoUpdateAlways === 'boolean') return db.data.config.autoUpdateAlways;
     return String(db.data?.config?.clanId || '').trim() === '47806';
-}
-
-function fetchUrlTextWithRedirects(url, maxRedirects = 5) {
-    return new Promise((resolve, reject) => {
-        https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }, (res) => {
-            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && maxRedirects > 0) {
-                return resolve(fetchUrlTextWithRedirects(res.headers.location, maxRedirects - 1));
-            }
-            if (res.statusCode !== 200) {
-                return reject(new Error(`HTTP ${res.statusCode} fetching manifest`));
-            }
-            let body = '';
-            res.on('data', c => body += c);
-            res.on('end', () => resolve(body));
-        }).on('error', reject);
-    });
-}
-
-function downloadFileWithRedirects(url, destPath, maxRedirects = 5) {
-    return new Promise((resolve, reject) => {
-        https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }, (res) => {
-            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && maxRedirects > 0) {
-                return resolve(downloadFileWithRedirects(res.headers.location, destPath, maxRedirects - 1));
-            }
-            if (res.statusCode !== 200) {
-                return reject(new Error(`HTTP ${res.statusCode} downloading update`));
-            }
-            const file = fs.createWriteStream(destPath);
-            res.pipe(file);
-            file.on('finish', () => {
-                file.close(() => resolve(destPath));
-            });
-            file.on('error', (err) => {
-                try { fs.unlinkSync(destPath); } catch(e) {}
-                reject(err);
-            });
-        }).on('error', reject);
-    });
 }
 
 async function checkAndApplyOtaUpdate(forceApply = false) {
