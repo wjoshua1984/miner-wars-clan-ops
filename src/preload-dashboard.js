@@ -5,6 +5,13 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
+function safeOn(channel, cb) {
+    if (typeof cb !== 'function') return () => {};
+    const listener = (_event, data) => cb(data);
+    ipcRenderer.on(channel, listener);
+    return () => ipcRenderer.removeListener(channel, listener);
+}
+
 contextBridge.exposeInMainWorld('electronAPI', {
     // Config
     getConfig: () => ipcRenderer.invoke('get-config'),
@@ -14,7 +21,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     checkOtaUpdates: () => ipcRenderer.invoke('check-ota-updates'),
     applyOtaUpdateNow: () => ipcRenderer.invoke('apply-ota-update-now'),
     setAutoUpdateAlways: (enabled) => ipcRenderer.invoke('set-auto-update-always', enabled),
-    onOtaUpdateStatus: (cb) => ipcRenderer.on('ota-update-status', (_e, d) => cb(d)),
+    onOtaUpdateStatus: (cb) => safeOn('ota-update-status', cb),
     verifyLicenseKey: (licenseKey) => ipcRenderer.invoke('verify-license-key', licenseKey),
 
     // Live Game State & Telemetry
@@ -69,11 +76,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     cancelRaffle: (raffleId) => ipcRenderer.invoke('cancel-raffle', raffleId),
 
     // Real-Time Events
-    onGameStatus: (callback) => ipcRenderer.on('dashboard-game-status', (event, data) => callback(data)),
-    onMultiplierAlertFired: (callback) => ipcRenderer.on('dashboard-multiplier-alert-fired', (event, data) => callback(data)),
-    onBlockCompleted: (callback) => ipcRenderer.on('dashboard-block-completed', (event, data) => callback(data)),
-    onRosterUpdated: (callback) => ipcRenderer.on('dashboard-roster-updated', (event, data) => callback(data)),
-    onDiagnosticEvent: (callback) => ipcRenderer.on('dashboard-diagnostic-event', (event, data) => callback(data)),
-    onLogEntry: (callback) => ipcRenderer.on('dashboard-log-entry', (event, data) => callback(data)),
-    onRafflesUpdated: (callback) => ipcRenderer.on('dashboard-raffles-updated', (event, data) => callback(data))
+    onGameStatus: (callback) => safeOn('dashboard-game-status', callback),
+    onMultiplierAlertFired: (callback) => safeOn('dashboard-multiplier-alert-fired', callback),
+    onBlockCompleted: (callback) => safeOn('dashboard-block-completed', callback),
+    onRosterUpdated: (callback) => safeOn('dashboard-roster-updated', callback),
+    onDiagnosticEvent: (callback) => safeOn('dashboard-diagnostic-event', callback),
+    onLogEntry: (callback) => safeOn('dashboard-log-entry', callback),
+    onRafflesUpdated: (callback) => safeOn('dashboard-raffles-updated', callback)
 });

@@ -47,7 +47,6 @@ const targets = [
     { file: 'src/logger.js', target: 'node' },
     { file: 'src/patch-generator.js', target: 'node' },
     { file: 'src/preload-dashboard.js', target: 'node' },
-    { file: 'src/preload-game.js', target: 'node' },
     { file: 'src/dashboard/renderer.js', target: 'browser' }
 ];
 

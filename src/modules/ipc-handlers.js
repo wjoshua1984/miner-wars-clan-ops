@@ -2,9 +2,11 @@
  * Electron IPC Handlers (Dashboard <-> Main Process)
  */
 
+const { isAllowedExternalUrl, isTrustedDashboardSender } = require('./electron-security');
+
 function registerIpcHandlers(deps = {}) {
     const {
-        ipcMain,
+        ipcMain: rawIpcMain,
         app,
         shell,
         https,
@@ -37,6 +39,23 @@ function registerIpcHandlers(deps = {}) {
         captureActionScreenshot,
         deleteTelegramMessage
     } = deps;
+
+    const ipcMain = {
+        handle(channel, fn) {
+            return rawIpcMain.handle(channel, (event, ...args) => {
+                if (!isTrustedDashboardSender(event, state?.mainWindow)) {
+                    throw new Error(`Unauthorized IPC sender for ${channel}`);
+                }
+                return fn(event, ...args);
+            });
+        },
+        on(channel, fn) {
+            return rawIpcMain.on(channel, (event, ...args) => {
+                if (!isTrustedDashboardSender(event, state?.mainWindow)) return;
+                return fn(event, ...args);
+            });
+        }
+    };
 
     function setupIpcHandlers() {
         ipcMain.handle('get-config', () => db.data.config);
@@ -889,12 +908,8 @@ function registerIpcHandlers(deps = {}) {
         });
 
         ipcMain.handle('open-external-url', (_event, url) => {
-            try {
-                const parsed = new URL(String(url || ''));
-                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-                    return shell.openExternal(parsed.toString());
-                }
-            } catch (_) {}
+            const safeUrl = isAllowedExternalUrl(url);
+            if (safeUrl) return shell.openExternal(safeUrl);
             return false;
         });
     }

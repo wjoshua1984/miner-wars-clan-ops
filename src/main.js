@@ -33,6 +33,12 @@ const { createTelegramClient } = require('./modules/telegram-client');
 const { registerIpcHandlers } = require('./modules/ipc-handlers');
 const { createSchedulerOtaEngine } = require('./modules/scheduler-ota');
 const {
+    isAllowedGameNavigationUrl,
+    isAllowedDashboardNavigationUrl,
+    createGameWindowOpenHandler,
+    hardenSessionPermissions
+} = require('./modules/electron-security');
+const {
     getDefaultLeagueTH,
     computeClanEconomics: computeClanEconomicsCore,
     getVipTierByTH,
@@ -172,20 +178,22 @@ function createApplication() {
         }
     });
 
-    // 1. Load Dashboard UI (block external navigation away from local dashboard)
+    // 1. Load Dashboard UI (strictly lock navigation & popups to local dashboard)
+    hardenSessionPermissions(session.defaultSession);
     mainWindow.webContents.on('will-navigate', (event, navUrl) => {
-        if (!String(navUrl || '').startsWith('file://')) {
+        if (!isAllowedDashboardNavigationUrl(navUrl)) {
             event.preventDefault();
         }
     });
+    if (typeof mainWindow.webContents.setWindowOpenHandler === 'function') {
+        mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    }
     mainWindow.loadFile(path.join(__dirname, 'dashboard', 'index.html'));
 
     // 2. Embedded GoMining Game Arena View
     // Use standard Chrome User-Agent on persist:gomining_session so Google Sign-In never flags Electron
     const gominingSession = session.fromPartition('persist:gomining_session');
-    if (typeof gominingSession.setPermissionRequestHandler === 'function') {
-        gominingSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
-    }
+    hardenSessionPermissions(gominingSession);
     const cleanChromeUa = (gominingSession.getUserAgent() || app.userAgentFallback || '')
         .replace(/\s*Electron\/[^\s]+/gi, '')
         .replace(/\s*finding-freedom-desktop\/[^\s]+/gi, '');
@@ -202,6 +210,7 @@ function createApplication() {
             sandbox: true,
             backgroundThrottling: false, // Crucial: never freeze when tab switched
             webSecurity: true,
+            allowRunningInsecureContent: false,
             partition: 'persist:gomining_session'
         }
     });
@@ -212,27 +221,13 @@ function createApplication() {
     // Set generous EventEmitter listener limits to prevent Node warnings during page transitions
     mainWindow.webContents.setMaxListeners(50);
     gameView.webContents.setMaxListeners(50);
+    gameView.webContents.on('will-navigate', (event, navUrl) => {
+        if (!isAllowedGameNavigationUrl(navUrl)) {
+            event.preventDefault();
+        }
+    });
     if (typeof gameView.webContents.setWindowOpenHandler === 'function') {
-        gameView.webContents.setWindowOpenHandler(({ url }) => {
-            if (/accounts\.google\.com|gomining\.com/i.test(String(url || ''))) {
-                return {
-                    action: 'allow',
-                    overrideBrowserWindowOptions: {
-                        width: 520,
-                        height: 680,
-                        autoHideMenuBar: true,
-                        backgroundColor: '#0B0E11',
-                        webPreferences: {
-                            partition: 'persist:gomining_session',
-                            nodeIntegration: false,
-                            contextIsolation: true,
-                            sandbox: true
-                        }
-                    }
-                };
-            }
-            return { action: 'allow' };
-        });
+        gameView.webContents.setWindowOpenHandler(createGameWindowOpenHandler(shell));
     }
 
     // Attach gameView permanently to mainWindow
