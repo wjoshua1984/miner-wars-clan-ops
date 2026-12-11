@@ -618,13 +618,46 @@
         function trackEv(name, params) {
       try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (_) {}
     }
-    function switchTab(id, btn) {
+    const VALID_CALC_TABS = ['roi', 'reinvest', 'market', 'vegmt', 'versus', 'equity'];
+    function switchTab(id, btn, opts = {}) {
+      if (!VALID_CALC_TABS.includes(id)) id = 'roi';
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + id).classList.add('active');
-      if (btn) btn.classList.add('active');
-      trackEv('calculator_tab_view', { tab_id: id });
+      const panel = document.getElementById('tab-' + id);
+      if (panel) panel.classList.add('active');
+      const targetBtn = btn || document.querySelector(`.tab-btn[onclick*="switchTab('${id}'"]`);
+      if (targetBtn) targetBtn.classList.add('active');
+      if (opts.updateHash !== false) {
+        const nextHash = '#' + id;
+        if (window.location.hash !== nextHash) {
+          try {
+            history.replaceState(null, '', nextHash);
+          } catch (_) {
+            window.location.hash = nextHash;
+          }
+        }
+      }
+      if (!opts.silent) {
+        trackEv('calculator_tab_view', { tab_id: id });
+        trackEv('page_view', {
+          page_location: window.location.href,
+          page_path: window.location.pathname + '#' + id,
+          page_title: document.title + ' — ' + id
+        });
+      }
     }
+    (function initCalcHashTab() {
+      const h = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+      if (VALID_CALC_TABS.includes(h)) {
+        switchTab(h, null, { updateHash: false, silent: true });
+      } else {
+        try { history.replaceState(null, '', '#roi'); } catch (_) {}
+      }
+      window.addEventListener('hashchange', () => {
+        const nh = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+        if (VALID_CALC_TABS.includes(nh)) switchTab(nh, null, { updateHash: false });
+      });
+    })();
 
     function getMarket() {
       const btc = Math.max(1000, Number(document.getElementById('roiBtc').value) || 90000);
