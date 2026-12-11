@@ -28,6 +28,8 @@ const { createArenaIntelEngine } = require('./modules/arena-intel');
 const { createRecruitmentEngine } = require('./modules/recruitment');
 const { createLiveDashboardEngine } = require('./modules/live-dashboard');
 const { createTelegramCommandsEngine } = require('./modules/telegram-commands');
+const { createLicensingEngine } = require('./modules/licensing');
+const { createTelegramClient } = require('./modules/telegram-client');
 const {
     getDefaultLeagueTH,
     computeClanEconomics: computeClanEconomicsCore,
@@ -2473,475 +2475,46 @@ function startAutoDeleteWorker() {
 // ==========================================
 // TELEGRAM DISPATCH PIPELINE
 // ==========================================
-function getConfiguredClanName() {
-    const n = db.data?.config?.clanName;
-    return (n && String(n).trim()) ? String(n).trim() : 'My Clan';
-}
-function getConfiguredClanId() {
-    const id = db.data?.config?.clanId;
-    return (id !== undefined && id !== null && String(id).trim() !== '') ? String(id).trim() : '';
-}
-function isConfiguredClan(cId, cName) {
-    const targetId = getConfiguredClanId();
-    const targetName = (db.data?.config?.clanName || '').trim().toLowerCase();
-    if (targetId && cId !== undefined && cId !== null && String(cId).trim() === targetId) return true;
-    if (targetName && cName && String(cName).toLowerCase().includes(targetName)) return true;
-    return false;
-}
-
-function resolveDestination(destKey) {
-    const cfg = db.data.config;
-    let targetRaw = cfg.channelMinerWars || cfg.telegramChatId || "";
-
-    if (destKey === "adminDiagnostics") {
-        targetRaw = cfg.adminChatId || "";
-    } else if (destKey === "generalChat") {
-        targetRaw = cfg.channelGeneralChat || cfg.telegramChatId || "";
-    } else if (destKey === "warzone") {
-        targetRaw = cfg.channelWarzone || cfg.telegramChatId || "";
-    } else if (destKey === "soloEarnings") {
-        targetRaw = cfg.channelSoloEarnings || cfg.telegramChatId || "";
-    } else if (destKey === "minerWarsUpdates") {
-        targetRaw = cfg.channelMinerWars || cfg.telegramChatId || "";
-    } else if (typeof destKey === "string" && (destKey.includes("t.me") || destKey.startsWith("@") || destKey.startsWith("-") || /^\d+$/.test(destKey))) {
-        targetRaw = destKey;
+let _licensingEngine = null;
+function getLicensingEngine() {
+    if (!_licensingEngine) {
+        _licensingEngine = createLicensingEngine({
+            db,
+            logger,
+            https,
+            getConfiguredClanName
+        });
     }
-
-    return parseTelegramDestination(targetRaw, cfg.telegramChatId);
+    return _licensingEngine;
 }
 
-// Hardcoded, non-editable affiliate partners (separate from user-editable templates)
-const HARDCODED_AFFILIATE_ADS = Object.freeze([
-    {
-        id: 'gomining',
-        name: 'GoMining',
-        url: 'https://gomining.com/?ref=uqycc',
-        bannerText: '⛏️ GoMining — 5% Cashback on First Purchase (30 Days)',
-        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://gomining.com/?ref=uqycc">GoMining</a> — 5% cashback on first purchase within 30 days'
-    },
-    {
-        id: 'stake',
-        name: 'Stake.us',
-        url: 'https://stake.us/?c=findingfreedom',
-        bannerText: '🎰 Stake.us — Join with Code: findingfreedom',
-        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://stake.us/?c=findingfreedom">Stake.us</a> — Play with code <b>findingfreedom</b>'
-    },
-    {
-        id: 'coinpayu',
-        name: 'Coinpayu',
-        url: 'https://www.coinpayu.com/?r=caspr',
-        bannerText: '🪙 Coinpayu — Earn Free Crypto & Rewards',
-        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://www.coinpayu.com/?r=caspr">Coinpayu</a> — Earn free crypto &amp; rewards'
-    },
-    {
-        id: 'firefaucet',
-        name: 'Firefaucet',
-        url: 'https://firefaucet.win/ref/902881',
-        bannerText: '🔥 FireFaucet — Auto Faucet & Crypto Rewards',
-        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://firefaucet.win/ref/902881">FireFaucet</a> — Auto faucet &amp; crypto rewards'
-    },
-    {
-        id: 'cointiply',
-        name: 'Cointiply',
-        url: 'https://cointiply.com/r/WMRMW',
-        bannerText: '💰 Cointiply — Earn Free Bitcoin Every Hour',
-        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://cointiply.com/r/WMRMW">Cointiply</a> — Earn free Bitcoin every hour'
-    },
-    {
-        id: 'upland',
-        name: 'Upland',
-        url: 'https://r.upland.me/E1Lq',
-        bannerText: '🏙️ Upland — Collect Virtual Properties & Earn',
-        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://r.upland.me/E1Lq">Upland</a> — Collect virtual properties &amp; earn'
-    },
-    {
-        id: 'honeygain',
-        name: 'Honeygain',
-        url: 'https://join.honeygain.com/WJOSHEA0FD',
-        bannerText: '🐝 Honeygain — Earn Passive Income Sharing Unused Bandwidth',
-        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://join.honeygain.com/WJOSHEA0FD">Honeygain</a> — Earn passive income sharing unused internet'
-    },
-    {
-        id: 'jumptask',
-        name: 'JumpTask',
-        url: 'https://www.jumptask.io/r/divamuvijopy',
-        bannerText: '⚡ JumpTask — +10% Bonus Earnings on Your 1st Task',
-        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://www.jumptask.io/r/divamuvijopy">JumpTask</a> — Get +10% bonus earnings on your 1st task'
-    },
-    {
-        id: 'crimeradar',
-        name: 'CrimeRadar',
-        url: 'https://crimeradar.go.link/34fDS?adj_label=33E7EZ3J',
-        bannerText: '🚨 CrimeRadar — Real-Time Local Safety & Crime Alerts',
-        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://crimeradar.go.link/34fDS?adj_label=33E7EZ3J">CrimeRadar</a> — Real-time local safety &amp; crime alerts'
-    },
-    {
-        id: 'zbd',
-        name: 'ZBD',
-        url: 'https://zbd.link/hcHi/invite?af_sub1=7J63G4&deep_link_value=fwb_two_for_two',
-        bannerText: '⚡ ZBD — Earn Bitcoin Playing Games & Tasks',
-        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://zbd.link/hcHi/invite?af_sub1=7J63G4&amp;deep_link_value=fwb_two_for_two">ZBD</a> — Earn Bitcoin playing games &amp; tasks'
-    },
-    {
-        id: 'donation',
-        name: 'Support Miner Wars Clan Ops',
-        url: 'https://nowpayments.io/donation/FindingFreedom',
-        bannerText: '❤️ Support Miner Wars Clan Ops — Donate Crypto (NOWPayments)',
-        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://nowpayments.io/donation/FindingFreedom">Support Miner Wars Clan Ops</a> — Crypto donations via NOWPayments'
-    },
-    {
-        id: 'clanops_download',
-        name: 'Miner Wars Clan Ops',
-        url: 'https://wjoshua1984.github.io/miner-wars-clan-ops/',
-        bannerText: '⚡ Get Miner Wars Clan Ops — Free & Pro Plans',
-        footerHtml: '⚡ <b>Partner Spotlight:</b> <a href="https://wjoshua1984.github.io/miner-wars-clan-ops/">Miner Wars Clan Ops</a> — Run this bot for your own clan'
+let _telegramClient = null;
+function getTelegramClient() {
+    if (!_telegramClient) {
+        _telegramClient = createTelegramClient({
+            db,
+            logger,
+            https,
+            parseTelegramDestination,
+            stripLoneSurrogates,
+            formatTelegramNetErr,
+            pickNextAffiliateAd
+        });
     }
-]);
-
-const LICENSE_API_BASE = 'https://clanops.wjoshua1984.workers.dev';
-let proMessageCounter = 0;
-
-function postJsonToLicenseApi(endpointPath, payloadObj, timeoutMs = 8000) {
-    return new Promise((resolve) => {
-        try {
-            const u = new URL(endpointPath, LICENSE_API_BASE);
-            const dataStr = JSON.stringify(payloadObj || {});
-            const req = https.request({
-                hostname: u.hostname,
-                path: u.pathname,
-                method: 'POST',
-                timeout: timeoutMs,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Content-Length': Buffer.byteLength(dataStr)
-                }
-            }, (res) => {
-                let body = '';
-                res.on('data', c => body += c);
-                res.on('end', () => {
-                    try { resolve(JSON.parse(body)); } catch (_) { resolve(null); }
-                });
-            });
-            req.on('error', () => resolve(null));
-            req.on('timeout', () => { req.destroy(); resolve(null); });
-            req.write(dataStr);
-            req.end();
-        } catch (_) {
-            resolve(null);
-        }
-    });
+    return _telegramClient;
 }
 
-async function verifyLicenseWithServer(overrideKey = null) {
-    const instanceId = db.ensureInstanceId();
-    const key = overrideKey !== null ? String(overrideKey).trim().toUpperCase() : String(db.data?.config?.licenseKey || '').trim().toUpperCase();
-    let appVersion = '1.5.224';
-    try { appVersion = require('../package.json').version || appVersion; } catch (_) {}
-
-    const res = await postJsonToLicenseApi('/verify-license', {
-        licenseKey: key,
-        clanId: String(db.data?.config?.clanId || ''),
-        clanName: getConfiguredClanName(),
-        instanceId,
-        appVersion
-    });
-
-    if (res && res.ok) {
-        if (overrideKey !== null) db.data.config.licenseKey = key;
-        db.data.config.licenseTier = res.tier || 'free';
-        db.data.config.licenseExpiresAt = res.expiresAt || null;
-        db.data.config.licenseLastCheckedAt = Date.now();
-        db.save();
-        logger.log('System', `License verified: tier=${String(db.getEffectiveLicenseTier()).toUpperCase()}${res.grandfathered ? ' (Grandfathered Founding Clan)' : ''}`);
-        return {
-            ok: true,
-            valid: !!res.valid,
-            tier: db.getEffectiveLicenseTier(),
-            grandfathered: !!res.grandfathered,
-            expiresAt: res.expiresAt || null,
-            reason: res.reason || null
-        };
-    }
-
-    return {
-        ok: false,
-        valid: true,
-        tier: db.getEffectiveLicenseTier(),
-        grandfathered: String(db.data?.config?.clanId || '').trim() === '47806',
-        expiresAt: db.data?.config?.licenseExpiresAt || null,
-        reason: 'offline_cached'
-    };
-}
-
-async function sendInstanceHeartbeat() {
-    try {
-        const instanceId = db.ensureInstanceId();
-        let appVersion = '1.5.224';
-        try { appVersion = require('../package.json').version || appVersion; } catch (_) {}
-        await postJsonToLicenseApi('/heartbeat', {
-            instanceId,
-            clanId: String(db.data?.config?.clanId || ''),
-            clanName: getConfiguredClanName(),
-            licenseTier: db.getEffectiveLicenseTier(),
-            appVersion,
-            uptimeSec: Math.round(process.uptime())
-        });
-    } catch (_) {}
-}
-
-const recentAffiliateIds = [];
-function pickNextAffiliateAd() {
-    const recentSet = new Set(recentAffiliateIds.slice(-3));
-    let pool = HARDCODED_AFFILIATE_ADS.filter(ad => !recentSet.has(ad.id));
-    if (pool.length === 0) pool = HARDCODED_AFFILIATE_ADS;
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    recentAffiliateIds.push(chosen.id);
-    if (recentAffiliateIds.length > 10) recentAffiliateIds.shift();
-    return chosen;
-}
-
-function sendTelegramMessage(htmlText, destinationKey = "minerWarsUpdates", attempt = 0, options = {}) {
-    return new Promise((resolve) => {
-        const token = db.data.config.telegramBotToken;
-        if (!token) {
-            logger.log('Telegram', `ERROR: Cannot send message to "${destinationKey}" — No Telegram Bot Token configured.`);
-            return resolve({ ok: false, error: "No bot token configured" });
-        }
-
-        let cleanText = String(htmlText || '')
-            .replace(/\\r\\n/g, '\n')
-            .replace(/\\n/g, '\n')
-            .replace(/\\r/g, '\n')
-            .replace(/\r\n/g, '\n')
-            .replace(/\r/g, '\n')
-            .replace(/&(?!(?:amp|lt|gt|quot);)/g, '&amp;');
-        cleanText = stripLoneSurrogates(cleanText);
-        const activeTier = db.getEffectiveLicenseTier();
-        let adChoice = null;
-        if (options && options.includeAffiliateFooter) {
-            if (activeTier === 'pro') {
-                proMessageCounter++;
-                const clanRef = String(db.data?.config?.clanReferralUrl || '').trim();
-                const poweredBy = '⚡ <i>Powered by <a href="https://wjoshua1984.github.io/miner-wars-clan-ops/">Miner Wars Clan Ops</a></i>';
-                if (clanRef && (proMessageCounter % 5 === 0)) {
-                    const safeRef = clanRef.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-                    cleanText = `${cleanText}\n\n${poweredBy} • <a href="${safeRef}">Join ${getConfiguredClanName()}</a>`;
-                } else {
-                    cleanText = `${cleanText}\n\n${poweredBy}`;
-                }
-            } else if (activeTier === 'hybrid' && options.tierAdExempt) {
-                adChoice = null;
-            } else {
-                adChoice = options._chosenAd || pickNextAffiliateAd();
-            }
-        }
-        if (adChoice && !options._adAppended) {
-            cleanText = `${cleanText}\n\n${adChoice.footerHtml}`;
-            options = { ...options, _chosenAd: adChoice, _adAppended: true };
-        }
-        const { chatId, threadId } = resolveDestination(destinationKey);
-        if (!chatId) {
-            logger.log('Telegram', `NOTICE: Skipping message to "${destinationKey}" — No Telegram destination configured.`);
-            return resolve({ ok: false, error: 'No Telegram destination configured' });
-        }
-
-        logger.log('Telegram', `Dispatching message to destination "${destinationKey}" (chatId: ${chatId}${threadId ? ', topic: ' + threadId : ''}). Length: ${cleanText.length} chars.`);
-
-        const payload = {
-            chat_id: chatId,
-            text: cleanText,
-            parse_mode: "HTML",
-            disable_web_page_preview: true
-        };
-        if (adChoice) {
-            payload.reply_markup = {
-                inline_keyboard: [[{ text: adChoice.bannerText, url: adChoice.url }]]
-            };
-        } else if (options && options.replyMarkup) {
-            payload.reply_markup = options.replyMarkup;
-        }
-        if (threadId !== null && threadId !== undefined && !isNaN(threadId)) {
-            payload.message_thread_id = threadId;
-        }
-
-        const dataStr = JSON.stringify(payload);
-        const req = https.request({
-            hostname: 'api.telegram.org',
-            port: 443,
-            family: 4,
-            path: `/bot${token}/sendMessage`,
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Content-Length': Buffer.byteLength(dataStr)
-            }
-        }, (res) => {
-            let body = '';
-            res.on('data', chunk => body += chunk);
-            res.on('end', () => {
-                try {
-                    const parsed = JSON.parse(body);
-                    if (parsed.ok) {
-                        db.data.diagnostics.totalAlertsSent = (db.data.diagnostics.totalAlertsSent || 0) + 1;
-                        db.save();
-                        logger.log('Telegram', `SUCCESS: Alert delivered to ${destinationKey}! (message_id: ${parsed.result?.message_id})`);
-                        return resolve(parsed);
-                    } else {
-                        // Fallback: If Telegram rejected due to HTML parse entities, retry as plain text!
-                        if (parsed.description && (parsed.description.includes('can\'t parse entities') || parsed.description.includes('entity') || parsed.description.includes('parse_mode'))) {
-                            logger.log('Telegram', `NOTICE: Telegram HTML entity parse error, retrying delivery as clean plain text...`);
-                            const plainPayload = { chat_id: chatId, text: cleanText.replace(/<[^>]+>/g, ''), disable_web_page_preview: true };
-                            if (payload.reply_markup) { plainPayload.reply_markup = payload.reply_markup; }
-                            if (threadId !== null && threadId !== undefined && !isNaN(threadId)) { plainPayload.message_thread_id = threadId; }
-                            const pData = JSON.stringify(plainPayload);
-                            const retryReq = https.request({
-                                hostname: 'api.telegram.org', port: 443, family: 4, path: `/bot${token}/sendMessage`, method: 'POST',
-                                headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(pData) }
-                            }, (retryRes) => {
-                                let rBody = ''; retryRes.on('data', c => rBody += c);
-                                retryRes.on('end', () => {
-                                    try {
-                                        const pRetry = JSON.parse(rBody);
-                                        if (pRetry.ok) {
-                                            db.data.diagnostics.totalAlertsSent = (db.data.diagnostics.totalAlertsSent || 0) + 1;
-                                            db.save();
-                                            logger.log('Telegram', `SUCCESS: Alert delivered via plain-text fallback to ${destinationKey}!`);
-                                            return resolve(pRetry);
-                                        }
-                                    } catch(e) {}
-                                    resolve(parsed);
-                                });
-                            });
-                            retryReq.on('error', () => resolve(parsed));
-                            retryReq.write(pData);
-                            retryReq.end();
-                            return;
-                        }
-                        const errCode = Number(parsed.error_code || res.statusCode || 0);
-                        if ((errCode >= 500 || errCode === 429) && attempt < 2) {
-                            const waitMs = 2000 * (attempt + 1);
-                            logger.log('Telegram', `Transient Telegram ${errCode} (${parsed.description || 'Server Error'}). Retrying in ${waitMs / 1000}s (attempt ${attempt + 2}/3)...`);
-                            setTimeout(() => resolve(sendTelegramMessage(cleanText, destinationKey, attempt + 1, options)), waitMs);
-                            return;
-                        }
-                        logger.log('Telegram', `ERROR: Telegram API rejected message to ${destinationKey} (${parsed.error_code}): ${parsed.description}`);
-                        return resolve(parsed);
-                    }
-                } catch(e) {
-                    if (res.statusCode >= 500 && attempt < 2) {
-                        const waitMs = 2000 * (attempt + 1);
-                        logger.log('Telegram', `Transient Telegram HTTP ${res.statusCode} (non-JSON). Retrying in ${waitMs / 1000}s (attempt ${attempt + 2}/3)...`);
-                        setTimeout(() => resolve(sendTelegramMessage(cleanText, destinationKey, attempt + 1, options)), waitMs);
-                        return;
-                    }
-                    logger.log('Telegram', `ERROR: JSON parse failed for Telegram response: ${e.message}`);
-                    resolve({ ok: false, error: e.message });
-                }
-            });
-        });
-
-        req.on('error', err => {
-            const errMsg = formatTelegramNetErr(err);
-            if (attempt < 2) {
-                const waitMs = 2000 * (attempt + 1);
-                logger.log('Telegram', `Transient Telegram network error (${errMsg}). Retrying in ${waitMs / 1000}s (attempt ${attempt + 2}/3)...`);
-                setTimeout(() => resolve(sendTelegramMessage(cleanText, destinationKey, attempt + 1, options)), waitMs);
-                return;
-            }
-            logger.log('Telegram', `ERROR: Network connection failed to api.telegram.org: ${errMsg}`);
-            resolve({ ok: false, error: errMsg });
-        });
-        req.write(dataStr);
-        req.end();
-    });
-}
-
-function editTelegramMessage(chatId, messageId, htmlText, replyMarkup = null, attempt = 0) {
-    return new Promise((resolve) => {
-        const token = db.data.config.telegramBotToken;
-        if (!token || !chatId || !messageId) return resolve({ ok: false, error: 'Missing token/chatId/messageId' });
-        const cleanText = String(htmlText || '')
-            .replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n')
-            .replace(/&(?!(?:amp|lt|gt|quot);)/g, '&amp;');
-        const editPayload = {
-            chat_id: chatId,
-            message_id: messageId,
-            text: cleanText,
-            parse_mode: 'HTML',
-            disable_web_page_preview: true
-        };
-        if (replyMarkup) {
-            editPayload.reply_markup = replyMarkup;
-        }
-        const dataStr = JSON.stringify(editPayload);
-        let settled = false;
-        const finish = (val) => {
-            if (settled) return;
-            settled = true;
-            resolve(val);
-        };
-        const retryOrFinish = (errVal, isTransient) => {
-            if (settled) return;
-            if (isTransient && attempt < 1) {
-                settled = true;
-                setTimeout(() => resolve(editTelegramMessage(chatId, messageId, htmlText, replyMarkup, attempt + 1)), 1500);
-                return;
-            }
-            finish(errVal);
-        };
-        const req = https.request({
-            hostname: 'api.telegram.org',
-            port: 443,
-            family: 4,
-            path: `/bot${token}/editMessageText`,
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(dataStr) }
-        }, (res) => {
-            let body = '';
-            res.on('data', c => body += c);
-            res.on('end', () => {
-                try {
-                    const parsed = JSON.parse(body);
-                    if (parsed.ok) return finish(parsed);
-                    if (parsed.description && parsed.description.includes('message is not modified')) {
-                        return finish({ ok: true, unchanged: true });
-                    }
-                    if (!parsed.description && !parsed.error) {
-                        parsed.error = `HTTP ${res.statusCode || 0} error_code=${parsed.error_code || 'n/a'}`;
-                    }
-                    return retryOrFinish(parsed, Number(res.statusCode || 0) >= 500);
-                } catch(e) {
-                    const msg = `HTTP ${res.statusCode || 0} parse error: ${e.message}`;
-                    return retryOrFinish({ ok: false, error: msg }, Number(res.statusCode || 0) >= 500);
-                }
-            });
-        });
-        req.setTimeout(10000, () => {
-            try { req.destroy(); } catch(e) {}
-            retryOrFinish({ ok: false, error: 'Telegram editMessageText timeout (10s)' }, true);
-        });
-        req.on('error', (err) => {
-            const errMsg = formatTelegramNetErr(err);
-            retryOrFinish({ ok: false, error: errMsg }, true);
-        });
-        req.write(dataStr);
-        req.end();
-    });
-}
-
-let currentLiveDashAd = null;
-let currentLiveDashAdPickedAt = 0;
-const LIVE_DASH_AD_ROTATION_MS = 10 * 60 * 1000;
-function getLiveDashboardAffiliateAd() {
-    const t = db.getEffectiveLicenseTier();
-    if (t === 'pro' || t === 'hybrid') return null;
-    const now = Date.now();
-    if (!currentLiveDashAd || (now - currentLiveDashAdPickedAt) >= LIVE_DASH_AD_ROTATION_MS) {
-        currentLiveDashAd = pickNextAffiliateAd();
-        currentLiveDashAdPickedAt = now;
-    }
-    return currentLiveDashAd;
-}
+function getConfiguredClanName() { return getTelegramClient().getConfiguredClanName(); }
+function getConfiguredClanId() { return getTelegramClient().getConfiguredClanId(); }
+function isConfiguredClan(cId, cName) { return getTelegramClient().isConfiguredClan(cId, cName); }
+function resolveDestination(destKey) { return getTelegramClient().resolveDestination(destKey); }
+function postJsonToLicenseApi(endpointPath, payloadObj, timeoutMs = 8000) { return getLicensingEngine().postJsonToLicenseApi(endpointPath, payloadObj, timeoutMs); }
+function verifyLicenseWithServer(overrideKey = null) { return getLicensingEngine().verifyLicenseWithServer(overrideKey); }
+function sendInstanceHeartbeat() { return getLicensingEngine().sendInstanceHeartbeat(); }
+function pickNextAffiliateAd() { return getLicensingEngine().pickNextAffiliateAd(); }
+function sendTelegramMessage(htmlText, destinationKey = "minerWarsUpdates", attempt = 0, options = {}) { return getTelegramClient().sendTelegramMessage(htmlText, destinationKey, attempt, options); }
+function editTelegramMessage(chatId, messageId, htmlText, replyMarkup = null, attempt = 0) { return getTelegramClient().editTelegramMessage(chatId, messageId, htmlText, replyMarkup, attempt); }
+function getLiveDashboardAffiliateAd() { return getLicensingEngine().getLiveDashboardAffiliateAd(); }
 
 let _arenaIntelEngine = null;
 function getArenaIntelEngine() {
