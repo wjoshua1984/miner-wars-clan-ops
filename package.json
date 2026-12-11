@@ -7,7 +7,9 @@
     "start": "electron .",
     "build:win": "electron-builder --win",
     "pack": "electron-builder --dir",
-    "build:release": "node scripts/build-release.js"
+    "build:release": "node scripts/build-release.js",
+    "lint": "node scripts/lint.js",
+    "test": "node --test test/*.test.js"
   },
   "keywords": [
     "gomining",
