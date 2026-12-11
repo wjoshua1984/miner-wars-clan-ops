@@ -8,13 +8,15 @@
 const fs = require('fs');
 const crypto = require('crypto');
 const path = require('path');
+const { protectConfigSecretsForDisk, unprotectConfigSecretsFromDisk } = require('./security/secrets');
 
 class ClanDatabase {
-    constructor(userDataPath) {
+    constructor(userDataPath, options = {}) {
         this.baseDir = userDataPath || path.join(process.env.APPDATA || (process.platform === 'darwin' ? path.join(process.env.HOME, 'Library', 'Preferences') : path.join(process.env.HOME, '.config')), 'FindingFreedomCompanion');
         this.dbFile = path.join(this.baseDir, 'clan_ledger.json');
         this.lastGoodFile = path.join(this.baseDir, 'clan_ledger.last_good.json');
         this.patchDir = path.join(this.baseDir, 'patch_prompts');
+        this.safeStorage = options.safeStorage || null;
         this.initFailed = false;
         this.data = this.getDefaultSchema();
 
@@ -40,14 +42,19 @@ class ClanDatabase {
                 const raw = fs.readFileSync(this.dbFile, 'utf-8');
                 const parsed = JSON.parse(raw);
                 this.data = this.mergeWithDefaults(parsed);
+                unprotectConfigSecretsFromDisk(this.data.config, this.safeStorage);
                 if (this.hasPopulatedData(this.data)) {
-                    try { fs.writeFileSync(this.lastGoodFile, JSON.stringify(this.data, null, 2), 'utf-8'); } catch (_) {}
+                    try {
+                        const diskSnap = { ...this.data, config: protectConfigSecretsForDisk(this.data.config, this.safeStorage) };
+                        fs.writeFileSync(this.lastGoodFile, JSON.stringify(diskSnap, null, 2), 'utf-8');
+                    } catch (_) {}
                 } else if (fs.existsSync(this.lastGoodFile)) {
                     try {
                         const backupRaw = fs.readFileSync(this.lastGoodFile, 'utf-8');
                         const backupParsed = JSON.parse(backupRaw);
                         if (this.hasPopulatedData(backupParsed)) {
                             this.data = this.mergeWithDefaults(backupParsed);
+                            unprotectConfigSecretsFromDisk(this.data.config, this.safeStorage);
                         }
                     } catch (_) {}
                 }
@@ -65,6 +72,7 @@ class ClanDatabase {
                     const backupRaw = fs.readFileSync(this.lastGoodFile, 'utf-8');
                     const backupParsed = JSON.parse(backupRaw);
                     this.data = this.mergeWithDefaults(backupParsed);
+                    unprotectConfigSecretsFromDisk(this.data.config, this.safeStorage);
                     this.initFailed = false;
                 }
             } catch (_) {}
@@ -544,7 +552,8 @@ Looking for an organized, active clan where your hashrate actually works for you
         try {
             const targetFile = this.initFailed ? (this.dbFile + '.recovery.json') : this.dbFile;
             const tempFile = targetFile + '.tmp';
-            fs.writeFileSync(tempFile, JSON.stringify(this.data), 'utf-8');
+            const diskPayload = { ...this.data, config: protectConfigSecretsForDisk(this.data.config, this.safeStorage) };
+            fs.writeFileSync(tempFile, JSON.stringify(diskPayload), 'utf-8');
             fs.renameSync(tempFile, targetFile);
         } catch (e) {
             console.error("[Database Save Error]", e);

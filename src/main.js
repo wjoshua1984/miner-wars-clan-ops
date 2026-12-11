@@ -8,7 +8,7 @@
  * - Persistent Multiplier Deduplication across Restarts & 15-Min Auto-Delete Queue
  */
 
-const { app, BrowserWindow, BrowserView, WebContentsView, Tray, Menu, ipcMain, shell, powerMonitor, Notification, session } = require('electron');
+const { app, BrowserWindow, BrowserView, WebContentsView, Tray, Menu, ipcMain, shell, powerMonitor, Notification, session, safeStorage } = require('electron');
 const useWebContentsView = typeof BrowserView !== 'function' && typeof WebContentsView === 'function';
 
 // Prevent Chromium and Windows OS from throttling, sleeping, or disconnecting WebSockets when switching tabs
@@ -37,7 +37,7 @@ let currentActiveTab = 'tab-game';
 let isPageDomReady = false;
 
 // Initialize Database, Patch Generator & Operational Logger
-const db = new ClanDatabase(app.getPath('userData'));
+const db = new ClanDatabase(app.getPath('userData'), { safeStorage });
 const patchGen = new PatchGenerator(db.patchDir);
 const AppLogger = require('./logger');
 const logger = new AppLogger(app.getPath('userData'), __dirname);
@@ -115,6 +115,7 @@ function createApplication() {
         webPreferences: {
             nodeIntegration: false,
             contextIsolation: true,
+            sandbox: true,
             preload: path.join(__dirname, 'preload-dashboard.js')
         }
     });
@@ -146,6 +147,7 @@ function createApplication() {
         webPreferences: {
             nodeIntegration: false,
             contextIsolation: true,
+            sandbox: true,
             backgroundThrottling: false, // Crucial: never freeze when tab switched
             webSecurity: true,
             partition: 'persist:gomining_session'
@@ -171,7 +173,8 @@ function createApplication() {
                         webPreferences: {
                             partition: 'persist:gomining_session',
                             nodeIntegration: false,
-                            contextIsolation: true
+                            contextIsolation: true,
+                            sandbox: true
                         }
                     }
                 };
