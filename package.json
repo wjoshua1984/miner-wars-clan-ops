@@ -1,6 +1,6 @@
 {
   "name": "finding-freedom-desktop",
-  "version": "1.5.276",
+  "version": "1.5.277",
   "description": "Miner Wars Clan Ops - GoMining Miner Wars Companion, Live Odds Advisor, and Telegram Alert Engine.",
   "main": "src/main.js",
   "scripts": {
