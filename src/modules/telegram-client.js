@@ -74,12 +74,13 @@ function createTelegramClient(deps = {}) {
                 if (activeTier === 'pro') {
                     proMessageCounter++;
                     const clanRef = String(db.data?.config?.clanReferralUrl || '').trim();
-                    const poweredBy = '⚡ <i>Powered by <a href="https://wjoshua1984.github.io/miner-wars-clan-ops/">Miner Wars Clan Ops</a></i>';
+                    const poweredBy = '⚡ <i>Powered by <a href="https://wjoshua1984.github.io/miner-wars-clan-ops/?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=powered_by">Miner Wars Clan Ops</a></i>';
+                    const calcLink = '🧮 <i><a href="https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calculator_suite">GoMining &amp; Miner Wars Calculators</a></i>';
                     if (clanRef && (proMessageCounter % 5 === 0)) {
                         const safeRef = clanRef.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-                        cleanText = `${cleanText}\n\n${poweredBy} • <a href="${safeRef}">Join ${getConfiguredClanName()}</a>`;
+                        cleanText = `${cleanText}\n\n${poweredBy} • <a href="${safeRef}">Join ${getConfiguredClanName()}</a>\n${calcLink}`;
                     } else {
-                        cleanText = `${cleanText}\n\n${poweredBy}`;
+                        cleanText = `${cleanText}\n\n${poweredBy}\n${calcLink}`;
                     }
                 } else if (activeTier === 'hybrid' && options.tierAdExempt) {
                     adChoice = null;
