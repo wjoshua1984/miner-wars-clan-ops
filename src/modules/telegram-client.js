@@ -124,7 +124,7 @@ function createTelegramClient(deps = {}) {
                 path: `/bot${token}/sendMessage`,
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
+                    'Content-Type': 'application/json; charset=utf-8',
                     'Content-Length': Buffer.byteLength(dataStr)
                 }
             }, (res) => {
@@ -148,7 +148,7 @@ function createTelegramClient(deps = {}) {
                                 const pData = JSON.stringify(plainPayload);
                                 const retryReq = https.request({
                                     hostname: 'api.telegram.org', port: 443, family: 4, path: `/bot${token}/sendMessage`, method: 'POST',
-                                    headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(pData) }
+                                    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(pData) }
                                 }, (retryRes) => {
                                     let rBody = ''; retryRes.on('data', c => rBody += c);
                                     retryRes.on('end', () => {
@@ -212,9 +212,11 @@ function createTelegramClient(deps = {}) {
         return new Promise((resolve) => {
             const token = db.data.config.telegramBotToken;
             if (!token || !chatId || !messageId) return resolve({ ok: false, error: 'Missing token/chatId/messageId' });
-            const cleanText = String(htmlText || '')
-                .replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n')
+            let cleanText = String(htmlText || '')
+                .replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/\\r/g, '\n')
+                .replace(/\r\n/g, '\n').replace(/\r/g, '\n')
                 .replace(/&(?!(?:amp|lt|gt|quot);)/g, '&amp;');
+            cleanText = stripLoneSurrogates(cleanText);
             const editPayload = {
                 chat_id: chatId,
                 message_id: messageId,
@@ -247,7 +249,7 @@ function createTelegramClient(deps = {}) {
                 family: 4,
                 path: `/bot${token}/editMessageText`,
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(dataStr) }
+                headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(dataStr) }
             }, (res) => {
                 let body = '';
                 res.on('data', c => body += c);
