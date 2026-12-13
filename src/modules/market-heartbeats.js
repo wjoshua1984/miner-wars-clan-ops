@@ -182,10 +182,103 @@ function buildBtcNetworkHeartbeatMessage({ db, getConfiguredClanName }, data, ut
     });
 }
 
+async function fetchGmtMarketDataWithFallbacks(deps) {
+    const { fetchJsonGet, logger } = deps;
+
+    const cgFull = await fetchJsonGet(
+        'https://api.coingecko.com/api/v3/coins/gmt-token?localization=false&tickers=false&community_data=false&developer_data=false&sparkline=false',
+        10000
+    );
+    const md = cgFull?.market_data;
+    if (md && typeof md.current_price?.usd === 'number') {
+        return {
+            price: md.current_price.usd,
+            chg24: typeof md.price_change_percentage_24h === 'number' ? md.price_change_percentage_24h : null,
+            mcap: typeof md.market_cap?.usd === 'number' ? md.market_cap.usd : null,
+            vol24: typeof md.total_volume?.usd === 'number' ? md.total_volume.usd : null,
+            cgCirc: typeof md.circulating_supply === 'number' ? Math.round(md.circulating_supply) : null,
+            priceBtc: typeof md.current_price?.btc === 'number' ? md.current_price.btc : null,
+            chg30dBtc: typeof md.price_change_percentage_30d_in_currency?.btc === 'number'
+                ? md.price_change_percentage_30d_in_currency.btc
+                : (typeof md.price_change_percentage_7d_in_currency?.btc === 'number' ? md.price_change_percentage_7d_in_currency.btc : null),
+            ratioPeriodLabel: typeof md.price_change_percentage_30d_in_currency?.btc === 'number' ? '30d' : '7d'
+        };
+    }
+
+    if (logger && typeof logger.log === 'function') {
+        logger.log('Economics', 'GMT primary CoinGecko endpoint unavailable; trying fallback market feeds.');
+    }
+
+    const cgSimple = await fetchJsonGet(
+        'https://api.coingecko.com/api/v3/simple/price?ids=gmt-token&vs_currencies=usd,btc&include_market_cap=true&include_24hr_vol=true&include_24hr_change=true',
+        8000
+    );
+    const simpleEntry = cgSimple?.['gmt-token'];
+    if (simpleEntry && typeof simpleEntry.usd === 'number') {
+        return {
+            price: simpleEntry.usd,
+            chg24: typeof simpleEntry.usd_24h_change === 'number' ? simpleEntry.usd_24h_change : null,
+            mcap: typeof simpleEntry.usd_market_cap === 'number' ? simpleEntry.usd_market_cap : null,
+            vol24: typeof simpleEntry.usd_24h_vol === 'number' ? simpleEntry.usd_24h_vol : null,
+            cgCirc: null,
+            priceBtc: typeof simpleEntry.btc === 'number' ? simpleEntry.btc : null,
+            chg30dBtc: null,
+            ratioPeriodLabel: '30d'
+        };
+    }
+
+    const cpData = await fetchJsonGet('https://api.coinpaprika.com/v1/tickers/gmt-gomining-token', 8000);
+    const cpUsd = cpData?.quotes?.USD;
+    if (cpUsd && typeof cpUsd.price === 'number') {
+        return {
+            price: cpUsd.price,
+            chg24: typeof cpUsd.percent_change_24h === 'number' ? cpUsd.percent_change_24h : null,
+            mcap: typeof cpUsd.market_cap === 'number' ? cpUsd.market_cap : null,
+            vol24: typeof cpUsd.volume_24h === 'number' ? cpUsd.volume_24h : null,
+            cgCirc: typeof cpData.total_supply === 'number' ? Math.round(cpData.total_supply) : null,
+            priceBtc: null,
+            chg30dBtc: null,
+            ratioPeriodLabel: '30d'
+        };
+    }
+
+    const gateData = await fetchJsonGet('https://api.gateio.ws/api/v4/spot/tickers?currency_pair=GOMINING_USDT', 8000);
+    const gateTicker = Array.isArray(gateData) ? gateData[0] : null;
+    const gatePrice = gateTicker ? parseFloat(gateTicker.last) : NaN;
+    if (!isNaN(gatePrice) && gatePrice > 0) {
+        const gateChg = parseFloat(gateTicker.change_percentage);
+        const gateVol = parseFloat(gateTicker.quote_volume);
+        return {
+            price: gatePrice,
+            chg24: !isNaN(gateChg) ? gateChg : null,
+            mcap: null,
+            vol24: !isNaN(gateVol) ? gateVol : null,
+            cgCirc: null,
+            priceBtc: null,
+            chg30dBtc: null,
+            ratioPeriodLabel: '30d'
+        };
+    }
+
+    if (logger && typeof logger.log === 'function') {
+        logger.log('Economics', 'All GMT market data sources failed.');
+    }
+    return {
+        price: null,
+        chg24: null,
+        mcap: null,
+        vol24: null,
+        cgCirc: null,
+        priceBtc: null,
+        chg30dBtc: null,
+        ratioPeriodLabel: '30d'
+    };
+}
+
 async function fetchGmtTokenomicsHeartbeatData(deps) {
-    const { fetchJsonGet, fetchTextGet } = deps;
-    const [cgData, tokHtml, btcPriceFallback] = await Promise.all([
-        fetchJsonGet('https://api.coingecko.com/api/v3/coins/gmt-token?localization=false&tickers=false&community_data=false&developer_data=false&sparkline=false'),
+    const { fetchTextGet } = deps;
+    const [market, tokHtml, btcPriceFallback] = await Promise.all([
+        fetchGmtMarketDataWithFallbacks(deps),
         fetchTextGet('https://gomining.com/tokenomics', 9000),
         fetchLiveBtcPriceUsd(deps)
     ]);
@@ -207,12 +300,7 @@ async function fetchGmtTokenomicsHeartbeatData(deps) {
     const avgLockMatch = plainTok.match(/(\d+\+?\s*years?(?:,\s*\d+\s*months?)?)\s+Average lock-up period/i);
     const avgLockSummary = avgLockMatch ? `${avgLockMatch[1].trim()} (max 4y)` : '2+ years (max 4y)';
 
-    const md = cgData?.market_data || {};
-    const price = typeof md.current_price?.usd === 'number' ? md.current_price.usd : null;
-    const chg24 = typeof md.price_change_percentage_24h === 'number' ? md.price_change_percentage_24h : null;
-    const mcap = typeof md.market_cap?.usd === 'number' ? md.market_cap.usd : null;
-    const vol24 = typeof md.total_volume?.usd === 'number' ? md.total_volume.usd : null;
-    const cgCirc = typeof md.circulating_supply === 'number' ? Math.round(md.circulating_supply) : null;
+    const { price, chg24, mcap, vol24, cgCirc } = market;
 
     const currentSupply = Math.max(0, Math.round(initialSupply - totalBurned)) || cgCirc || 402276363;
     const fmtCompactUsd = (v) => v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : (v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v).toLocaleString()}`);
@@ -228,13 +316,11 @@ async function fetchGmtTokenomicsHeartbeatData(deps) {
     const progressPct = ((totalBurned / progressDenom) * 100).toFixed(1);
     const lockedTokensEst = Math.round(currentSupply * (lockedPct / 100));
 
-    const priceBtc = typeof md.current_price?.btc === 'number'
-        ? md.current_price.btc
+    const priceBtc = typeof market.priceBtc === 'number'
+        ? market.priceBtc
         : ((price !== null && btcPriceFallback > 0) ? (price / btcPriceFallback) : null);
-    const chg30dBtc = typeof md.price_change_percentage_30d_in_currency?.btc === 'number'
-        ? md.price_change_percentage_30d_in_currency.btc
-        : (typeof md.price_change_percentage_7d_in_currency?.btc === 'number' ? md.price_change_percentage_7d_in_currency.btc : null);
-    const ratioPeriodLabel = typeof md.price_change_percentage_30d_in_currency?.btc === 'number' ? '30d' : '7d';
+    const chg30dBtc = market.chg30dBtc;
+    const ratioPeriodLabel = market.ratioPeriodLabel || '30d';
     const satsPerGmt = priceBtc !== null ? Math.round(priceBtc * 1e8) : null;
 
     let rewardSignalSummary = 'Take GMT if 20% maint. buffer is low, else BTC';
