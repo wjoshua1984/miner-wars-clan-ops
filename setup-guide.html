@@ -66,6 +66,30 @@
     .site-footer a { color: #848E9C; text-decoration: none; }
     .site-footer a:hover { color: #F0B90B; }
   </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why is my Telegram bot not responding to /arena or /myshare commands in a group?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ensure the bot is promoted to Administrator in your Telegram group, or message @BotFather with /setprivacy and set it to Disable so the bot can read slash commands."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I find the Topic ID for a Telegram supergroup thread?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Right-click any message inside the topic thread and copy its link (for example https://t.me/c/1234567890/216). Paste the full link into Miner Wars Clan Ops and it parses both the chat ID and thread ID automatically."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <div class="wrap">
@@ -137,6 +161,16 @@
         <li>Paste your destination links under <strong>4 Channel / Topic Connections</strong> (Miner Wars Updates, General Chat, WARZONE, Daily Solo Earnings) and run a quick test message.</li>
         <li>Switch to the <strong>Game Arena</strong> tab and sign in to GoMining (or use <strong>Import Browser Session</strong> under Self-Diagnosis). The app is strictly read-only for gameplay—no auto-boosting or macro clicking.</li>
       </ol>
+    </div>
+
+    <div class="step-card">
+      <h2>6. Troubleshooting &amp; Common Setup Fixes</h2>
+      <ul>
+        <li><strong>Slash commands ignored in group chat:</strong> Message <code>@BotFather</code> &rarr; run <code>/setprivacy</code> &rarr; choose your bot &rarr; select <strong>Disable</strong> (or keep the bot promoted as a group Admin).</li>
+        <li><strong>404 / Topic Thread Not Found:</strong> Make sure you copied a message link from inside the exact topic thread (<code>https://t.me/c/.../216</code>), not the general group invite link.</li>
+        <li><strong>Game Arena session expired:</strong> Open <strong>Self-Diagnosis &rarr; Import Browser Session</strong> or sign in again inside the Game Arena tab.</li>
+      </ul>
+      <p style="margin-top:10px;font-size:13px;color:#B7BDC6;">Need command details? See the <a href="telegram-bot.html" style="color:#0ECB81;font-weight:700;">GoMining Telegram Bot &amp; 13 Slash Commands reference</a> or test returns with the <a href="calculator.html#tab-versus" style="color:#F0B90B;font-weight:700;">Solo vs. Miner Wars Calculator</a>.</p>
     </div>
 
     <div class="partner-bar" aria-label="Partner Spotlight">
