@@ -148,7 +148,7 @@
 
     <nav class="topnav" aria-label="Primary">
       <a href="./" class="active">🏠 Home &amp; Download</a>
-      <a href="calculator.html">🧮 Strategy Calculators</a>
+      <a href="calculator.html">🧮 Block Equity Calculator</a>
       <a href="telegram-bot.html">🤖 Telegram Bot &amp; Alerts</a>
       <a href="setup-guide.html">📖 Setup Guide</a>
       <a href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank" rel="noopener">⬇️ Latest Release</a>
@@ -158,21 +158,6 @@
       <h1>Miner Wars Clan Ops</h1>
       <p>ToS-safe GoMining Miner Wars &amp; MinerWars Telegram bot for Windows — real-time multiplier alerts (1x–256x+) across Dune, Horizon, Eclipse &amp; Odyssey leagues, live clan win chance, block equity calculator, PACE-ENGINE boost advisor, and automated MVP raffles.</p>
       <a class="dl-btn" href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank">Download Latest Windows Release</a>
-    </div>
-
-    <div class="card" style="margin-bottom:18px;border-color:#0ECB81;background:linear-gradient(135deg,#182128 0%,#1E2329 100%);">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
-        <div style="flex:1 1 340px;">
-          <h2 style="color:#0ECB81;font-size:16px;margin:0 0 6px 0;font-weight:700;">🛡️ 100% ToS-Safe GoMining Companion — Zero Auto-Boosting</h2>
-          <p style="color:#B7BDC6;font-size:13px;margin:0;">Unlike browser extensions that inject automated clickers or violate GoMining Terms of Service, Miner Wars Clan Ops is strictly read-only telemetry: real-time Telegram multiplier alerts, PACE-ENGINE boost math, and fair clan equity tracking.</p>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <a href="calculator.html#tab-versus" style="background:#2B313A;color:#F0B90B;text-decoration:none;font-size:12px;font-weight:700;padding:8px 12px;border-radius:8px;border:1px solid #3B424D;">⚔️ Solo vs. Miner Wars</a>
-          <a href="calculator.html#tab-equity" style="background:#2B313A;color:#EAECEF;text-decoration:none;font-size:12px;font-weight:700;padding:8px 12px;border-radius:8px;border:1px solid #3B424D;">⚡ Live Block Equity</a>
-          <a href="calculator.html#tab-roi" style="background:#2B313A;color:#EAECEF;text-decoration:none;font-size:12px;font-weight:700;padding:8px 12px;border-radius:8px;border:1px solid #3B424D;">📈 2028 Halving ROI</a>
-          <a href="telegram-bot.html" style="background:#2B313A;color:#0ECB81;text-decoration:none;font-size:12px;font-weight:700;padding:8px 12px;border-radius:8px;border:1px solid #3B424D;">🤖 Telegram Slash Commands</a>
-        </div>
-      </div>
     </div>
 
     <div class="trial-box">
@@ -414,12 +399,8 @@
     function applyHolidayPricing(holiday) {
       if (!holiday) return;
       const m = holiday.multiplier || 0.8;
-      const pct = Number(holiday.discountPercent) || Math.round((1 - m) * 100) || 20;
-      const saleTitle = /sale/i.test(holiday.name || '') ? holiday.name : `${holiday.name} Sale`;
       const banner = document.getElementById('holidayBanner');
-      banner.textContent = holiday.isCustom
-        ? `🎉 ${saleTitle} — ${pct}% Off All Subscriptions!`
-        : `🎉 ${saleTitle} — ${pct}% Off All Subscriptions Today (Ends 11:59 PM ET)!`;
+      banner.textContent = `🎉 ${holiday.name} Sale — 20% Off All Subscriptions Today (Ends 11:59 PM ET)!`;
       banner.style.display = 'block';
 
       document.getElementById('hybridPrice').innerHTML =
@@ -427,11 +408,11 @@
       document.getElementById('proPrice').innerHTML =
         `<span class="strike">$9.99</span>$${fmtSale(9.99, m)}/wk <span style="font-size:14px;color:#848E9C;">| <span class="strike">$29.99</span>$${fmtSale(29.99, m)}/mo | <span class="strike">$249</span>$${fmtSale(249.0, m)}/yr</span>`;
 
-      document.getElementById('btnHybridWk').textContent = `Pay $${fmtSale(4.99, m)} (7 Days — ${pct}% Off)`;
-      document.getElementById('btnHybridMo').textContent = `Pay $${fmtSale(14.99, m)} (30 Days — ${pct}% Off)`;
-      document.getElementById('btnProMo').textContent = `Pay $${fmtSale(29.99, m)} (30 Days — ${pct}% Off)`;
-      document.getElementById('btnProWk').textContent = `Pay $${fmtSale(9.99, m)} (7 Days — ${pct}% Off)`;
-      document.getElementById('btnProYr').textContent = `Pay $${fmtSale(249.0, m)} (1 Year — ${pct}% Off)`;
+      document.getElementById('btnHybridWk').textContent = `Pay $${fmtSale(4.99, m)} (7 Days — 20% Off)`;
+      document.getElementById('btnHybridMo').textContent = `Pay $${fmtSale(14.99, m)} (30 Days — 20% Off)`;
+      document.getElementById('btnProMo').textContent = `Pay $${fmtSale(29.99, m)} (30 Days — 20% Off)`;
+      document.getElementById('btnProWk').textContent = `Pay $${fmtSale(9.99, m)} (7 Days — 20% Off)`;
+      document.getElementById('btnProYr').textContent = `Pay $${fmtSale(249.0, m)} (1 Year — 20% Off)`;
     }
 
     applyHolidayPricing(getActiveUsHoliday());
