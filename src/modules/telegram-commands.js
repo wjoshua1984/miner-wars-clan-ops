@@ -511,14 +511,19 @@ function createTelegramCommandsEngine(deps = {}) {
                     }
                     const relayBase = String(cfg.telegramRelayUrl || 'https://clanops.wjoshua1984.workers.dev').replace(/\/+$/, '');
                     const adminCid = String(cfg.adminChatId || '').trim();
-                    const u = new URL(`${relayBase}/telegram/poll-commands?clanId=${encodeURIComponent(cid)}&pairingCode=${encodeURIComponent(pcode)}&adminChatId=${encodeURIComponent(adminCid)}`);
+                    const u = new URL(`${relayBase}/telegram/poll-commands`);
+                    const pollBody = JSON.stringify({ clanId: cid, pairingCode: pcode, adminChatId: adminCid });
                     const res = await new Promise((resolve) => {
                         const req = https.request({
                             hostname: u.hostname,
                             port: u.port ? Number(u.port) : 443,
                             family: 4,
-                            path: u.pathname + u.search,
-                            method: 'GET'
+                            path: u.pathname,
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Content-Length': Buffer.byteLength(pollBody)
+                            }
                         }, (r) => {
                             let body = '';
                             r.on('data', c => body += c);
@@ -526,15 +531,17 @@ function createTelegramCommandsEngine(deps = {}) {
                         });
                         req.on('error', (err) => resolve({ ok: false, error: err.message }));
                         req.setTimeout(10000, () => { try { req.destroy(); } catch (_) {} resolve({ ok: false, error: 'Poll timeout' }); });
+                        req.write(pollBody);
                         req.end();
                     });
                     if (res && !res.ok && res.error) {
                         logger.log('Telegram', `WARN: Shared command poll error: ${res.error}`, { severity: 'WARN' });
                     }
-                    if (res && res.ok && Array.isArray(res.updates)) {
+                    if (res && res.ok && Array.isArray(res.updates) && res.updates.length > 0) {
+                        logger.log('Telegram', `📥 Polled ${res.updates.length} queued command(s) from shared bot.`);
                         for (const upd of res.updates) {
                             const msg = upd?.message;
-                            if (msg && msg.date && (msg.date * 1000) >= (Date.now() - 180000)) {
+                            if (msg && (!msg.date || (msg.date * 1000) >= (Date.now() - 1800000))) {
                                 if (msg.from && !msg.from.is_bot && isAuthorizedTelegramChat(msg.chat)) {
                                     db.recordTelegramMember(msg.from);
                                 }
