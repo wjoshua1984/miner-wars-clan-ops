@@ -1,0 +1,79 @@
+name: Sync Storefront Release
+
+on:
+  schedule:
+    # Checks MW_Storefront_Manifest every 30 minutes
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-storefront:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Storefront Manifest
+        id: manifest
+        shell: pwsh
+        run: |
+          $manifestUrl = "https://docs.google.com/document/d/11wDCCPFtzNdKklhVSC2YlsDcaGZ_-7VgLefsCWG32mM/export?format=txt"
+          $raw = (Invoke-WebRequest -Uri $manifestUrl -UseBasicParsing).Content
+          $raw = $raw -replace "^\uFEFF", ""
+          $raw = $raw -replace "[\u201C\u201D]", '"'
+          $jsonStart = $raw.IndexOf('{')
+          $jsonEnd = $raw.LastIndexOf('}')
+          if ($jsonStart -lt 0 -or $jsonEnd -lt $jsonStart) {
+            throw "Could not find JSON in MW_Storefront_Manifest."
+          }
+          $jsonText = $raw.Substring($jsonStart, $jsonEnd - $jsonStart + 1)
+          $manifest = $jsonText | ConvertFrom-Json
+
+          $version = $manifest.version.Trim()
+          $downloadUrl = if ($manifest.downloadUrl) { $manifest.downloadUrl } else { "https://drive.google.com/uc?export=download&id=$($manifest.fileId)" }
+          $expectedSha = if ($manifest.sha256) { $manifest.sha256.Trim().ToLower() } else { "" }
+
+          Write-Host "Storefront Manifest Version: $version"
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "download_url=$downloadUrl" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "expected_sha=$expectedSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Download, Verify & Extract Storefront Zip
+        shell: pwsh
+        run: |
+          $zipPath = Join-Path $env:RUNNER_TEMP "miner_wars_storefront.zip"
+          Invoke-WebRequest -Uri "${{ steps.manifest.outputs.download_url }}" -OutFile $zipPath -UseBasicParsing
+          if ((Get-Item $zipPath).Length -lt 1024) {
+            throw "Downloaded storefront zip is unexpectedly small. Check Drive sharing permissions."
+          }
+
+          $expectedSha = "${{ steps.manifest.outputs.expected_sha }}"
+          if ($expectedSha) {
+            $actualSha = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLower()
+            if ($actualSha -ne $expectedSha) {
+              throw "SHA-256 mismatch! Expected $expectedSha, got $actualSha"
+            }
+          }
+
+          # Extract directly over repo root WITHOUT deleting desktop app files (src/, test/, package.json, etc.)
+          Expand-Archive -Path $zipPath -DestinationPath . -Force
+
+      - name: Commit & Push Updated Storefront to Main
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ':!.github/workflows'
+          $status = git status --porcelain
+          if ($status) {
+            git commit -m "chore: sync storefront v${{ steps.manifest.outputs.version }}"
+            git push origin HEAD:main
+            Write-Host "Storefront updated and pushed to main."
+          } else {
+            Write-Host "Storefront already up to date. Nothing to commit."
+          }
