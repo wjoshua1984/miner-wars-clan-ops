@@ -895,23 +895,33 @@ function registerIpcHandlers(deps = {}) {
         ipcMain.handle('generate-shared-bot-code', async (event, { clanId } = {}) => {
             const cid = String(clanId || db.data.config.clanId || '').trim();
             if (!cid) return { ok: false, error: 'Enter your GoMining Clan ID first.' };
+            const previousCode = String(db.data.config.sharedBotPairingCode || '').trim();
             const code = 'MW-' + cid + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-            db.data.config.sharedBotPairingCode = code;
-            db.save();
             const relayBase = String(db.data.config.telegramRelayUrl || 'https://clanops.wjoshua1984.workers.dev').replace(/\/+$/, '');
             try {
                 const u = new URL(relayBase + '/telegram/pair');
-                const bodyStr = JSON.stringify({ clanId: cid, code });
-                await new Promise((resolve) => {
+                const bodyStr = JSON.stringify({ clanId: cid, code, previousCode });
+                const resJson = await new Promise((resolve) => {
                     const req = https.request({
                         hostname: u.hostname, port: u.port ? Number(u.port) : 443, path: u.pathname, method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(bodyStr) }
-                    }, (res) => { res.resume(); res.on('end', resolve); });
-                    req.on('error', resolve);
+                    }, (res) => {
+                        let raw = '';
+                        res.on('data', (c) => { raw += c; });
+                        res.on('end', () => {
+                            try { resolve(JSON.parse(raw)); } catch (_) { resolve({ ok: true }); }
+                        });
+                    });
+                    req.on('error', () => resolve({ ok: false, error: 'Could not reach pairing server.' }));
                     req.write(bodyStr);
                     req.end();
                 });
+                if (resJson && resJson.ok === false) {
+                    return { ok: false, error: resJson.error || 'Pairing rejected by server.' };
+                }
             } catch (_) {}
+            db.data.config.sharedBotPairingCode = code;
+            db.save();
             return { ok: true, code };
         });
 
