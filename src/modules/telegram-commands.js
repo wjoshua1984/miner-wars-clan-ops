@@ -498,9 +498,17 @@ function createTelegramCommandsEngine(deps = {}) {
                 const cfg = db.data?.config || {};
                 const cid = String(cfg.clanId || '').trim();
                 const pcode = String(cfg.sharedBotPairingCode || '').trim();
-                if (!cid || !pcode || !cfg.sharedBotPairedChatId) {
+                if (!cid || !pcode) {
+                    if (!pollTelegramCommandsOnce._loggedSkip) {
+                        pollTelegramCommandsOnce._loggedSkip = true;
+                        logger.log('Telegram', `Shared command poller waiting (clanId="${cid}", hasPairingCode=${Boolean(pcode)}).`);
+                    }
                     nextDelay = 10000;
                 } else {
+                    if (!pollTelegramCommandsOnce._loggedActive) {
+                        pollTelegramCommandsOnce._loggedActive = true;
+                        logger.log('Telegram', `🤖 Shared command poller active (clanId=${cid}, pairedChat="${cfg.sharedBotPairedChatId || ''}").`);
+                    }
                     const relayBase = String(cfg.telegramRelayUrl || 'https://clanops.wjoshua1984.workers.dev').replace(/\/+$/, '');
                     const adminCid = String(cfg.adminChatId || '').trim();
                     const u = new URL(`${relayBase}/telegram/poll-commands?clanId=${encodeURIComponent(cid)}&pairingCode=${encodeURIComponent(pcode)}&adminChatId=${encodeURIComponent(adminCid)}`);
@@ -514,10 +522,10 @@ function createTelegramCommandsEngine(deps = {}) {
                         }, (r) => {
                             let body = '';
                             r.on('data', c => body += c);
-                            r.on('end', () => { try { resolve(JSON.parse(body)); } catch (_) { resolve(null); } });
+                            r.on('end', () => { try { resolve(JSON.parse(body)); } catch (err) { resolve({ ok: false, error: 'JSON parse: ' + err.message }); } });
                         });
-                        req.on('error', () => resolve(null));
-                        req.setTimeout(10000, () => { try { req.destroy(); } catch (_) {} resolve(null); });
+                        req.on('error', (err) => resolve({ ok: false, error: err.message }));
+                        req.setTimeout(10000, () => { try { req.destroy(); } catch (_) {} resolve({ ok: false, error: 'Poll timeout' }); });
                         req.end();
                     });
                     if (res && !res.ok && res.error) {
@@ -560,6 +568,7 @@ function createTelegramCommandsEngine(deps = {}) {
                 }
             }
         } catch (e) {
+            logger.log('Telegram', `WARN: Command poller exception: ${e.message}`, { severity: 'WARN' });
             nextDelay = 10000;
         }
         if (tgCmdActive) {
