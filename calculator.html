@@ -898,13 +898,15 @@
     setInterval(() => { if (!document.hidden) stepPartner(1); }, 12000);
     let _calcGaTimer = null;
     document.querySelectorAll('.tab-panel input, .tab-panel select').forEach(el => {
-      el.addEventListener('change', () => {
+      const fireCalcGa = () => {
         clearTimeout(_calcGaTimer);
         _calcGaTimer = setTimeout(() => {
           const active = document.querySelector('.tab-panel.active')?.id?.replace('tab-', '') || 'unknown';
-          trackEv('calculator_interact', { tab_id: active, input_id: el.id || 'input' });
-        }, 1500);
-      });
+          trackEv('calculator_interact', { tab_id: active, input_id: el.id || 'input', transport_type: 'beacon' });
+        }, 600);
+      };
+      el.addEventListener('input', fireCalcGa);
+      el.addEventListener('change', fireCalcGa);
     });
     document.getElementById('partnerSpotlightLink')?.addEventListener('click', () => trackEv('partner_click', { page: 'calculator' }));
   </script>
