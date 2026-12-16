@@ -29,14 +29,38 @@ function createTelegramCommandsEngine(deps = {}) {
 
     function tgApiPost(method, payload = {}) {
         return new Promise((resolve) => {
-            const botToken = db.data?.config?.telegramBotToken;
-            if (!botToken) return resolve({ ok: false, error: 'Missing bot token' });
-            const postData = JSON.stringify(payload);
+            const cfg = db.data?.config || {};
+            const isShared = String(cfg.telegramMode || 'custom').toLowerCase() === 'shared';
+            const botToken = cfg.telegramBotToken;
+            let hostname = 'api.telegram.org';
+            let port = 443;
+            let reqPath = `/bot${botToken}/${method}`;
+            let postData = JSON.stringify(payload);
+
+            if (isShared) {
+                if (method !== 'sendMessage' && method !== 'editMessageText' && method !== 'deleteMessage') {
+                    return resolve({ ok: false, error: 'Unsupported relay method' });
+                }
+                const relayBase = String(cfg.telegramRelayUrl || 'https://clanops.wjoshua1984.workers.dev').replace(/\/+$/, '');
+                const u = new URL(relayBase + '/telegram/relay');
+                hostname = u.hostname;
+                port = u.port ? Number(u.port) : 443;
+                reqPath = u.pathname + u.search;
+                postData = JSON.stringify({
+                    action: method,
+                    clanId: String(cfg.clanId || '').trim(),
+                    pairingCode: String(cfg.sharedBotPairingCode || '').trim(),
+                    payload
+                });
+            } else if (!botToken) {
+                return resolve({ ok: false, error: 'Missing bot token' });
+            }
+
             const req = https.request({
-                hostname: 'api.telegram.org',
-                port: 443,
+                hostname,
+                port,
                 family: 4,
-                path: `/bot${botToken}/${method}`,
+                path: reqPath,
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -91,6 +115,9 @@ function createTelegramCommandsEngine(deps = {}) {
         const destKeys = ['adminDiagnostics', 'warzone', 'minerWarsUpdates', 'generalChat', 'soloEarnings'];
         const allowed = new Set();
         if (cfg.telegramChatId) allowed.add(String(cfg.telegramChatId).trim().toLowerCase());
+        if (String(cfg.telegramMode || 'custom').toLowerCase() === 'shared' && cfg.sharedBotPairedChatId) {
+            allowed.add(String(cfg.sharedBotPairedChatId).trim().toLowerCase());
+        }
         if (cfg.telegramAdminChatId) allowed.add(String(cfg.telegramAdminChatId).trim().toLowerCase());
         for (const k of destKeys) {
             const r = resolveDestination(k);
@@ -460,7 +487,45 @@ function createTelegramCommandsEngine(deps = {}) {
         const botToken = db.data?.config?.telegramBotToken;
         let nextDelay = 2000;
         try {
-            if (telegramMode === 'shared' || !botToken) {
+            if (telegramMode === 'shared') {
+                const cfg = db.data?.config || {};
+                const cid = String(cfg.clanId || '').trim();
+                const pcode = String(cfg.sharedBotPairingCode || '').trim();
+                if (!cid || !pcode || !cfg.sharedBotPairedChatId) {
+                    nextDelay = 10000;
+                } else {
+                    const relayBase = String(cfg.telegramRelayUrl || 'https://clanops.wjoshua1984.workers.dev').replace(/\/+$/, '');
+                    const u = new URL(`${relayBase}/telegram/poll-commands?clanId=${encodeURIComponent(cid)}&pairingCode=${encodeURIComponent(pcode)}`);
+                    const res = await new Promise((resolve) => {
+                        const req = https.request({
+                            hostname: u.hostname,
+                            port: u.port ? Number(u.port) : 443,
+                            family: 4,
+                            path: u.pathname + u.search,
+                            method: 'GET'
+                        }, (r) => {
+                            let body = '';
+                            r.on('data', c => body += c);
+                            r.on('end', () => { try { resolve(JSON.parse(body)); } catch (_) { resolve(null); } });
+                        });
+                        req.on('error', () => resolve(null));
+                        req.setTimeout(10000, () => { try { req.destroy(); } catch (_) {} resolve(null); });
+                        req.end();
+                    });
+                    if (res && res.ok && Array.isArray(res.updates)) {
+                        for (const upd of res.updates) {
+                            const msg = upd?.message;
+                            if (msg && msg.date && (msg.date * 1000) >= (Date.now() - 180000)) {
+                                if (msg.from && !msg.from.is_bot && isAuthorizedTelegramChat(msg.chat)) {
+                                    db.recordTelegramMember(msg.from);
+                                }
+                                await handleTelegramCommand(msg);
+                            }
+                        }
+                    }
+                    nextDelay = 3000;
+                }
+            } else if (!botToken) {
                 nextDelay = 15000;
             } else {
                 const res = await tgApiPost('getUpdates', {
