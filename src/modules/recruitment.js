@@ -370,7 +370,7 @@ function createRecruitmentEngine(deps = {}) {
             frame: false,
             show: false,
             backgroundColor: '#0d1117',
-            webPreferences: { contextIsolation: true }
+            webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
         });
         try {
             await win.loadFile(tmpHtmlPath);

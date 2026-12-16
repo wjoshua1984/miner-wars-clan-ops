@@ -37,7 +37,9 @@ function registerIpcHandlers(deps = {}) {
         switchTabTo,
         triggerVictoryAlert,
         captureActionScreenshot,
-        deleteTelegramMessage
+        deleteTelegramMessage,
+        getVerifiedWinningMember = () => ({ name: 'Caspr', power: '0.00 TH/s' }),
+        updateViewBounds = () => {}
     } = deps;
 
     const ipcMain = {

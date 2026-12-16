@@ -3923,7 +3923,9 @@ function setupIpcHandlers() {
         switchTabTo,
         triggerVictoryAlert,
         captureActionScreenshot,
-        deleteTelegramMessage
+        deleteTelegramMessage,
+        getVerifiedWinningMember,
+        updateViewBounds
     });
 }
 
