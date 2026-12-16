@@ -29,8 +29,8 @@
     "step": [
       { "@type": "HowToStep", "name": "Download & Install", "text": "Download the Windows Setup or Portable executable from GitHub Releases and launch it." },
       { "@type": "HowToStep", "name": "Find Clan Name & ID", "text": "Open your clan pool page on app.gomining.com/miner-wars/pool/<ID> and copy your numeric Clan ID." },
-      { "@type": "HowToStep", "name": "Create Telegram Bot", "text": "Create a bot with @BotFather (/newbot), add it to your clan group as Admin with Post, Edit, Delete, and Manage Topics permissions." },
-      { "@type": "HowToStep", "name": "Connect in Telegram & Topics", "text": "Enter your Clan Name, Clan ID, Bot Token, Admin Diagnostics Chat ID, and Channel/Topic links in the app." },
+      { "@type": "HowToStep", "name": "Connect Telegram Bot (BotFather Easy Mode or Hard Mode)", "text": "Use BotFather Easy Mode by pairing @MinerWarsClanOpsBot with a /link code, or use BotFather Hard Mode to create your own bot via @BotFather (/newbot) and paste your token." },
+      { "@type": "HowToStep", "name": "Add Named Channels & Sign In", "text": "Enter your Clan Name, Clan ID, Admin Diagnostics Chat ID, and add your Named Channels & Topic Presets in the app." },
       { "@type": "HowToStep", "name": "Sign In to GoMining Arena", "text": "Sign in inside the Game Arena tab (or import your browser session) to start 24/7 read-only telemetry." }
     ]
   }
@@ -103,12 +103,20 @@
     </div>
 
     <div class="step-card">
-      <h2>3. Create &amp; Configure Your Telegram Bot</h2>
+      <h2>3. Connect Your Telegram Bot</h2>
+      <div class="tip" style="margin-top:0; margin-bottom:12px;">
+        <strong>Option A — BotFather Easy Mode (<code>@MinerWarsClanOpsBot</code> • Recommended):</strong> Skip <code>@BotFather</code> completely and pair our shared official bot in 30 seconds.
+      </div>
+      <ol style="margin-bottom:14px;">
+        <li>In the app's <strong>Telegram &amp; Topics</strong> tab, set Bot Mode to <strong>Shared Official Bot (<code>@MinerWarsClanOpsBot</code>)</strong>.</li>
+        <li>Add <code>@MinerWarsClanOpsBot</code> to your clan Telegram group or channel and promote it to <strong>Administrator</strong> with <strong>Post Messages</strong>, <strong>Edit Messages</strong> (for the live 20s dashboard), <strong>Delete Messages</strong> (for auto-expiring multiplier alerts), and <strong>Manage Topics</strong> (if using forum threads).</li>
+        <li>Click <strong>Generate /link Code</strong> in the app, send <code>/link YOUR_CODE</code> in your Telegram group, and click <strong>Check Pairing</strong>.</li>
+      </ol>
+      <p style="font-size:14px; color:#F0B90B; font-weight:700; margin-bottom:6px;">Option B — BotFather Hard Mode (Custom <code>@BotFather</code> Token)</p>
       <ol>
         <li>Message <code>@BotFather</code> on Telegram and run <code>/newbot</code>.</li>
         <li>Choose a display name and a username ending in <code>bot</code>, then copy the generated <strong>Bot Token</strong>.</li>
-        <li>Add the bot to your clan Telegram group or channel and promote it to <strong>Administrator</strong> with these permissions:
-          <strong>Post Messages</strong>, <strong>Edit Messages</strong> (for the live 20s dashboard), <strong>Delete Messages</strong> (for 15m auto-expiring multiplier alerts), and <strong>Manage Topics</strong> (if using forum threads).</li>
+        <li>Add your custom bot to your clan Telegram group or channel as <strong>Administrator</strong> with <strong>Post Messages</strong>, <strong>Edit Messages</strong>, <strong>Delete Messages</strong>, and <strong>Manage Topics</strong>, then paste the token into the app under <strong>Custom @BotFather Token</strong>.</li>
       </ol>
     </div>
 
@@ -133,8 +141,8 @@
       <ol>
         <li>Open the <strong>Telegram &amp; Topics</strong> tab in Miner Wars Clan Ops.</li>
         <li>Optional: Paste a Trial, Hybrid, or Pro key in <strong>License &amp; Plan</strong> and click <strong>Verify</strong> (Free tier works with no key).</li>
-        <li>Enter your <strong>Clan Name</strong>, <strong>Clan ID</strong>, <strong>Bot Token</strong>, and <strong>Admin Diagnostics Chat ID</strong>, then click <strong>Save Credentials</strong>.</li>
-        <li>Paste your destination links under <strong>4 Channel / Topic Connections</strong> (Miner Wars Updates, General Chat, WARZONE, Daily Solo Earnings) and run a quick test message.</li>
+        <li>Enter your <strong>Clan Name</strong>, <strong>Clan ID</strong>, and <strong>Admin Diagnostics Chat ID</strong> (plus your <strong>Bot Token</strong> if using BotFather Hard Mode), then click <strong>Save Credentials</strong>.</li>
+        <li>Add your channels in <strong>Named Channels &amp; Topic Presets</strong> (using <strong>+ Add Channel</strong> for as many named destinations as you want) or paste any <code>t.me</code> link directly per template, then run a quick test message.</li>
         <li>Switch to the <strong>Game Arena</strong> tab and sign in to GoMining (or use <strong>Import Browser Session</strong> under Self-Diagnosis). The app is strictly read-only for gameplay—no auto-boosting or macro clicking.</li>
       </ol>
     </div>
