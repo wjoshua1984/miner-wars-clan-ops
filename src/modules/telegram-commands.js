@@ -502,7 +502,8 @@ function createTelegramCommandsEngine(deps = {}) {
                     nextDelay = 10000;
                 } else {
                     const relayBase = String(cfg.telegramRelayUrl || 'https://clanops.wjoshua1984.workers.dev').replace(/\/+$/, '');
-                    const u = new URL(`${relayBase}/telegram/poll-commands?clanId=${encodeURIComponent(cid)}&pairingCode=${encodeURIComponent(pcode)}`);
+                    const adminCid = String(cfg.adminChatId || '').trim();
+                    const u = new URL(`${relayBase}/telegram/poll-commands?clanId=${encodeURIComponent(cid)}&pairingCode=${encodeURIComponent(pcode)}&adminChatId=${encodeURIComponent(adminCid)}`);
                     const res = await new Promise((resolve) => {
                         const req = https.request({
                             hostname: u.hostname,
