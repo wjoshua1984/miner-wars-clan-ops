@@ -49,6 +49,146 @@ document.addEventListener('DOMContentLoaded', async () => {
         lowestContributorsWeek: "1. <b>Lucath3fish</b> (8.89 TH/s) — <b>0 blocks won</b>\n2. <b>383woohoo383</b> (12.03 TH/s) — <b>0 blocks won</b>\n3. <b>Omar was</b> (18.47 TH/s) — <b>0 blocks won</b>\n4. <b>Caspr</b> (286.88 TH/s) — <b>0 blocks won</b>\n5. <b>DCmining@WAGREBORN</b> (5,651.12 TH/s) — <b>0 blocks won</b>",
     };
 
+    function getEffectiveCustomChannels(cfg) {
+        if (Array.isArray(cfg?.customChannels) && cfg.customChannels.length > 0) {
+            return cfg.customChannels;
+        }
+        const seeded = [];
+        if (cfg?.channelMinerWars) seeded.push({ id: 'minerWarsUpdates', name: 'Miner Wars Updates', url: cfg.channelMinerWars });
+        if (cfg?.channelGeneralChat) seeded.push({ id: 'generalChat', name: 'General Chat', url: cfg.channelGeneralChat });
+        if (cfg?.channelWarzone) seeded.push({ id: 'warzone', name: 'WARZONE', url: cfg.channelWarzone });
+        if (cfg?.channelSoloEarnings) seeded.push({ id: 'soloEarnings', name: 'Daily Solo Estimated Earnings Report', url: cfg.channelSoloEarnings });
+        if (cfg?.channelRaffle) seeded.push({ id: 'raffle', name: 'Raffle Channel', url: cfg.channelRaffle });
+        if (seeded.length === 0) {
+            seeded.push({ id: 'minerWarsUpdates', name: 'Miner Wars Updates', url: '' });
+        }
+        return seeded;
+    }
+
+    function formatDestinationLabel(destKey, cfg) {
+        const raw = String(destKey || '').trim();
+        if (!raw) return 'Default Paired Chat';
+        if (raw === 'adminDiagnostics') return 'Admin Diagnostics Channel';
+        const channels = getEffectiveCustomChannels(cfg || {});
+        const matched = channels.find(ch =>
+            ch && (ch.id === raw || (ch.name && ch.name.trim().toLowerCase() === raw.toLowerCase()) || (ch.url && ch.url.trim() === raw))
+        );
+        if (matched) {
+            const topicMatch = String(matched.url || '').match(/\/(\d+)$/);
+            return topicMatch ? `${matched.name} (Topic #${topicMatch[1]})` : (matched.name || matched.url);
+        }
+        const tmeTopic = raw.match(/t\.me\/(?:c\/)?[^/]+\/(\d+)/i);
+        if (tmeTopic) return `${raw} (Topic #${tmeTopic[1]})`;
+        if (raw === 'minerWarsUpdates') return 'Miner Wars Updates';
+        if (raw === 'generalChat') return 'General Chat';
+        if (raw === 'warzone') return 'WARZONE';
+        if (raw === 'soloEarnings') return 'Daily Solo Estimated Earnings Report';
+        if (raw === 'raffle') return 'Raffle Channel';
+        return raw;
+    }
+
+    function refreshChannelDropdowns(channels) {
+        const list = Array.isArray(channels) ? channels : [];
+        const datalist = document.getElementById('templateDestPresets');
+        if (datalist) {
+            datalist.innerHTML = '';
+            list.forEach(ch => {
+                if (!ch || (!ch.name && !ch.url)) return;
+                const opt = document.createElement('option');
+                opt.value = ch.url || ch.name;
+                opt.label = ch.name ? `${ch.name}${ch.url ? ' — ' + ch.url : ''}` : ch.url;
+                datalist.appendChild(opt);
+            });
+            const adminOpt = document.createElement('option');
+            adminOpt.value = 'adminDiagnostics';
+            adminOpt.label = 'Admin Diagnostics Channel';
+            datalist.appendChild(adminOpt);
+        }
+        const testSel = document.getElementById('testChannelSelect');
+        if (testSel) {
+            const prev = testSel.value;
+            testSel.innerHTML = '';
+            list.forEach(ch => {
+                if (!ch || !ch.url) return;
+                const opt = document.createElement('option');
+                opt.value = ch.url;
+                opt.textContent = `Test: ${ch.name || ch.url}`;
+                testSel.appendChild(opt);
+            });
+            const adminOpt = document.createElement('option');
+            adminOpt.value = 'adminDiagnostics';
+            adminOpt.textContent = 'Test: Admin Diagnostics Channel';
+            testSel.appendChild(adminOpt);
+            if (prev && Array.from(testSel.options).some(o => o.value === prev)) {
+                testSel.value = prev;
+            }
+        }
+    }
+
+    function addCustomChannelRow(ch = { id: '', name: '', url: '' }) {
+        const container = document.getElementById('customChannelsList');
+        if (!container) return;
+        const row = document.createElement('div');
+        row.className = 'custom-channel-row';
+        row.dataset.channelId = ch.id || ('ch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+        row.style.cssText = 'display:grid; grid-template-columns: 1fr 1.4fr 32px; gap:8px; align-items:center;';
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'form-input custom-channel-name';
+        nameInput.placeholder = 'Channel Name (e.g. WARZONE)';
+        nameInput.value = ch.name || '';
+
+        const urlInput = document.createElement('input');
+        urlInput.type = 'text';
+        urlInput.className = 'form-input custom-channel-url';
+        urlInput.placeholder = 't.me/Group/Topic, @channel, or -100...';
+        urlInput.value = ch.url || '';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-secondary';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Remove channel';
+        delBtn.style.cssText = 'padding:6px 0; text-align:center;';
+        delBtn.addEventListener('click', () => {
+            row.remove();
+            refreshChannelDropdowns(collectCustomChannelsFromDOM());
+            updateTelegramPreview();
+        });
+
+        row.appendChild(nameInput);
+        row.appendChild(urlInput);
+        row.appendChild(delBtn);
+        container.appendChild(row);
+    }
+
+    function collectCustomChannelsFromDOM() {
+        const rows = document.querySelectorAll('#customChannelsList .custom-channel-row');
+        const result = [];
+        rows.forEach(row => {
+            const name = row.querySelector('.custom-channel-name')?.value?.trim() || '';
+            const url = row.querySelector('.custom-channel-url')?.value?.trim() || '';
+            if (name || url) {
+                result.push({
+                    id: row.dataset.channelId || ('ch_' + result.length),
+                    name: name || url,
+                    url
+                });
+            }
+        });
+        return result;
+    }
+
+    function renderCustomChannelsList(cfg) {
+        const container = document.getElementById('customChannelsList');
+        if (!container) return;
+        container.innerHTML = '';
+        const channels = getEffectiveCustomChannels(cfg);
+        channels.forEach(ch => addCustomChannelRow(ch));
+        refreshChannelDropdowns(channels);
+    }
+
     function updateTelegramPreview() {
         if (!previewEl) return;
         const rawTemplate = (tmplEditor ? tmplEditor.value : "") || currentConfig?.templates?.[currentTemplateKey] || "";
@@ -66,11 +206,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     if (expirationInput) { SAMPLE_DATA.expirationMinutes = expirationInput.value || "15"; }
-        let destLabel = "Miner Wars Updates (Topic #216)";
-        if (destKey === "generalChat") destLabel = "General Chat";
-        else if (destKey === "warzone") destLabel = "WARZONE";
-        else if (destKey === "soloEarnings") destLabel = "Daily Solo Estimated Earnings Report";
-        else if (destKey === "adminDiagnostics") destLabel = "Admin Diagnostics Channel";
+        const destLabel = formatDestinationLabel(destKey, currentConfig);
         if (badgeEl) badgeEl.textContent = `Destination: ${destLabel}`;
 
         if (!rawTemplate) {
@@ -436,10 +572,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (document.getElementById('adminChatInput')) document.getElementById('adminChatInput').value = cfg.adminChatId || '';
         if (document.getElementById('evBlockGmt1xInput')) document.getElementById('evBlockGmt1xInput').value = cfg.evBlockGmt1x ?? 10;
         if (document.getElementById('evGmtPer1mPpsInput')) document.getElementById('evGmtPer1mPpsInput').value = cfg.evGmtPer1mPps ?? 1.5;
-        if (document.getElementById('minerWarsTopicInput')) document.getElementById('minerWarsTopicInput').value = cfg.channelMinerWars || '';
-        if (document.getElementById('generalChatTopicInput')) document.getElementById('generalChatTopicInput').value = cfg.channelGeneralChat || '';
-        if (document.getElementById('warzoneTopicInput')) document.getElementById('warzoneTopicInput').value = cfg.channelWarzone || '';
-        if (document.getElementById('soloEarningsTopicInput')) document.getElementById('soloEarningsTopicInput').value = cfg.channelSoloEarnings || '';
+        renderCustomChannelsList(cfg);
         if (document.getElementById('raffleTopicInput')) document.getElementById('raffleTopicInput').value = cfg.channelRaffle || '';
         if (document.getElementById('tmplRaffleOpening')) document.getElementById('tmplRaffleOpening').value = cfg.templates?.raffleOpening || '';
         if (document.getElementById('tmplRaffleDaily')) document.getElementById('tmplRaffleDaily').value = cfg.templates?.raffleDailyProgress || '';
@@ -1200,8 +1333,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (tmplDest) {
+        tmplDest.addEventListener('input', updateTelegramPreview);
         tmplDest.addEventListener('change', updateTelegramPreview);
     }
+    document.getElementById('btnAddChannelRow')?.addEventListener('click', () => {
+        addCustomChannelRow({ id: '', name: '', url: '' });
+    });
 
     if (expirationInput) {
         const handleExpChange = () => {
@@ -1247,10 +1384,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (modeEl) currentConfig.telegramMode = modeEl.value;
         const botEl = document.getElementById('botTokenInput');
         const adminEl = document.getElementById('adminChatInput');
-        const mwEl = document.getElementById('minerWarsTopicInput');
-        const genEl = document.getElementById('generalChatTopicInput');
-        const wzEl = document.getElementById('warzoneTopicInput');
-        const soloEl = document.getElementById('soloEarningsTopicInput');
         if (cNameEl) currentConfig.clanName = cNameEl.value.trim();
         if (cIdEl) currentConfig.clanId = cIdEl.value.trim();
         if (botEl) currentConfig.telegramBotToken = botEl.value.trim();
@@ -1259,10 +1392,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         const evCostEl = document.getElementById('evGmtPer1mPpsInput');
         if (evRewardEl) currentConfig.evBlockGmt1x = parseFloat(evRewardEl.value) || 10;
         if (evCostEl) currentConfig.evGmtPer1mPps = parseFloat(evCostEl.value) || 1.5;
-        if (mwEl) currentConfig.channelMinerWars = mwEl.value.trim();
-        if (genEl) currentConfig.channelGeneralChat = genEl.value.trim();
-        if (wzEl) currentConfig.channelWarzone = wzEl.value.trim();
-        if (soloEl) currentConfig.channelSoloEarnings = soloEl.value.trim();
+        if (document.getElementById('customChannelsList')) {
+            const customList = collectCustomChannelsFromDOM();
+            currentConfig.customChannels = customList;
+            const findUrl = (id, namePart) => (customList.find(c => c.id === id || (c.name || '').toLowerCase().includes(namePart)) || {}).url;
+            const mwUrl = findUrl('minerWarsUpdates', 'miner wars');
+            const genUrl = findUrl('generalChat', 'general');
+            const wzUrl = findUrl('warzone', 'warzone');
+            const soloUrl = findUrl('soloEarnings', 'solo');
+            if (mwUrl !== undefined) currentConfig.channelMinerWars = mwUrl;
+            if (genUrl !== undefined) currentConfig.channelGeneralChat = genUrl;
+            if (wzUrl !== undefined) currentConfig.channelWarzone = wzUrl;
+            if (soloUrl !== undefined) currentConfig.channelSoloEarnings = soloUrl;
+            refreshChannelDropdowns(customList);
+            updateTelegramPreview();
+        }
         if (autoDeleteCb) currentConfig.autoDeleteMultipliers = autoDeleteCb.checked;
         if (expirationInput) currentConfig.expirationMinutes = parseInt(expirationInput.value, 10) || 15;
 
@@ -1415,12 +1559,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     document.getElementById('btnTestCurrentTemplate')?.addEventListener('click', async () => {
-        showToast("Sending template test alert...");
-        const res = await window.electronAPI.testSendTemplate(currentTemplateKey, tmplEditor ? tmplEditor.value : "", tmplDest ? tmplDest.value : "minerWarsUpdates");
-        if (res.ok) {
-            showToast(`✅ Test alert delivered!`);
-        } else {
-            showToast(`❌ Error: ${res.error || 'Failed'}`);
+        try {
+            showToast("Sending template test alert...");
+            const destVal = tmplDest ? tmplDest.value.trim() : "minerWarsUpdates";
+            const res = await window.electronAPI.testSendTemplate(currentTemplateKey, tmplEditor ? tmplEditor.value : "", destVal || "minerWarsUpdates");
+            if (res && res.ok) {
+                showToast(`✅ Test alert delivered to ${formatDestinationLabel(destVal, currentConfig)}!`);
+            } else {
+                showToast(`❌ Error: ${res?.error || 'Could not deliver test alert'}`);
+            }
+        } catch (err) {
+            showToast(`❌ Error: ${err?.message || 'Test alert failed'}`);
         }
     });
 

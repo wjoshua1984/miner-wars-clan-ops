@@ -548,32 +548,21 @@
                     </div>
 
                     <div class="card">
-                        <h3 class="card-title">📡 Default Channel / Topic Presets (Optional)</h3>
-                        <small class="helper-text" style="display:block; margin-bottom:10px;">Set defaults here, or paste any <code>t.me</code> link / Chat ID directly per template in the Templates tab.</small>
-                        <div class="form-group">
-                            <label for="minerWarsTopicInput">✅ Miner Wars Updates URL</label>
-                            <input type="text" id="minerWarsTopicInput" placeholder="e.g. https://t.me/YourClanGroup/216 or @YourClanChannel">
+                        <h3 class="card-title">📡 Named Channels & Topic Presets</h3>
+                        <small class="helper-text" style="display:block; margin-bottom:10px;">Add named channels below (e.g. <code>t.me/Group/Topic</code>, <code>@channel</code>, or <code>-100...</code>) to reuse them in Templates below.</small>
+                        <div style="display:grid; grid-template-columns: 1fr 1.4fr 32px; gap:8px; margin-bottom:6px; font-size:11px; color:#848E9C; font-weight:600;">
+                            <span>Channel Name</span>
+                            <span>Channel Link / ID</span>
+                            <span></span>
                         </div>
-                        <div class="form-group">
-                            <label for="generalChatTopicInput"># General Chat URL</label>
-                            <input type="text" id="generalChatTopicInput" placeholder="e.g. https://t.me/YourClanGroup">
+                        <div id="customChannelsList" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
+                        <div style="display:flex; gap:8px; margin-bottom: 12px; flex-wrap:wrap;">
+                            <button type="button" id="btnAddChannelRow" class="btn-secondary">+ Add Channel</button>
+                            <button type="button" id="btnSaveChannelConnections" class="btn-secondary">Save Channel Connections</button>
                         </div>
-                        <div class="form-group">
-                            <label for="warzoneTopicInput">🔥 WARZONE URL</label>
-                            <input type="text" id="warzoneTopicInput" placeholder="e.g. https://t.me/YourClanGroup/218">
-                        </div>
-                        <div class="form-group">
-                            <label for="soloEarningsTopicInput">⛏️ Daily Solo Estimated Earnings Report URL</label>
-                            <input type="text" id="soloEarningsTopicInput" placeholder="e.g. https://t.me/YourClanGroup/885">
-                        </div>
-                        <button type="button" id="btnSaveChannelConnections" class="btn-secondary" style="margin-bottom: 12px;">Save Channel Connections</button>
 
                         <div class="test-row">
                             <select id="testChannelSelect" class="form-select">
-                                <option value="minerWarsUpdates">Test: Miner Wars Updates</option>
-                                <option value="generalChat">Test: General Chat</option>
-                                <option value="warzone">Test: WARZONE</option>
-                                <option value="soloEarnings">Test: Daily Solo Estimated Earnings Report</option>
                                 <option value="adminDiagnostics">Test: Admin Diagnostics Channel</option>
                             </select>
                             <button type="button" id="btnRunChannelTest" class="btn-primary">✈️ Send Test</button>

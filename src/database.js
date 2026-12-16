@@ -108,6 +108,7 @@ class ClanDatabase {
                 channelWarzone: "",
                 channelSoloEarnings: "",
                 channelRaffle: "",
+                customChannels: [],
                 adminChatId: "",
                 selectedMultipliers: [4, 8, 16, 32, 64, 128, 256],
                 autoDeleteMultipliers: true,

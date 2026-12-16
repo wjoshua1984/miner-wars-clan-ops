@@ -268,3 +268,38 @@ test('telegram-client relays sendMessage and editMessageText through Worker in s
     assert.equal(requests[1].body.action, 'editMessageText');
     assert.equal(requests[1].body.payload.message_id, 777);
 });
+
+test('telegram-client resolveDestination resolves customChannels by id and case-insensitive name', () => {
+    const { parseTelegramDestination, stripLoneSurrogates } = require('../src/modules/telegram-utils');
+    const db = {
+        data: {
+            config: {
+                telegramChatId: '-100111222',
+                customChannels: [
+                    { id: 'ch_btc', name: 'BTC Heartbeat', url: 'https://t.me/Finding_Freedom_GM/2039' },
+                    { id: 'ch_wz', name: 'WARZONE', url: 'https://t.me/Finding_Freedom_GM/218' }
+                ]
+            },
+            diagnostics: {}
+        },
+        getEffectiveLicenseTier: () => 'free',
+        save: () => {}
+    };
+    const client = createTelegramClient({
+        db,
+        logger: { log: () => {} },
+        https: {},
+        parseTelegramDestination,
+        stripLoneSurrogates,
+        formatTelegramNetErr: (e) => e.message,
+        pickNextAffiliateAd: () => null
+    });
+
+    const byName = client.resolveDestination('btc heartbeat');
+    assert.equal(byName.chatId, '@Finding_Freedom_GM');
+    assert.equal(byName.threadId, 2039);
+
+    const byId = client.resolveDestination('ch_wz');
+    assert.equal(byId.chatId, '@Finding_Freedom_GM');
+    assert.equal(byId.threadId, 218);
+});

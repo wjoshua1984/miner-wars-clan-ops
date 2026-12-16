@@ -50,8 +50,17 @@ function createTelegramClient(deps = {}) {
             targetRaw = cfg.channelMinerWars || defaultChat || "";
         } else if (destKey === "raffle") {
             targetRaw = cfg.channelRaffle || cfg.channelMinerWars || defaultChat || "";
-        } else if (typeof destKey === "string" && (destKey.includes("t.me") || destKey.includes("/") || destKey.startsWith("@") || destKey.startsWith("-") || /^\d+$/.test(destKey))) {
-            targetRaw = destKey;
+        } else if (typeof destKey === "string" && destKey.trim()) {
+            const trimmed = destKey.trim();
+            const customList = Array.isArray(cfg.customChannels) ? cfg.customChannels : [];
+            const matchedChannel = customList.find(ch =>
+                ch && (ch.id === trimmed || (ch.name && ch.name.trim().toLowerCase() === trimmed.toLowerCase()))
+            );
+            if (matchedChannel && matchedChannel.url) {
+                targetRaw = matchedChannel.url;
+            } else if (trimmed.includes("t.me") || trimmed.includes("/") || trimmed.startsWith("@") || trimmed.startsWith("-") || /^\d+$/.test(trimmed)) {
+                targetRaw = trimmed;
+            }
         }
 
         return parseTelegramDestination(targetRaw, defaultChat);

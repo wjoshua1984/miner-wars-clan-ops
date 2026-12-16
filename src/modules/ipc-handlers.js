@@ -621,9 +621,9 @@ function registerIpcHandlers(deps = {}) {
         });
 
         ipcMain.handle('test-telegram-channel', async (event, targetKey) => {
-            // Strict user policy: All test send buttons go to Admin Diagnostics chat only!
-            const testMsg = `✅ <b>[TEST ALERT] ${getConfiguredClanName()} Companion Connected!</b>\n\nTarget Tested: <b>${targetKey}</b>\n(Alert routed strictly to Admin Diagnostics chat per testing protocol)\nTelegram Bot API link verified successfully!`;
-            return await sendTelegramMessage(testMsg, "adminDiagnostics");
+            const dest = (targetKey && String(targetKey).trim()) || "adminDiagnostics";
+            const testMsg = `✅ <b>[TEST ALERT] ${getConfiguredClanName()} Companion Connected!</b>\n\nTarget Tested: <b>${dest}</b>\nTelegram Bot API link verified successfully!`;
+            return await sendTelegramMessage(testMsg, dest);
         });
 
         // Dedicated Test Screenshot Handler with Synchronous Cloud Upload
@@ -939,21 +939,27 @@ function registerIpcHandlers(deps = {}) {
             }
         });
 
-        ipcMain.handle('test-send-template', async (event, { templateKey, customText }) => {
-            // Strict user policy: All test send buttons go to Admin Diagnostics chat only!
-            const dest = "adminDiagnostics";
-            const rawTmpl = customText || db.data.config.templates[templateKey] || "Test message";
-            const sampleMember = getVerifiedWinningMember();
-            const msg = db.renderTemplate(rawTmpl, {
-                clanRank: liveGameState.clanRank,
-                clanPower: liveGameState.clanPower,
-                roundNumber: liveGameState.roundNumber,
-                multiplier: 16,
-                winnerMemberName: sampleMember.name,
-                memberPower: sampleMember.power
-            });
-            logger.log('Test', `Triggered test send for template "${templateKey}" to ${dest} (Admin Only).`);
-            return await sendTelegramMessage(msg, dest);
+        ipcMain.handle('test-send-template', async (event, { templateKey, customText, destination } = {}) => {
+            try {
+                const dest = (destination && String(destination).trim())
+                    || db.data.config.templateDestinations?.[templateKey]
+                    || "adminDiagnostics";
+                const rawTmpl = customText || db.data.config.templates?.[templateKey] || "Test message";
+                const sampleMember = getVerifiedWinningMember();
+                const msg = db.renderTemplate(rawTmpl, {
+                    clanRank: liveGameState.clanRank,
+                    clanPower: liveGameState.clanPower,
+                    roundNumber: liveGameState.roundNumber,
+                    multiplier: 16,
+                    winnerMemberName: sampleMember.name,
+                    memberPower: sampleMember.power
+                });
+                logger.log('Test', `Triggered test send for template "${templateKey}" to "${dest}".`);
+                return await sendTelegramMessage(msg, dest);
+            } catch (err) {
+                logger.log('Test', `ERROR in test-send-template: ${err.message}`, { severity: 'ERROR' });
+                return { ok: false, error: err.message };
+            }
         });
 
         ipcMain.handle('open-external-url', (_event, url) => {
