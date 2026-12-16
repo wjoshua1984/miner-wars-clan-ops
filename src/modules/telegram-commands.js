@@ -132,7 +132,11 @@ function createTelegramCommandsEngine(deps = {}) {
         if (!msg || !msg.text || !msg.chat) return;
         const raw = String(msg.text).trim();
         if (!raw.startsWith('/')) return;
-        if (!isAuthorizedTelegramChat(msg.chat)) return;
+        if (!isAuthorizedTelegramChat(msg.chat)) {
+            logger.log('Telegram', `Ignored command "${raw.split(/\s+/)[0]}" from unauthorized chat ${msg.chat?.id}.`);
+            return;
+        }
+        logger.log('Telegram', `Processing command "${raw.split(/\s+/)[0]}" from chat ${msg.chat?.id}.`);
 
         const parts = raw.split(/\s+/);
         const cmd = parts[0].split('@')[0].toLowerCase();
@@ -471,6 +475,9 @@ function createTelegramCommandsEngine(deps = {}) {
         if (replyMarkup) payload.reply_markup = replyMarkup;
 
         const sent = await tgApiPost('sendMessage', payload);
+        if (!sent || !sent.ok) {
+            logger.log('Telegram', `WARN: Command reply failed for ${cmd}: ${sent?.error || sent?.description || 'Unknown error'}`, { severity: 'WARN' });
+        }
         if (sent && sent.ok && sent.result?.message_id && msg.chat.type !== 'private' && cmd !== '/link') {
             const replyMsgId = sent.result.message_id;
             const chatIdStr = String(msg.chat.id);
@@ -512,6 +519,9 @@ function createTelegramCommandsEngine(deps = {}) {
                         req.setTimeout(10000, () => { try { req.destroy(); } catch (_) {} resolve(null); });
                         req.end();
                     });
+                    if (res && !res.ok && res.error) {
+                        logger.log('Telegram', `WARN: Shared command poll error: ${res.error}`, { severity: 'WARN' });
+                    }
                     if (res && res.ok && Array.isArray(res.updates)) {
                         for (const upd of res.updates) {
                             const msg = upd?.message;
