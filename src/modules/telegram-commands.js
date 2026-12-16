@@ -456,10 +456,11 @@ function createTelegramCommandsEngine(deps = {}) {
 
     async function pollTelegramCommandsOnce() {
         if (!tgCmdActive) return;
+        const telegramMode = String(db.data?.config?.telegramMode || 'custom').toLowerCase();
         const botToken = db.data?.config?.telegramBotToken;
         let nextDelay = 2000;
         try {
-            if (!botToken) {
+            if (telegramMode === 'shared' || !botToken) {
                 nextDelay = 15000;
             } else {
                 const res = await tgApiPost('getUpdates', {

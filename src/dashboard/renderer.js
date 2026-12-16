@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 1. Hoisted DOM Elements
     const tmplSelect = document.getElementById('activeTemplateKeySelect');
-    const tmplDest = document.getElementById('activeTemplateDestSelect');
+    const tmplDest = document.getElementById('activeTemplateDestInput') || document.getElementById('activeTemplateDestSelect');
     const tmplEditor = document.getElementById('activeTemplateTextarea');
     const previewEl = document.getElementById('templatePreviewRender');
     const badgeEl = document.getElementById('previewTargetBadge');
@@ -428,6 +428,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!cfg) return;
         if (document.getElementById('clanNameInput')) document.getElementById('clanNameInput').value = cfg.clanName || '';
         if (document.getElementById('clanIdInput')) document.getElementById('clanIdInput').value = cfg.clanId || '';
+        if (document.getElementById('telegramModeSelect')) {
+            document.getElementById('telegramModeSelect').value = cfg.telegramMode || 'custom';
+            updateTelegramModeUI(cfg);
+        }
         if (document.getElementById('botTokenInput')) document.getElementById('botTokenInput').value = cfg.telegramBotToken || '';
         if (document.getElementById('adminChatInput')) document.getElementById('adminChatInput').value = cfg.adminChatId || '';
         if (document.getElementById('evBlockGmt1xInput')) document.getElementById('evBlockGmt1xInput').value = cfg.evBlockGmt1x ?? 10;
@@ -1184,7 +1188,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (currentConfig && currentConfig.templates) {
                 currentConfig.templates[currentTemplateKey] = tmplEditor ? tmplEditor.value : "";
                 if (currentConfig.templateDestinations && tmplDest) {
-                    currentConfig.templateDestinations[currentTemplateKey] = tmplDest.value;
+                    currentConfig.templateDestinations[currentTemplateKey] = tmplDest.value.trim();
                 }
             }
 
@@ -1226,7 +1230,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (tmplEditor) currentConfig.templates[currentTemplateKey] = tmplEditor.value;
         if (tmplDest) {
             currentConfig.templateDestinations = currentConfig.templateDestinations || {};
-            currentConfig.templateDestinations[currentTemplateKey] = tmplDest.value;
+            currentConfig.templateDestinations[currentTemplateKey] = tmplDest.value.trim();
         }
         if (autoDeleteCb) currentConfig.autoDeleteMultipliers = autoDeleteCb.checked;
         if (expirationInput) currentConfig.expirationMinutes = parseInt(expirationInput.value, 10) || 15;
@@ -1239,6 +1243,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!currentConfig) return;
         const cNameEl = document.getElementById('clanNameInput');
         const cIdEl = document.getElementById('clanIdInput');
+        const modeEl = document.getElementById('telegramModeSelect');
+        if (modeEl) currentConfig.telegramMode = modeEl.value;
         const botEl = document.getElementById('botTokenInput');
         const adminEl = document.getElementById('adminChatInput');
         const mwEl = document.getElementById('minerWarsTopicInput');
@@ -1263,6 +1269,53 @@ document.addEventListener('DOMContentLoaded', async () => {
         await window.electronAPI.saveConfig(currentConfig);
         if (toastMsg) showToast(toastMsg);
     }
+
+
+    function updateTelegramModeUI(cfg = currentConfig) {
+        const mode = document.getElementById('telegramModeSelect')?.value || cfg?.telegramMode || 'custom';
+        const sharedPanel = document.getElementById('sharedBotSetupPanel');
+        const customGroup = document.getElementById('customBotTokenGroup');
+        if (sharedPanel) sharedPanel.style.display = mode === 'shared' ? 'block' : 'none';
+        if (customGroup) customGroup.style.display = mode === 'shared' ? 'none' : 'block';
+        const cmdEl = document.getElementById('sharedBotLinkCmd');
+        if (cmdEl && cfg?.sharedBotPairingCode) cmdEl.textContent = '/link ' + cfg.sharedBotPairingCode;
+        const stEl = document.getElementById('sharedBotPairStatus');
+        if (stEl) {
+            if (cfg?.sharedBotPairedChatId) {
+                stEl.style.color = '#0ECB81';
+                stEl.textContent = '✅ Paired (' + cfg.sharedBotPairedChatId + ')';
+            } else {
+                stEl.style.color = '#848E9C';
+                stEl.textContent = 'Not paired yet';
+            }
+        }
+    }
+
+    document.getElementById('telegramModeSelect')?.addEventListener('change', () => updateTelegramModeUI(currentConfig));
+    document.getElementById('btnGenSharedBotCode')?.addEventListener('click', async () => {
+        const clanId = document.getElementById('clanIdInput')?.value?.trim() || currentConfig?.clanId || '';
+        const res = await window.electronAPI.generateSharedBotCode(clanId);
+        if (res && res.ok) {
+            if (currentConfig) currentConfig.sharedBotPairingCode = res.code;
+            const cmdEl = document.getElementById('sharedBotLinkCmd');
+            if (cmdEl) cmdEl.textContent = '/link ' + res.code;
+            showToast('Generated /link code: ' + res.code);
+        } else {
+            showToast(res?.error || 'Could not generate pairing code');
+        }
+    });
+    document.getElementById('btnCheckSharedBotPair')?.addEventListener('click', async () => {
+        const clanId = document.getElementById('clanIdInput')?.value?.trim() || currentConfig?.clanId || '';
+        const code = currentConfig?.sharedBotPairingCode || '';
+        const res = await window.electronAPI.checkSharedBotPairing(clanId, code);
+        if (res && res.ok && res.paired) {
+            if (currentConfig) currentConfig.sharedBotPairedChatId = res.chatId;
+            updateTelegramModeUI(currentConfig);
+            showToast('Group paired with @MinerWarsClanOpsBot!');
+        } else {
+            showToast('Not paired yet — send /link in your group first.');
+        }
+    });
 
     document.getElementById('btnSaveTelegramAuth')?.addEventListener('click', () => saveTelegramAndChannelFields("Telegram Credentials & Settings Saved!"));
     document.getElementById('btnSaveChannelConnections')?.addEventListener('click', () => saveTelegramAndChannelFields("Channel & Topic Connections Saved!"));

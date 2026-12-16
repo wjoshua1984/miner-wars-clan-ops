@@ -175,3 +175,96 @@ test('telegram-client pro footer includes UTM-tagged Powered by and Calculator l
     assert.ok(msg.includes('https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calculator_suite'));
     assert.ok(msg.indexOf('Powered by') < msg.indexOf('calculator.html'));
 });
+
+test('telegram-client resolveDestination supports direct per-template URLs, chat/topic pairs, and shared paired fallback', () => {
+    const { parseTelegramDestination, stripLoneSurrogates } = require('../src/modules/telegram-utils');
+    const db = {
+        data: {
+            config: {
+                telegramMode: 'shared',
+                sharedBotPairedChatId: '-100555999',
+                telegramChatId: ''
+            },
+            diagnostics: {}
+        },
+        getEffectiveLicenseTier: () => 'free',
+        save: () => {}
+    };
+    const client = createTelegramClient({
+        db,
+        logger: { log: () => {} },
+        https: {},
+        parseTelegramDestination,
+        stripLoneSurrogates,
+        formatTelegramNetErr: (e) => e.message,
+        pickNextAffiliateAd: () => null
+    });
+
+    assert.deepEqual(client.resolveDestination('https://t.me/c/223344/216'), { chatId: '-100223344', threadId: 216 });
+    assert.deepEqual(client.resolveDestination('-100777888/42'), { chatId: '-100777888', threadId: 42 });
+    assert.deepEqual(client.resolveDestination('@ClanAlerts'), { chatId: '@ClanAlerts', threadId: null });
+    assert.deepEqual(client.resolveDestination('minerWarsUpdates'), { chatId: '-100555999', threadId: null });
+});
+
+test('telegram-client relays sendMessage and editMessageText through Worker in shared mode without local token', async () => {
+    const { parseTelegramDestination, stripLoneSurrogates } = require('../src/modules/telegram-utils');
+    const requests = [];
+    const mockHttps = {
+        request(opts, cb) {
+            let body = '';
+            return {
+                setTimeout() {},
+                on() {},
+                write(chunk) { body += chunk; },
+                end() {
+                    requests.push({ opts, body: JSON.parse(body) });
+                    cb({
+                        statusCode: 200,
+                        on(ev, fn) {
+                            if (ev === 'data') fn(JSON.stringify({ ok: true, result: { message_id: 777 } }));
+                            if (ev === 'end') fn();
+                        }
+                    });
+                }
+            };
+        }
+    };
+    const db = {
+        data: {
+            config: {
+                clanId: '47806',
+                telegramMode: 'shared',
+                sharedBotPairingCode: 'MW-47806-ABCD',
+                sharedBotPairedChatId: '-100999888',
+                telegramRelayUrl: 'https://clanops.wjoshua1984.workers.dev',
+                telegramBotToken: ''
+            },
+            diagnostics: { totalAlertsSent: 0 }
+        },
+        getEffectiveLicenseTier: () => 'pro',
+        save: () => {}
+    };
+    const client = createTelegramClient({
+        db,
+        logger: { log: () => {} },
+        https: mockHttps,
+        parseTelegramDestination,
+        stripLoneSurrogates,
+        formatTelegramNetErr: (e) => e.message,
+        pickNextAffiliateAd: () => null
+    });
+
+    const sendRes = await client.sendTelegramMessage('Hello Shared', 'https://t.me/c/999888/15');
+    assert.equal(sendRes.ok, true);
+    assert.equal(requests[0].opts.hostname, 'clanops.wjoshua1984.workers.dev');
+    assert.equal(requests[0].opts.path, '/telegram/relay');
+    assert.equal(requests[0].body.action, 'sendMessage');
+    assert.equal(requests[0].body.clanId, '47806');
+    assert.equal(requests[0].body.payload.chat_id, '-100999888');
+    assert.equal(requests[0].body.payload.message_thread_id, 15);
+
+    const editRes = await client.editTelegramMessage('-100999888', 777, 'Updated');
+    assert.equal(editRes.ok, true);
+    assert.equal(requests[1].body.action, 'editMessageText');
+    assert.equal(requests[1].body.payload.message_id, 777);
+});

@@ -67,6 +67,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     switchTab: (tabId) => ipcRenderer.send('switch-view-tab', tabId),
     openExternalUrl: (url) => ipcRenderer.invoke('open-external-url', url),
     openSetupGuide: () => ipcRenderer.invoke('open-setup-guide'),
+    generateSharedBotCode: (clanId) => ipcRenderer.invoke('generate-shared-bot-code', { clanId }),
+    checkSharedBotPairing: (clanId, code) => ipcRenderer.invoke('check-shared-bot-pairing', { clanId, code }),
 
     // Two-Tier Raffle System
     getRaffles: () => ipcRenderer.invoke('get-raffles'),

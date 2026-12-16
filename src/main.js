@@ -2747,24 +2747,39 @@ function renderRecruitmentInfographicBuffer(stats) {
 
 function deleteTelegramMessage(chatId, messageId) {
     return new Promise((resolve) => {
+        const isShared = String(db.data.config.telegramMode || 'custom').toLowerCase() === 'shared';
         const token = db.data.config.telegramBotToken;
-        if (!token || !chatId || !messageId) {
+        if ((!isShared && !token) || !chatId || !messageId) {
             logger.log('Auto-Delete', `ERROR: Cannot delete message — missing token, chatId, or messageId.`);
             return resolve({ ok: false });
         }
 
         logger.log('Auto-Delete', `Sending deleteMessage request for message #${messageId} in chat ${chatId}...`);
 
-        const payload = JSON.stringify({
-            chat_id: chatId,
-            message_id: messageId
-        });
+        const delBody = { chat_id: chatId, message_id: messageId };
+        let reqHost = 'api.telegram.org';
+        let reqPort = 443;
+        let reqPath = `/bot${token}/deleteMessage`;
+        let payload = JSON.stringify(delBody);
+        if (isShared) {
+            const relayBase = String(db.data.config.telegramRelayUrl || 'https://clanops.wjoshua1984.workers.dev').replace(/\/+$/, '');
+            const parsedUrl = new URL(relayBase + '/telegram/relay');
+            reqHost = parsedUrl.hostname;
+            reqPort = parsedUrl.port ? Number(parsedUrl.port) : 443;
+            reqPath = parsedUrl.pathname + parsedUrl.search;
+            payload = JSON.stringify({
+                action: 'deleteMessage',
+                clanId: db.data.config.clanId || '',
+                pairingCode: db.data.config.sharedBotPairingCode || '',
+                payload: delBody
+            });
+        }
 
         const req = https.request({
-            hostname: 'api.telegram.org',
-            port: 443,
+            hostname: reqHost,
+            port: reqPort,
             family: 4,
-            path: `/bot${token}/deleteMessage`,
+            path: reqPath,
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

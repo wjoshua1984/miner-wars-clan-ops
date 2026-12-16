@@ -890,6 +890,55 @@ function registerIpcHandlers(deps = {}) {
             return { ok: true, path: p };
         });
 
+        ipcMain.handle('generate-shared-bot-code', async (event, { clanId } = {}) => {
+            const cid = String(clanId || db.data.config.clanId || '').trim();
+            if (!cid) return { ok: false, error: 'Enter your GoMining Clan ID first.' };
+            const code = 'MW-' + cid + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+            db.data.config.sharedBotPairingCode = code;
+            db.save();
+            const relayBase = String(db.data.config.telegramRelayUrl || 'https://clanops.wjoshua1984.workers.dev').replace(/\/+$/, '');
+            try {
+                const u = new URL(relayBase + '/telegram/pair');
+                const bodyStr = JSON.stringify({ clanId: cid, code });
+                await new Promise((resolve) => {
+                    const req = https.request({
+                        hostname: u.hostname, port: u.port ? Number(u.port) : 443, path: u.pathname, method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(bodyStr) }
+                    }, (res) => { res.resume(); res.on('end', resolve); });
+                    req.on('error', resolve);
+                    req.write(bodyStr);
+                    req.end();
+                });
+            } catch (_) {}
+            return { ok: true, code };
+        });
+
+        ipcMain.handle('check-shared-bot-pairing', async (event, { clanId, code } = {}) => {
+            const cid = String(clanId || db.data.config.clanId || '').trim();
+            const pcode = String(code || db.data.config.sharedBotPairingCode || '').trim();
+            if (!cid || !pcode) return { ok: false, error: 'Missing Clan ID or pairing code.' };
+            const relayBase = String(db.data.config.telegramRelayUrl || 'https://clanops.wjoshua1984.workers.dev').replace(/\/+$/, '');
+            try {
+                const u = new URL(`${relayBase}/telegram/pair-status?clanId=${encodeURIComponent(cid)}&code=${encodeURIComponent(pcode)}`);
+                const resJson = await new Promise((resolve) => {
+                    const req = https.request({ hostname: u.hostname, port: u.port ? Number(u.port) : 443, path: u.pathname + u.search, method: 'GET' }, (res) => {
+                        let b = ''; res.on('data', c => b += c);
+                        res.on('end', () => { try { resolve(JSON.parse(b)); } catch (_) { resolve({ ok: false }); } });
+                    });
+                    req.on('error', () => resolve({ ok: false }));
+                    req.end();
+                });
+                if (resJson && resJson.ok && resJson.paired && resJson.chatId) {
+                    db.data.config.sharedBotPairedChatId = String(resJson.chatId);
+                    if (!db.data.config.telegramChatId) db.data.config.telegramChatId = String(resJson.chatId);
+                    db.save();
+                }
+                return resJson;
+            } catch (e) {
+                return { ok: false, error: e.message };
+            }
+        });
+
         ipcMain.handle('test-send-template', async (event, { templateKey, customText }) => {
             // Strict user policy: All test send buttons go to Admin Diagnostics chat only!
             const dest = "adminDiagnostics";

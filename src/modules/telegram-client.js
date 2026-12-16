@@ -33,29 +33,62 @@ function createTelegramClient(deps = {}) {
 
     function resolveDestination(destKey) {
         const cfg = db.data.config;
-        let targetRaw = cfg.channelMinerWars || cfg.telegramChatId || "";
+        const defaultChat = (cfg.telegramMode === "shared" && cfg.sharedBotPairedChatId)
+            ? cfg.sharedBotPairedChatId
+            : (cfg.telegramChatId || "");
+        let targetRaw = cfg.channelMinerWars || defaultChat || "";
 
         if (destKey === "adminDiagnostics") {
             targetRaw = cfg.adminChatId || "";
         } else if (destKey === "generalChat") {
-            targetRaw = cfg.channelGeneralChat || cfg.telegramChatId || "";
+            targetRaw = cfg.channelGeneralChat || defaultChat || "";
         } else if (destKey === "warzone") {
-            targetRaw = cfg.channelWarzone || cfg.telegramChatId || "";
+            targetRaw = cfg.channelWarzone || defaultChat || "";
         } else if (destKey === "soloEarnings") {
-            targetRaw = cfg.channelSoloEarnings || cfg.telegramChatId || "";
+            targetRaw = cfg.channelSoloEarnings || defaultChat || "";
         } else if (destKey === "minerWarsUpdates") {
-            targetRaw = cfg.channelMinerWars || cfg.telegramChatId || "";
-        } else if (typeof destKey === "string" && (destKey.includes("t.me") || destKey.startsWith("@") || destKey.startsWith("-") || /^\d+$/.test(destKey))) {
+            targetRaw = cfg.channelMinerWars || defaultChat || "";
+        } else if (destKey === "raffle") {
+            targetRaw = cfg.channelRaffle || cfg.channelMinerWars || defaultChat || "";
+        } else if (typeof destKey === "string" && (destKey.includes("t.me") || destKey.includes("/") || destKey.startsWith("@") || destKey.startsWith("-") || /^\d+$/.test(destKey))) {
             targetRaw = destKey;
         }
 
-        return parseTelegramDestination(targetRaw, cfg.telegramChatId);
+        return parseTelegramDestination(targetRaw, defaultChat);
+    }
+
+    function getTelegramTransport(action, methodPath, payloadObj) {
+        const cfg = db.data.config || {};
+        if (String(cfg.telegramMode || "custom").toLowerCase() === "shared") {
+            const relayBase = String(cfg.telegramRelayUrl || "https://clanops.wjoshua1984.workers.dev").replace(/\/+$/, "");
+            let parsed = new URL(relayBase + "/telegram/relay");
+            return {
+                isShared: true,
+                hostname: parsed.hostname,
+                port: parsed.port ? Number(parsed.port) : 443,
+                path: parsed.pathname + parsed.search,
+                bodyStr: JSON.stringify({
+                    action,
+                    clanId: getConfiguredClanId(),
+                    pairingCode: String(cfg.sharedBotPairingCode || ""),
+                    payload: payloadObj
+                })
+            };
+        }
+        return {
+            isShared: false,
+            hostname: "api.telegram.org",
+            port: 443,
+            path: `/bot${cfg.telegramBotToken}/${methodPath}`,
+            bodyStr: JSON.stringify(payloadObj)
+        };
     }
 
     function sendTelegramMessage(htmlText, destinationKey = "minerWarsUpdates", attempt = 0, options = {}) {
         return new Promise((resolve) => {
+            const isShared = String(db.data.config.telegramMode || "custom").toLowerCase() === "shared";
             const token = db.data.config.telegramBotToken;
-            if (!token) {
+            if (!isShared && !token) {
                 logger.log('Telegram', `ERROR: Cannot send message to "${destinationKey}" — No Telegram Bot Token configured.`);
                 return resolve({ ok: false, error: "No bot token configured" });
             }
@@ -117,12 +150,13 @@ function createTelegramClient(deps = {}) {
                 payload.message_thread_id = threadId;
             }
 
-            const dataStr = JSON.stringify(payload);
+            const transport = getTelegramTransport('sendMessage', 'sendMessage', payload);
+            const dataStr = transport.bodyStr;
             const req = https.request({
-                hostname: 'api.telegram.org',
-                port: 443,
+                hostname: transport.hostname,
+                port: transport.port,
                 family: 4,
-                path: `/bot${token}/sendMessage`,
+                path: transport.path,
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json; charset=utf-8',
@@ -146,9 +180,10 @@ function createTelegramClient(deps = {}) {
                                 const plainPayload = { chat_id: chatId, text: cleanText.replace(/<[^>]+>/g, ''), disable_web_page_preview: true };
                                 if (payload.reply_markup) { plainPayload.reply_markup = payload.reply_markup; }
                                 if (threadId !== null && threadId !== undefined && !isNaN(threadId)) { plainPayload.message_thread_id = threadId; }
-                                const pData = JSON.stringify(plainPayload);
+                                const retryTransport = getTelegramTransport('sendMessage', 'sendMessage', plainPayload);
+                                const pData = retryTransport.bodyStr;
                                 const retryReq = https.request({
-                                    hostname: 'api.telegram.org', port: 443, family: 4, path: `/bot${token}/sendMessage`, method: 'POST',
+                                    hostname: retryTransport.hostname, port: retryTransport.port, family: 4, path: retryTransport.path, method: 'POST',
                                     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(pData) }
                                 }, (retryRes) => {
                                     let rBody = ''; retryRes.on('data', c => rBody += c);
@@ -211,8 +246,9 @@ function createTelegramClient(deps = {}) {
 
     function editTelegramMessage(chatId, messageId, htmlText, replyMarkup = null, attempt = 0) {
         return new Promise((resolve) => {
+            const isShared = String(db.data.config.telegramMode || "custom").toLowerCase() === "shared";
             const token = db.data.config.telegramBotToken;
-            if (!token || !chatId || !messageId) return resolve({ ok: false, error: 'Missing token/chatId/messageId' });
+            if ((!isShared && !token) || !chatId || !messageId) return resolve({ ok: false, error: 'Missing token/chatId/messageId' });
             let cleanText = String(htmlText || '')
                 .replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/\\r/g, '\n')
                 .replace(/\r\n/g, '\n').replace(/\r/g, '\n')
@@ -228,7 +264,8 @@ function createTelegramClient(deps = {}) {
             if (replyMarkup) {
                 editPayload.reply_markup = replyMarkup;
             }
-            const dataStr = JSON.stringify(editPayload);
+            const editTransport = getTelegramTransport('editMessageText', 'editMessageText', editPayload);
+            const dataStr = editTransport.bodyStr;
             let settled = false;
             const finish = (val) => {
                 if (settled) return;
@@ -245,10 +282,10 @@ function createTelegramClient(deps = {}) {
                 finish(errVal);
             };
             const req = https.request({
-                hostname: 'api.telegram.org',
-                port: 443,
+                hostname: editTransport.hostname,
+                port: editTransport.port,
                 family: 4,
-                path: `/bot${token}/editMessageText`,
+                path: editTransport.path,
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(dataStr) }
             }, (res) => {
