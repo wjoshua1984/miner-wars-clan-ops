@@ -530,12 +530,19 @@ function createTelegramCommandsEngine(deps = {}) {
                             r.on('end', () => { try { resolve(JSON.parse(body)); } catch (err) { resolve({ ok: false, error: 'JSON parse: ' + err.message }); } });
                         });
                         req.on('error', (err) => resolve({ ok: false, error: err.message }));
-                        req.setTimeout(10000, () => { try { req.destroy(); } catch (_) {} resolve({ ok: false, error: 'Poll timeout' }); });
+                        req.setTimeout(15000, () => { try { req.destroy(); } catch (_) {} resolve({ ok: false, error: 'Poll timeout' }); });
                         req.write(pollBody);
                         req.end();
                     });
                     if (res && !res.ok && res.error) {
-                        logger.log('Telegram', `WARN: Shared command poll error: ${res.error}`, { severity: 'WARN' });
+                        pollTelegramCommandsOnce._consecutiveErrors = (pollTelegramCommandsOnce._consecutiveErrors || 0) + 1;
+                        const nErr = pollTelegramCommandsOnce._consecutiveErrors;
+                        if (nErr >= 3) {
+                            logger.log('Telegram', `WARN: Shared command poll error (${nErr} consecutive): ${res.error}`, { severity: 'WARN' });
+                        }
+                        nextDelay = Math.min(15000, 3000 * nErr);
+                    } else if (res && res.ok) {
+                        pollTelegramCommandsOnce._consecutiveErrors = 0;
                     }
                     if (res && res.ok && Array.isArray(res.updates) && res.updates.length > 0) {
                         logger.log('Telegram', `📥 Polled ${res.updates.length} queued command(s) from shared bot.`);
@@ -549,7 +556,9 @@ function createTelegramCommandsEngine(deps = {}) {
                             }
                         }
                     }
-                    nextDelay = 3000;
+                    if (!(pollTelegramCommandsOnce._consecutiveErrors > 0)) {
+                        nextDelay = 3000;
+                    }
                 }
             } else if (!botToken) {
                 nextDelay = 15000;
