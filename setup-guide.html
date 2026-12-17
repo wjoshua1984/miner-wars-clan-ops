@@ -66,6 +66,46 @@
     .site-footer a { color: #848E9C; text-decoration: none; }
     .site-footer a:hover { color: #F0B90B; }
   </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Where do I find my numeric GoMining Clan ID?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Open your clan page inside GoMining and check the URL or share link—the numeric ID at the end (for example, 47806) is your Clan ID."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I use BotFather Easy Mode or a custom @BotFather token?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "BotFather Easy Mode (@MinerWarsClanOpsBot) is recommended for most clans because it skips token creation and connects using a simple pairing code. Use a custom @BotFather token only if you want your own branded bot username."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why aren't Telegram slash commands replying in my group chat?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Make sure the bot is promoted to admin in your group (or has Group Privacy disabled in @BotFather for custom bots), and confirm the pairing status shows connected inside the desktop companion's Telegram & Topics tab."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why do topic links fail to post alerts to a Telegram forum topic?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Verify the link includes the topic ID at the end (for example, https://t.me/YourClan/216) and that the bot has permission to send messages in that specific topic."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <div class="wrap">
@@ -145,6 +185,14 @@
         <li>Add your channels in <strong>Named Channels &amp; Topic Presets</strong> (using <strong>+ Add Channel</strong> for as many named destinations as you want) or paste any <code>t.me</code> link directly per template, then run a quick test message.</li>
         <li>Switch to the <strong>Game Arena</strong> tab and sign in to GoMining (or use <strong>Import Browser Session</strong> under Self-Diagnosis). The app is strictly read-only for gameplay—no auto-boosting or macro clicking.</li>
       </ol>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2>6. Troubleshooting &amp; Setup FAQ</h2>
+      <p style="margin-bottom:10px;"><strong>Where do I find my numeric GoMining Clan ID?</strong><br />Open your clan page inside GoMining and check the URL or share link—the numeric ID at the end (for example, <code>47806</code>) is your Clan ID.</p>
+      <p style="margin-bottom:10px;"><strong>Should I use BotFather Easy Mode or a custom @BotFather token?</strong><br />BotFather Easy Mode (<code>@MinerWarsClanOpsBot</code>) is recommended for most clans because it skips token creation and pairs with a simple code. Choose a custom <code>@BotFather</code> token only if you want a custom branded bot username.</p>
+      <p style="margin-bottom:10px;"><strong>Why aren't Telegram slash commands replying in my group?</strong><br />Confirm the bot is an admin in your group (or disable Group Privacy in <code>@BotFather</code> for custom bots), and check that pairing status shows connected in the companion's <strong>Telegram &amp; Topics</strong> tab.</p>
+      <p style="margin-bottom:0;"><strong>Why aren't alerts posting into my Telegram forum topic?</strong><br />Make sure the saved channel link includes the topic thread ID at the end (e.g., <code>https://t.me/YourClan/216</code>) and that the bot has permission to send messages in that topic.</p>
     </div>
 
     <div class="partner-bar" aria-label="Partner Spotlight">
