@@ -620,13 +620,26 @@
         function trackEv(name, params) {
       try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (_) {}
     }
-    function switchTab(id, btn) {
+    const VALID_TABS = new Set(['roi', 'reinvest', 'market', 'vegmt', 'versus', 'equity']);
+    function switchTab(id, btn, skipTrack) {
+      if (!VALID_TABS.has(id)) return;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + id).classList.add('active');
-      if (btn) btn.classList.add('active');
-      trackEv('calculator_tab_view', { tab_id: id });
+      const panel = document.getElementById('tab-' + id);
+      if (panel) panel.classList.add('active');
+      const targetBtn = btn || Array.from(document.querySelectorAll('.tab-btn')).find(b => (b.getAttribute('onclick') || '').includes("'" + id + "'"));
+      if (targetBtn) targetBtn.classList.add('active');
+      if (!skipTrack) trackEv('calculator_tab_view', { tab_id: id });
     }
+    function applyUrlTab() {
+      try {
+        const q = new URLSearchParams(window.location.search).get('tab');
+        const h = (window.location.hash || '').replace(/^#(?:tab-)?/, '').trim();
+        const tab = (q && VALID_TABS.has(q)) ? q : (h && VALID_TABS.has(h) ? h : null);
+        if (tab) switchTab(tab, null, false);
+      } catch (_) {}
+    }
+    window.addEventListener('hashchange', applyUrlTab);
 
     function getMarket() {
       const btc = Math.max(1000, Number(document.getElementById('roiBtc').value) || 90000);
@@ -909,6 +922,7 @@
     })();
 
     calcAll();
+    applyUrlTab();
 
     const PARTNER_SPOTS = [
       { url: 'https://gomining.com/?ref=uqycc', text: '⛏️ GoMining — 5% Cashback on First Purchase (30 Days)' },
