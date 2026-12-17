@@ -168,12 +168,17 @@ test('telegram-client pro footer includes UTM-tagged Powered by and Calculator l
         pickNextAffiliateAd: () => null
     });
 
-    const res = await client.sendTelegramMessage('Alert body', 'adminDiagnostics', 0, { includeAffiliateFooter: true });
-    assert.equal(res.ok, true);
-    const msg = sent[0].text;
-    assert.ok(msg.includes('https://wjoshua1984.github.io/miner-wars-clan-ops/?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=powered_by'));
-    assert.ok(msg.includes('https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calculator_suite'));
-    assert.ok(msg.indexOf('Powered by') < msg.indexOf('calculator.html'));
+    const res1 = await client.sendTelegramMessage('Alert body 1', 'adminDiagnostics', 0, { includeAffiliateFooter: true });
+    const res2 = await client.sendTelegramMessage('Alert body 2', 'adminDiagnostics', 0, { includeAffiliateFooter: true });
+    assert.equal(res1.ok, true);
+    assert.equal(res2.ok, true);
+    const msg1 = sent[0].text;
+    const msg2 = sent[1].text;
+    assert.ok(msg1.includes('https://wjoshua1984.github.io/miner-wars-clan-ops/?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=powered_by'));
+    assert.ok(msg1.includes('https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calc_roi&amp;tab=roi#tab-roi'));
+    assert.ok(msg2.includes('https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calc_reinvest&amp;tab=reinvest#tab-reinvest'));
+    assert.ok(msg1.includes('</a></i>\n\n📈'));
+    assert.ok(msg1.indexOf('Powered by') < msg1.indexOf('calculator.html'));
 });
 
 test('telegram-client resolveDestination supports direct per-template URLs, chat/topic pairs, and shared paired fallback', () => {

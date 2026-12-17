@@ -117,12 +117,21 @@ function createTelegramClient(deps = {}) {
                     proMessageCounter++;
                     const clanRef = String(db.data?.config?.clanReferralUrl || '').trim();
                     const poweredBy = '⚡ <i>Powered by <a href="https://wjoshua1984.github.io/miner-wars-clan-ops/?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=powered_by">Miner Wars Clan Ops</a></i>';
-                    const calcLink = '🧮 <i><a href="https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calculator_suite">GoMining &amp; Miner Wars Calculators</a></i>';
+                    const calcTabs = [
+                        { id: 'roi', emoji: '📈', label: 'Solo ROI &amp; 2028 Halving Calculator' },
+                        { id: 'reinvest', emoji: '🔁', label: '+TH Reinvest Compounding Simulator' },
+                        { id: 'market', emoji: '🏷️', label: 'GoMining Marketplace Deal Comparator' },
+                        { id: 'vegmt', emoji: '🔒', label: 'veGOMINING &amp; 20% Discount Planner' },
+                        { id: 'versus', emoji: '⚔️', label: 'Solo vs. Miner Wars Calculator' },
+                        { id: 'equity', emoji: '🧮', label: 'Live Block Equity Calculator' }
+                    ];
+                    const chosenCalc = calcTabs[(proMessageCounter - 1) % calcTabs.length];
+                    const calcLink = `${chosenCalc.emoji} <i><a href="https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calc_${chosenCalc.id}&amp;tab=${chosenCalc.id}#tab-${chosenCalc.id}">${chosenCalc.label}</a></i>`;
                     if (clanRef && (proMessageCounter % 5 === 0)) {
                         const safeRef = clanRef.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-                        cleanText = `${cleanText}\n\n${poweredBy} • <a href="${safeRef}">Join ${getConfiguredClanName()}</a>\n${calcLink}`;
+                        cleanText = `${cleanText}\n\n${poweredBy} • <a href="${safeRef}">Join ${getConfiguredClanName()}</a>\n\n${calcLink}`;
                     } else {
-                        cleanText = `${cleanText}\n\n${poweredBy}\n${calcLink}`;
+                        cleanText = `${cleanText}\n\n${poweredBy}\n\n${calcLink}`;
                     }
                 } else if (activeTier === 'hybrid' && options.tierAdExempt) {
                     adChoice = null;
