@@ -26,7 +26,7 @@ function isAllowedExternalUrl(rawUrl) {
         if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
             return parsed.toString();
         }
-    } catch (_) {}
+    } catch (_) { /* intentionally ignored */ }
     return null;
 }
 
@@ -75,7 +75,7 @@ function createGameWindowOpenHandler(shell) {
             if (safeExternal && shell && typeof shell.openExternal === 'function') {
                 Promise.resolve(shell.openExternal(safeExternal)).catch(() => {});
             }
-        } catch (_) {}
+        } catch (_) { /* intentionally ignored */ }
         return { action: 'deny' };
     };
 }

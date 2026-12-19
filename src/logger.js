@@ -21,7 +21,7 @@ class AppLogger {
         this.lastErrorSentAt = {};
 
         this.appVersion = '1.5.261';
-        try { this.appVersion = require('../package.json').version || this.appVersion; } catch (_) {}
+        try { this.appVersion = require('../package.json').version || this.appVersion; } catch (_) { /* intentionally ignored */ }
 
         const bootLine = `[${this.getTimestamp()}] [SYSTEM] ================= Miner Wars Clan Ops Started =================`;
         this.appendLine(bootLine);
@@ -106,7 +106,7 @@ class AppLogger {
                     })
                 }).catch(() => {});
             }
-        } catch (_) {}
+        } catch (_) { /* intentionally ignored */ }
     }
 
     getFullLog() {
@@ -119,7 +119,7 @@ class AppLogger {
                 const lines = raw.split('\n');
                 return lines.slice(-300).join('\n');
             }
-        } catch (_) {}
+        } catch (_) { /* intentionally ignored */ }
         return '';
     }
 

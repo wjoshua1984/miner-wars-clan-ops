@@ -280,7 +280,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             try {
                 const live = await window.electronAPI.getLiveGameStatus();
                 updateTelemetryUI(live);
-            } catch(e) {}
+            } catch(e) { /* intentionally ignored */ }
         }
     }, 1500);
 
@@ -599,7 +599,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const wk = await window.electronAPI.getWeeklyLedger();
                 if (wk && wk.topContributors) cachedWeeklyTopContributors = wk.topContributors;
             }
-        } catch(e) {}
+        } catch(e) { /* intentionally ignored */ }
     }
 
     function renderRosterTable(roster) {
@@ -901,7 +901,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 .map(m => String(m?.name || '').trim())
                 .filter(Boolean)
                 .sort((a, b) => a.localeCompare(b));
-        } catch (e) {}
+        } catch (e) { /* intentionally ignored */ }
 
         const modal = document.createElement('div');
         modal.id = 'ffReassignMvpModal';
@@ -1038,7 +1038,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 logBox.value = logs;
                 logBox.scrollTop = logBox.scrollHeight;
             }
-        } catch(e) {}
+        } catch(e) { /* intentionally ignored */ }
     }
 
     // 6. Poisson Odds Calculator
@@ -1203,7 +1203,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (sDel) sDel.textContent = stats.messagesDeleted || 0;
                 if (sMod) sMod.textContent = stats.modalsDismissed || 0;
             }
-        } catch(e) {}
+        } catch(e) { /* intentionally ignored */ }
     }
     setInterval(async () => {
         if (activeTabId === 'tab-telegram' || activeTabId === 'tab-overview') {
@@ -1236,7 +1236,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         document.getElementById('btnUpgradeLicense')?.addEventListener('click', () => {
-            window.electronAPI?.openExternalUrl?.('https://wjoshua1984.github.io/miner-wars-clan-ops/');
+            window.electronAPI?.openExternalUrl?.('https://minerwarsops.com/');
         });
 
         document.getElementById('btnVerifyLicense')?.addEventListener('click', async () => {
@@ -1734,7 +1734,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             try {
                 const freshRoster = await window.electronAPI.getRoster();
                 renderRosterTable(freshRoster);
-            } catch (_) {}
+            } catch (_) { /* intentionally ignored */ }
             showToast('New Block Recorded in Learning Engine!');
         });
 
@@ -2103,7 +2103,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Initial load
     await refreshAllDashboardData();
-    if (window.electronAPI?.getRaffles) { try { renderRafflesUI(await window.electronAPI.getRaffles()); } catch(e) {} }
+    if (window.electronAPI?.getRaffles) { try { renderRafflesUI(await window.electronAPI.getRaffles()); } catch(e) { /* intentionally ignored */ } }
 });
 
 // Browser Session Import (bypass Google OAuth / Cloudflare Turnstile in embedded view)
@@ -2112,7 +2112,7 @@ document.getElementById('btnOpenGoMiningBrowser')?.addEventListener('click', () 
 });
 
 document.getElementById('btnCopySessionGrabber')?.addEventListener('click', () => {
-    const cmd = '(() => { const j = JSON.stringify({ ls: Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])), ss: Object.fromEntries(Object.keys(sessionStorage).map(k=>[k,sessionStorage.getItem(k)])), cookie: document.cookie }); try { copy(j); } catch(_) {} console.log("COPIED! Paste into Miner Wars Clan Ops:"); return j; })()';
+    const cmd = '(() => { const j = JSON.stringify({ ls: Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])), ss: Object.fromEntries(Object.keys(sessionStorage).map(k=>[k,sessionStorage.getItem(k)])), cookie: document.cookie }); try { copy(j); } catch(_) { /* intentionally ignored */ } console.log("COPIED! Paste into Miner Wars Clan Ops:"); return j; })()';
     navigator.clipboard.writeText(cmd);
     const st = document.getElementById('sessionImportStatus');
     if (st) { st.style.color = '#0ECB81'; st.textContent = '✓ Console command copied! Paste in Chrome F12 Console on app.gomining.com.'; }

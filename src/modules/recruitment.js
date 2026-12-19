@@ -204,7 +204,7 @@ function createRecruitmentEngine(deps = {}) {
                 const dh = img.naturalHeight * scale;
                 ctx.drawImage(img, inX + (inSize - dw) / 2, inY + (inSize - dh) / 2, dw, dh);
                 drewAvatar = true;
-            } catch (_) {}
+            } catch (_) { /* intentionally ignored */ }
         }
         if (!drewAvatar) {
             ctx.fillStyle = T.bgBot;
@@ -357,7 +357,7 @@ function createRecruitmentEngine(deps = {}) {
                         avatarDataUri = `data:${ct};base64,${Buffer.from(ab).toString('base64')}`;
                     }
                 }
-            } catch (_) {}
+            } catch (_) { /* intentionally ignored */ }
         }
 
         const html = buildRecruitmentInfographicHtml(stats, avatarDataUri);
@@ -380,7 +380,7 @@ function createRecruitmentEngine(deps = {}) {
             return Buffer.from(b64, 'base64');
         } finally {
             if (!win.isDestroyed()) win.destroy();
-            try { if (fs.existsSync(tmpHtmlPath)) fs.unlinkSync(tmpHtmlPath); } catch (_) {}
+            try { if (fs.existsSync(tmpHtmlPath)) fs.unlinkSync(tmpHtmlPath); } catch (_) { /* intentionally ignored */ }
         }
     }
 

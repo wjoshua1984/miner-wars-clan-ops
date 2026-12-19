@@ -121,7 +121,7 @@ let liveGameState = {
 let lastProcessedRound = null;
 
 // Ensure single instance lock
-try { app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled'); } catch (_) {}
+try { app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled'); } catch (_) { /* intentionally ignored */ }
 
 app.on('web-contents-created', (_event, contents) => {
     try {
@@ -130,13 +130,13 @@ app.on('web-contents-created', (_event, contents) => {
                 const u = String(contents.getURL() || '');
                 if (/accounts\.google\.com/i.test(u)) {
                     contents.executeJavaScript(String.raw`
-                        try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); } catch(_) {}
-                        try { if (!window.chrome) window.chrome = { runtime: {} }; } catch(_) {}
+                        try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); } catch(_) { /* intentionally ignored */ }
+                        try { if (!window.chrome) window.chrome = { runtime: {} }; } catch(_) { /* intentionally ignored */ }
                     `).catch(() => {});
                 }
-            } catch (_) {}
+            } catch (_) { /* intentionally ignored */ }
         });
-    } catch (_) {}
+    } catch (_) { /* intentionally ignored */ }
 });
 
 const gotTheLock = app.requestSingleInstanceLock();
@@ -152,7 +152,7 @@ if (!gotTheLock) {
     });
 
     app.on('before-quit', () => {
-        try { db.saveNow(); } catch (_) {}
+        try { db.saveNow(); } catch (_) { /* intentionally ignored */ }
         flushGoMiningSessionStorage();
     });
     app.whenReady().then(createApplication);
@@ -281,7 +281,7 @@ function createApplication() {
                 .cdk-overlay-pane { max-height: 90vh !important; overflow-y: auto !important; }
                 .cdk-overlay-pane > * { max-height: 90vh !important; }
             `);
-        } catch(e) {}
+        } catch(e) { /* intentionally ignored */ }
     };
     gameView.webContents.on('dom-ready', injectModalFitStyles);
     gameView.webContents.on('did-finish-load', () => {
@@ -348,7 +348,7 @@ startLiveTelegramDashboardLoop();
                 }
             }, 3000);
         });
-    } catch(e) {}
+    } catch(e) { /* intentionally ignored */ }
     startApiPoller();
     startAutoDeleteWorker();
     startAutoUpdater();
@@ -374,7 +374,7 @@ function triggerStalledGameViewReload(reason) {
             'adminDiagnostics'
         ).catch(() => {});
     }
-    try { gameView.webContents.reloadIgnoringCache(); } catch (_) {}
+    try { gameView.webContents.reloadIgnoringCache(); } catch (_) { /* intentionally ignored */ }
     return true;
 }
 
@@ -429,7 +429,7 @@ async function captureActionScreenshot(actionName = 'action') {
 
             try {
                 image = await gameView.webContents.capturePage();
-            } catch(e) {}
+            } catch(e) { /* intentionally ignored */ }
 
             if (wasOffscreen) {
                 // Return gameView off-screen
@@ -445,7 +445,7 @@ async function captureActionScreenshot(actionName = 'action') {
                 } else if (mainWindow.webContents && !mainWindow.webContents.isDestroyed()) {
                     image = await mainWindow.webContents.capturePage();
                 }
-            } catch(e) {}
+            } catch(e) { /* intentionally ignored */ }
         }
 
         if (!image || image.isEmpty()) {
@@ -601,7 +601,7 @@ function setupSessionNetworkSniffer() {
                 details.requestHeaders['Sec-CH-UA-Mobile'] = '?0';
                 details.requestHeaders['Sec-CH-UA-Platform'] = '"Windows"';
             }
-        } catch(e) {}
+        } catch(e) { /* intentionally ignored */ }
         callback({ requestHeaders: details.requestHeaders });
     });
 
@@ -611,7 +611,7 @@ function setupSessionNetworkSniffer() {
             if (url.includes('round/get-last') || url.includes('clan/get-my') || url.includes('round') || url.includes('clan') || url.includes('league')) {
                 logger.log('API-Listener', `[Network Event] ${details.method} ${url.slice(0, 85)} -> HTTP ${details.statusCode}`);
             }
-        } catch(e) {}
+        } catch(e) { /* intentionally ignored */ }
     });
 }
 
@@ -640,7 +640,7 @@ const IN_PAGE_SNIFFER_CODE = `
         window.addEventListener('visibilitychange', (e) => {
             e.stopImmediatePropagation();
         }, true);
-    } catch(e) {}
+    } catch(e) { /* intentionally ignored */ }
 
     function scanLocalStorageForToken() {
         try {
@@ -652,14 +652,14 @@ const IN_PAGE_SNIFFER_CODE = `
                     try {
                         const parsed = JSON.parse(v);
                         tokenStr = parsed.access_token || parsed.token || parsed.value || v;
-                    } catch(e) {}
+                    } catch(e) { /* intentionally ignored */ }
                     if (typeof tokenStr === 'string' && tokenStr.includes('eyJ')) {
                         if (!tokenStr.startsWith('Bearer ')) tokenStr = 'Bearer ' + tokenStr;
                         return tokenStr;
                     }
                 }
             }
-        } catch(e) {}
+        } catch(e) { /* intentionally ignored */ }
         return null;
     }
 
@@ -684,7 +684,7 @@ const IN_PAGE_SNIFFER_CODE = `
                 res.clone().json().then(j => {
                     if (j) { window._mwLiveHistoryData = j; window._mwLiveHistoryUrl = url; }
                 }).catch(() => {});
-            } catch(e) {}
+            } catch(e) { /* intentionally ignored */ }
         }
 
         if ((url.includes('round/get-last') || url.includes('round/get-current')) && !url.includes('history') && !url.includes('list')) {
@@ -692,7 +692,7 @@ const IN_PAGE_SNIFFER_CODE = `
                 res.clone().json().then(j => {
                     if (j) window._mwLiveRoundData = j;
                 }).catch(() => {});
-            } catch(e) {}
+            } catch(e) { /* intentionally ignored */ }
         }
 
         if (url.includes('clan/get-my') && !url.includes('clan-leaderboard') && !url.includes('round')) {
@@ -700,7 +700,7 @@ const IN_PAGE_SNIFFER_CODE = `
                 res.clone().json().then(j => {
                     if (j) window._mwLiveClanData = j;
                 }).catch(() => {});
-            } catch(e) {}
+            } catch(e) { /* intentionally ignored */ }
         }
 
         if (url.includes('league/index-v2') || url.includes('league/index')) {
@@ -708,7 +708,7 @@ const IN_PAGE_SNIFFER_CODE = `
                 res.clone().json().then(j => {
                     if (j) window._mwLiveLeagueData = j;
                 }).catch(() => {});
-            } catch(e) {}
+            } catch(e) { /* intentionally ignored */ }
         }
 
         if (url.includes('league/index-v2') || url.includes('league/index')) {
@@ -716,7 +716,7 @@ const IN_PAGE_SNIFFER_CODE = `
                 res.clone().json().then(j => {
                     if (j) window._mwLiveLeagueData = j;
                 }).catch(() => {});
-            } catch(e) {}
+            } catch(e) { /* intentionally ignored */ }
         }
 
         return res;
@@ -735,19 +735,19 @@ const IN_PAGE_SNIFFER_CODE = `
                 try {
                     const j = JSON.parse(this.responseText);
                     if (j) { window._mwLiveHistoryData = j; window._mwLiveHistoryUrl = this._mwUrl; }
-                } catch(e) {}
+                } catch(e) { /* intentionally ignored */ }
             }
             if (this._mwUrl && (this._mwUrl.includes('round/get-last') || this._mwUrl.includes('round/get-current')) && !this._mwUrl.includes('history') && !this._mwUrl.includes('list')) {
                 try {
                     const j = JSON.parse(this.responseText);
                     if (j) window._mwLiveRoundData = j;
-                } catch(e) {}
+                } catch(e) { /* intentionally ignored */ }
             }
             if (this._mwUrl && (this._mwUrl.includes('clan/get-my') || this._mwUrl.includes('clan'))) {
                 try {
                     const j = JSON.parse(this.responseText);
                     if (j) window._mwLiveClanData = j;
-                } catch(e) {}
+                } catch(e) { /* intentionally ignored */ }
             }
         });
         return origSend.apply(this, args);
@@ -785,18 +785,18 @@ function startApiPoller() {
                                 const v = localStorage.getItem(localStorage.key(i));
                                 if (typeof v === 'string' && v.includes('eyJ')) {
                                     let t = v;
-                                    try { const p = JSON.parse(v); t = p.access_token || p.token || p.value || v; } catch(e) {}
+                                    try { const p = JSON.parse(v); t = p.access_token || p.token || p.value || v; } catch(e) { /* intentionally ignored */ }
                                     if (typeof t === 'string' && t.includes('eyJ')) {
                                         return t.startsWith('Bearer ') ? t : ('Bearer ' + t);
                                     }
                                 }
                             }
-                        } catch(e) {}
+                        } catch(e) { /* intentionally ignored */ }
                         return window._mwBearerToken || null;
                     })()
                 `);
                 if (freshTok) liveBearerToken = freshTok;
-            } catch (e) {}
+            } catch (e) { /* intentionally ignored */ }
         }
         if (!liveBearerToken) return;
 
@@ -831,7 +831,7 @@ function startApiPoller() {
                     const j = JSON.parse(body);
                     if (res.statusCode === 200 && j && !j.error) handleGoMiningSessionRestored();
                     processLeagueLeaderboardPayload(j);
-                } catch(e) {}
+                } catch(e) { /* intentionally ignored */ }
             });
         });
         reqLeague.on('error', () => {});
@@ -1055,7 +1055,7 @@ const DOM_SCANNER_SCRIPT = String.raw`
                     try {
                         const parsed = JSON.parse(v);
                         tokenStr = parsed.access_token || parsed.token || parsed.value || v;
-                    } catch(e) {}
+                    } catch(e) { /* intentionally ignored */ }
                     if (typeof tokenStr === 'string' && tokenStr.includes('eyJ')) {
                         if (!tokenStr.startsWith('Bearer ')) tokenStr = 'Bearer ' + tokenStr;
                         window._mwBearerToken = tokenStr;
@@ -1064,7 +1064,7 @@ const DOM_SCANNER_SCRIPT = String.raw`
                     }
                 }
             }
-        } catch(e) {}
+        } catch(e) { /* intentionally ignored */ }
         if (!result.bearerToken && window._mwBearerToken) {
             result.bearerToken = window._mwBearerToken;
         }
@@ -1185,7 +1185,7 @@ const DOM_SCANNER_SCRIPT = String.raw`
                 if (elapsedMs >= targetWaitMs && (!window._mwLastRefreshClick || nowMs - window._mwLastRefreshClick > 60000)) {
                     window._mwLastRefreshClick = nowMs;
                     result.reconnectWaitMins = Math.round(targetWaitMs / 60000);
-                    try { refBtn.click(); result.refreshClicked = true; } catch(e) {}
+                    try { refBtn.click(); result.refreshClicked = true; } catch(e) { /* intentionally ignored */ }
                 }
             }
         } else {
@@ -1227,7 +1227,7 @@ const DOM_SCANNER_SCRIPT = String.raw`
                 const am = parseInt(arenaMultM[1], 10);
                 if (validMults.includes(am)) foundHeaderMults.push(am);
             }
-        } catch(e) {}
+        } catch(e) { /* intentionally ignored */ }
         if (foundHeaderMults.length > 0) {
             result.multiplier = Math.max(...foundHeaderMults);
             result.domMultiplierExplicit = true;
@@ -1379,7 +1379,7 @@ const DOM_SCANNER_SCRIPT = String.raw`
                 const tmFallback = topTxt.match(/\b(0[01]:[0-5]\d:[0-5]\d)\b/);
                 if (tmFallback) result.roundTimer = tmFallback[1];
             }
-        } catch(e) {}
+        } catch(e) { /* intentionally ignored */ }
 
         // 7. PPS and Odds visual inspection
         for (const el of candidateElements) {
@@ -1431,14 +1431,14 @@ const DOM_SCANNER_SCRIPT = String.raw`
                     break;
                 }
             }
-        } catch(e) {}
+        } catch(e) { /* intentionally ignored */ }
 
         // Secondary auto-clicker pass
         const secCandidates = document.querySelectorAll('button, [role="button"], a.btn, div[class*="button" i]');
         for (const btn of secCandidates) {
             const txt = (btn.textContent || btn.innerText || '').trim().toLowerCase();
             if (/continue\s*game|continue|next\s*round|next|play\s*again|claim/i.test(txt)) {
-                try { btn.click(); } catch(e) {}
+                try { btn.click(); } catch(e) { /* intentionally ignored */ }
                 result.continueClicked = true;
                 break;
             }
@@ -1464,7 +1464,7 @@ function handleGoMiningLoggedOut(reason = 'Session logged out', pageUrl = '') {
         global._lastAuthReloadRetryAt = now;
         if (gameView && gameView.webContents && !gameView.webContents.isDestroyed()) {
             logger.log('System', `🔄 GoMining /auth detected (${String(reason || '')}) — attempting 1-time reload to recover transient redirect...`);
-            try { gameView.webContents.loadURL('https://app.gomining.com/miner-wars/mining'); } catch (e) {}
+            try { gameView.webContents.loadURL('https://app.gomining.com/miner-wars/mining'); } catch (e) { /* intentionally ignored */ }
             return;
         }
     }
@@ -1493,7 +1493,7 @@ function handleGoMiningLoggedOut(reason = 'Session logged out', pageUrl = '') {
             });
             notif.show();
         }
-    } catch (e) {}
+    } catch (e) { /* intentionally ignored */ }
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const alertMsg =
         `🚨 <b>GOMINING SESSION LOGGED OUT</b>\n\n` +
@@ -1801,7 +1801,7 @@ function startTelemetryPoller() {
 function broadcastStateToDashboard() {
     if (mainWindow && mainWindow.webContents && !mainWindow.webContents.isDestroyed()) {
         let arenaIntel = null;
-        try { arenaIntel = buildArenaIntelligenceSnapshot(); } catch (e) {}
+        try { arenaIntel = buildArenaIntelligenceSnapshot(); } catch (e) { /* intentionally ignored */ }
         mainWindow.webContents.send('dashboard-game-status', { ...liveGameState, isLoggedOut: isGoMiningLoggedOut, arenaIntel });
     }
 }
@@ -2138,7 +2138,7 @@ ${lastVictoryAlertInfo.footerHtml}`;
     let snap = null;
     try {
         snap = await Promise.race([captureActionScreenshot('victory'), new Promise(r => setTimeout(() => r(null), 1200))]);
-    } catch(e) {}
+    } catch(e) { /* intentionally ignored */ }
 
     logger.log('Victory', `================================================================`);
     logger.log('Victory', `🏆 VICTORY DETECTED via ${details.source || 'Engine'}! Clan won ${roundNum ? 'Round #' + roundNum : 'a Block'}! MVP: ${mvpName} (${memberPowerStr})`, { screenshotBase64: snap?.base64 });
@@ -2978,7 +2978,7 @@ function processLeagueLeaderboardPayload(data) {
             }
             broadcastStateToDashboard();
         }
-    } catch(e) {}
+    } catch(e) { /* intentionally ignored */ }
 }
 
 function dispatchMemberRenameAlert(rn) {
@@ -3301,7 +3301,7 @@ function fetchClanRoster() {
                         if (res.ok) {
                             return await res.json();
                         }
-                    } catch(e) {}
+                    } catch(e) { /* intentionally ignored */ }
                     return null;
                 })()
             `).then(j => {
@@ -3376,7 +3376,7 @@ async function scrapeHistoryDrawer(targetRound = null, maxPagesOverride = null, 
                 }
                 const historyBtn = historyEl ? (historyEl.closest('button, [role="button"], a, [tabindex]') || historyEl) : null;
                 if (!historyBtn) return { alreadyHistory: false, startUrl, wasReconnecting, found: false };
-                try { historyBtn.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch(e) {}
+                try { historyBtn.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch(e) { /* intentionally ignored */ }
                 const r = historyBtn.getBoundingClientRect();
                 const cx = Math.round(r.left + r.width / 2);
                 const cy = Math.round(r.top + r.height / 2);
@@ -3404,7 +3404,7 @@ async function scrapeHistoryDrawer(targetRound = null, maxPagesOverride = null, 
                 gameView.webContents.sendInputEvent({ type: 'mouseDown', x: preNav.cx, y: preNav.cy, button: 'left', clickCount: 1 });
                 await new Promise(r => setTimeout(r, 60));
                 gameView.webContents.sendInputEvent({ type: 'mouseUp', x: preNav.cx, y: preNav.cy, button: 'left', clickCount: 1 });
-            } catch (e) {}
+            } catch (e) { /* intentionally ignored */ }
 
             // Wait up to 8s for History route/API/cards to load past Angular spinner
             let navReady = false;
@@ -3427,16 +3427,16 @@ async function scrapeHistoryDrawer(targetRound = null, maxPagesOverride = null, 
                             (() => {
                                 const el = document.elementFromPoint(${preNav.cx}, ${preNav.cy});
                                 if (el) {
-                                    try { el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); } catch(e) {}
-                                    try { el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); } catch(e) {}
-                                    try { el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true })); } catch(e) {}
-                                    try { el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true })); } catch(e) {}
-                                    try { el.click(); } catch(e) {}
+                                    try { el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); } catch(e) { /* intentionally ignored */ }
+                                    try { el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); } catch(e) { /* intentionally ignored */ }
+                                    try { el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true })); } catch(e) { /* intentionally ignored */ }
+                                    try { el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true })); } catch(e) { /* intentionally ignored */ }
+                                    try { el.click(); } catch(e) { /* intentionally ignored */ }
                                 }
                             })()
                         `).catch(() => {});
                     }
-                } catch (e) {}
+                } catch (e) { /* intentionally ignored */ }
             }
         }
 
@@ -3638,7 +3638,7 @@ async function scrapeHistoryDrawer(targetRound = null, maxPagesOverride = null, 
                                 if (arrowEl) nextEl = arrowEl.closest('button, a, [role="button"], li') || arrowEl;
                             }
                             if (nextEl) {
-                                try { nextEl.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch(e) {}
+                                try { nextEl.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch(e) { /* intentionally ignored */ }
                                 const nr = nextEl.getBoundingClientRect();
                                 if (nr.width > 0 && nr.height > 0) {
                                     nextPt = {
@@ -3691,7 +3691,7 @@ async function scrapeHistoryDrawer(targetRound = null, maxPagesOverride = null, 
                     await new Promise(r => setTimeout(r, 60));
                     gameView.webContents.sendInputEvent({ type: 'mouseUp', x: pageRes.resetPt.x, y: pageRes.resetPt.y, button: 'left', clickCount: 1 });
                     await new Promise(r => setTimeout(r, 1200));
-                } catch (e) {}
+                } catch (e) { /* intentionally ignored */ }
                 page--;
                 continue;
             }
@@ -3726,7 +3726,7 @@ async function scrapeHistoryDrawer(targetRound = null, maxPagesOverride = null, 
                 gameView.webContents.sendInputEvent({ type: 'mouseDown', x: pageRes.nextPt.x, y: pageRes.nextPt.y, button: 'left', clickCount: 1 });
                 await new Promise(r => setTimeout(r, 60));
                 gameView.webContents.sendInputEvent({ type: 'mouseUp', x: pageRes.nextPt.x, y: pageRes.nextPt.y, button: 'left', clickCount: 1 });
-            } catch (e) {}
+            } catch (e) { /* intentionally ignored */ }
 
             let advanced = false;
             const beforeHref = pageRes.curHref || '';
@@ -3800,7 +3800,7 @@ async function scrapeHistoryDrawer(targetRound = null, maxPagesOverride = null, 
                     gameView.webContents.loadURL('https://app.gomining.com/miner-wars/mining');
                 }
             }
-        } catch (e) {}
+        } catch (e) { /* intentionally ignored */ }
         if (historyBlocks && Array.isArray(historyBlocks.blocks)) {
             if (historyBlocks.blocks.length === 0 && historyBlocks.diag) {
                 logger.log('History', `🔍 History drawer debug: btn=${historyBlocks.diag.historyBtnFound} (${historyBlocks.diag.clickedText || 'none'} @ ${historyBlocks.diag.clickedRect || 'n/a'}), cand=${historyBlocks.diag.midCardCand || 0}, reconn=${historyBlocks.diag.wasReconnecting}, url=${historyBlocks.diag.endUrl}, api=${historyBlocks.diag.apiUrl || 'none'}, sample="${historyBlocks.diag.bodySample}"`);
@@ -4115,7 +4115,7 @@ setInterval(async () => {
                             };
                         }
 
-                        try { buttonEl.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' }); } catch(e) {}
+                        try { buttonEl.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' }); } catch(e) { /* intentionally ignored */ }
 
                         let curr = buttonEl.parentElement;
                         while (curr && curr !== document.body) {
@@ -4129,16 +4129,16 @@ setInterval(async () => {
                         }
                         window.scrollTo(0, document.body.scrollHeight);
 
-                        try { innerBtn.focus(); } catch(e) {}
-                        try { innerBtn.click(); } catch(e) {}
+                        try { innerBtn.focus(); } catch(e) { /* intentionally ignored */ }
+                        try { innerBtn.click(); } catch(e) { /* intentionally ignored */ }
                         if (innerBtn !== buttonEl) {
-                            try { buttonEl.click(); } catch(e) {}
+                            try { buttonEl.click(); } catch(e) { /* intentionally ignored */ }
                         }
 
                         ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(evt => {
                             try {
                                 innerBtn.dispatchEvent(new MouseEvent(evt, { bubbles: true, cancelable: true, view: window, composed: true }));
-                            } catch(e) {}
+                            } catch(e) { /* intentionally ignored */ }
                         });
 
                         const rect = innerBtn.getBoundingClientRect();
@@ -4158,7 +4158,7 @@ setInterval(async () => {
                     // Strategy D: Backdrop click (only attempted after 45s if button was not found)
                     const backdrop = document.querySelector('.cdk-overlay-backdrop, .modal-backdrop');
                     if (backdrop && (isRoundFinished || isVictoryHeader)) {
-                        try { backdrop.click(); } catch(e) {}
+                        try { backdrop.click(); } catch(e) { /* intentionally ignored */ }
                         return { dismissed: true, modalVisible: true, buttonText: "backdrop", victoryDetected, detectedRound, mvpWinner, winnerPower, modalSnippet };
                     }
 
@@ -4311,7 +4311,7 @@ setInterval(async () => {
                 let snap = null;
                 try {
                     snap = await Promise.race([captureActionScreenshot('victory_modal'), new Promise(r => setTimeout(() => r(null), 1200))]);
-                } catch(e) {}
+                } catch(e) { /* intentionally ignored */ }
                 logger.log('Victory', `[Modal Inspector] VICTORY MODAL DETECTED! Snippet: "${(res.modalSnippet || '').slice(0, 80)}..."`, { screenshotBase64: snap?.base64 });
                 const modalMultMatch = (res.modalSnippet || '').match(/(?:\b\d{1,2}:\d{2}\s*[x×]\s*(\d{1,3})\b|\b(\d{1,3})\s*[x×]\b|\b[x×]\s*(\d{1,3})\b)/i);
                 const parsedModalMult = modalMultMatch ? parseInt(modalMultMatch[1] || modalMultMatch[2] || modalMultMatch[3], 10) : null;
@@ -4351,13 +4351,13 @@ setInterval(async () => {
                     try {
                         gameView.webContents.sendInputEvent({ type: 'mouseDown', x: res.clickX, y: res.clickY, button: 'left', clickCount: 1 });
                         gameView.webContents.sendInputEvent({ type: 'mouseUp', x: res.clickX, y: res.clickY, button: 'left', clickCount: 1 });
-                    } catch(e) {}
+                    } catch(e) { /* intentionally ignored */ }
                 }
 
                 let snap = null;
                 try {
                     snap = await Promise.race([captureActionScreenshot('dismiss_' + (res.buttonText || 'btn')), new Promise(r => setTimeout(() => r(null), 1200))]);
-                } catch(e) {}
+                } catch(e) { /* intentionally ignored */ }
                 const totalElapsedSec = Math.round((Date.now() - modalFirstSeenTime) / 1000);
                 logger.log('Auto-Clicker', `SUCCESS: Auto-dismissed round modal dialog (clicked button: "${res.buttonText}") after ${totalElapsedSec}s rendering window.`, { screenshotBase64: snap?.base64, context: 'Modal Auto-Dismiss' });
             }
@@ -4368,7 +4368,7 @@ setInterval(async () => {
                 await gameView.webContents.executeJavaScript(String.raw`
                     (() => {
                         const stuck = document.querySelectorAll('.cdk-overlay-pane, .cdk-overlay-backdrop, [role="dialog"], app-modal');
-                        stuck.forEach(el => { try { el.remove(); } catch(e) {} });
+                        stuck.forEach(el => { try { el.remove(); } catch(e) { /* intentionally ignored */ } });
                     })()
                 `).catch(() => {});
                 logger.log('Auto-Clicker', `[Anti-Stall] Force-evicted stalled modal overlay from DOM after 60s fail-safe.`);
@@ -4444,8 +4444,8 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                 if (!myClanBtn) {
                     return { skipped: true, reason: 'MY CLAN button not found on ' + urlPath };
                 }
-                try { myClanBtn.click(); } catch(e) {}
-                try { myClanBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } catch(e) {}
+                try { myClanBtn.click(); } catch(e) { /* intentionally ignored */ }
+                try { myClanBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } catch(e) { /* intentionally ignored */ }
                 return { ok: true, clicked: true, startHref };
             })()
         `);
@@ -4473,7 +4473,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                     domReadyAfterClick = true;
                     break;
                 }
-            } catch(e) {}
+            } catch(e) { /* intentionally ignored */ }
         }
         if (!domReadyAfterClick) {
             logger.log('Roster', 'MY CLAN scan aborted: Angular spinner still LOADING or clan cards not rendered after 15s.');
@@ -4595,7 +4595,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                                 const ps = parseFloat(psMatch[1]);
                                 if (!isNaN(ps) && ps > 0.05 && ps <= 100) powerSharePct = ps;
                             }
-                        } catch(e) {}
+                        } catch(e) { /* intentionally ignored */ }
 
                         // Locate next page button (for pageNum + 1)
                         const nextPageNum = ${pageNum + 1};
@@ -4642,7 +4642,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
 
                         let nextRect = null;
                         if (nextBtn && !isElDisabled(nextBtn)) {
-                            try { nextBtn.scrollIntoView({ block: 'center' }); } catch(e) {}
+                            try { nextBtn.scrollIntoView({ block: 'center' }); } catch(e) { /* intentionally ignored */ }
                             await new Promise(r => setTimeout(r, 150));
                             const nr = nextBtn.getBoundingClientRect();
                             if (nr.width > 0 && nr.height > 0) {
@@ -4653,10 +4653,10 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                                 };
                             }
                             // Also trigger DOM clicks inside page
-                            try { nextBtn.click(); } catch(e) {}
-                            try { nextBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } catch(e) {}
+                            try { nextBtn.click(); } catch(e) { /* intentionally ignored */ }
+                            try { nextBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } catch(e) { /* intentionally ignored */ }
                             if (nextBtn.parentElement && nextBtn.parentElement.tagName === 'LI') {
-                                try { nextBtn.parentElement.click(); } catch(e) {}
+                                try { nextBtn.parentElement.click(); } catch(e) { /* intentionally ignored */ }
                             }
                         }
 
@@ -4707,7 +4707,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                 try {
                     gameView.webContents.sendInputEvent({ type: 'mouseDown', x: pageRes.nextRect.x, y: pageRes.nextRect.y, button: 'left', clickCount: 1 });
                     gameView.webContents.sendInputEvent({ type: 'mouseUp', x: pageRes.nextRect.x, y: pageRes.nextRect.y, button: 'left', clickCount: 1 });
-                } catch(e) {}
+                } catch(e) { /* intentionally ignored */ }
             }
             await new Promise(r => setTimeout(r, 1800));
         }
@@ -4724,7 +4724,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                 } else {
                     await gameView.webContents.executeJavaScript("window.history.back()").catch(() => {});
                 }
-            } catch(e) {}
+            } catch(e) { /* intentionally ignored */ }
         } else if (scraped && scraped.usedOverlay) {
             await gameView.webContents.executeJavaScript("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }))").catch(() => {});
         }
@@ -4959,7 +4959,7 @@ setInterval(() => {
         const upMins = Math.round(process.uptime() / 60);
         checkStaleRoundWatchdog();
         logger.log('Heartbeat', `Alive • Round ${rNum || '#—'} (${mult}x) • Rank #${rank} • Uptime ${upMins}m`, { roundNumber: rNum });
-    } catch (e) {}
+    } catch (e) { /* intentionally ignored */ }
 }, 10 * 60 * 1000);
 setTimeout(runBackgroundRosterSync, 4000);
 setTimeout(() => { checkAndBackfillRoundGaps(); }, 25000);

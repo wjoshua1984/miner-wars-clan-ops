@@ -267,7 +267,7 @@ function mergeTemplatesAndDestinations(mergedConfig, parsedConfig = {}) {
         )) {
             mergedConfig.templates.blockEquity = DEFAULT_TEMPLATES.blockEquity;
         }
-    } catch (_) {}
+    } catch (_) { /* intentionally ignored */ }
 
     // Graduate Solo Daily/Weekly estimates out of Phase 2 Beta
     if (mergedConfig.templates) {

@@ -219,7 +219,7 @@ function createLiveDashboardEngine(deps = {}) {
             if (res?.parameters?.retry_after) {
                 tacticalEdgeBackoffUntil = Date.now() + (Number(res.parameters.retry_after) + 2) * 1000;
             }
-        } catch (e) {}
+        } catch (e) { /* intentionally ignored */ }
     }
 
     return {

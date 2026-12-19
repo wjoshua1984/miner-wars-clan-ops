@@ -57,7 +57,7 @@ class ClanDatabase {
                     try {
                         const diskSnap = { ...this.data, config: protectConfigSecretsForDisk(this.data.config, this.safeStorage) };
                         fs.writeFileSync(this.lastGoodFile, JSON.stringify(diskSnap, null, 2), 'utf-8');
-                    } catch (_) {}
+                    } catch (_) { /* intentionally ignored */ }
                 } else if (fs.existsSync(this.lastGoodFile)) {
                     try {
                         const backupRaw = fs.readFileSync(this.lastGoodFile, 'utf-8');
@@ -66,7 +66,7 @@ class ClanDatabase {
                             this.data = this.mergeWithDefaults(backupParsed);
                             unprotectConfigSecretsFromDisk(this.data.config, this.safeStorage);
                         }
-                    } catch (_) {}
+                    } catch (_) { /* intentionally ignored */ }
                 }
             } else {
                 this.save();
@@ -85,7 +85,7 @@ class ClanDatabase {
                     unprotectConfigSecretsFromDisk(this.data.config, this.safeStorage);
                     this.initFailed = false;
                 }
-            } catch (_) {}
+            } catch (_) { /* intentionally ignored */ }
         }
     }
 

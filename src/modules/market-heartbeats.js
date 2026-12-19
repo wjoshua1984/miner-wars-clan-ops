@@ -36,7 +36,7 @@ function fetchLiveBtcPriceUsd({ db, https }) {
                             resolve(price);
                             return;
                         }
-                    } catch (_) {}
+                    } catch (_) { /* intentionally ignored */ }
                     resolve(fallback);
                 });
             });

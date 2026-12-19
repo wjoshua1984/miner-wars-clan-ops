@@ -63,7 +63,7 @@ function registerIpcHandlers(deps = {}) {
         ipcMain.handle('get-config', () => db.data.config);
         ipcMain.handle('get-live-game-status', () => {
             let arenaIntel = null;
-            try { arenaIntel = buildArenaIntelligenceSnapshot(); } catch (e) {}
+            try { arenaIntel = buildArenaIntelligenceSnapshot(); } catch (e) { /* intentionally ignored */ }
             return { ...liveGameState, arenaIntel };
         });
         ipcMain.handle('save-config', (event, newConfig) => {
@@ -138,7 +138,7 @@ function registerIpcHandlers(deps = {}) {
                 try {
                     await deleteTelegramMessage(raf.openingChatId, raf.openingMessageId);
                     deletedTelegramMsg = true;
-                } catch (e) {}
+                } catch (e) { /* intentionally ignored */ }
             }
             const res = db.cancelRaffle(raffleId);
             if (state.mainWindow && state.mainWindow.webContents && !state.mainWindow.webContents.isDestroyed()) {
@@ -150,11 +150,11 @@ function registerIpcHandlers(deps = {}) {
         ipcMain.handle('get-roster', () => db.data.roster);
         ipcMain.handle('get-live-telegram-dashboard', () => db.data.liveTelegramDashboard || { enabled: false, destKey: 'adminDiagnostics' });
         ipcMain.handle('open-setup-guide', async () => {
-            return await shell.openExternal('https://wjoshua1984.github.io/miner-wars-clan-ops/setup-guide.html');
+            return await shell.openExternal('https://minerwarsops.com/setup-guide.html');
         });
         ipcMain.handle('get-ota-status', () => {
             let cur = '1.5.246';
-            try { cur = require('../../package.json').version || cur; } catch (_) {}
+            try { cur = require('../../package.json').version || cur; } catch (_) { /* intentionally ignored */ }
             return state.availableOtaUpdate || {
                 currentVersion: cur,
                 latestVersion: cur,
@@ -166,7 +166,7 @@ function registerIpcHandlers(deps = {}) {
         ipcMain.handle('check-ota-updates', async () => {
             await checkAndApplyOtaUpdate(false);
             let cur = '1.5.246';
-            try { cur = require('../../package.json').version || cur; } catch (_) {}
+            try { cur = require('../../package.json').version || cur; } catch (_) { /* intentionally ignored */ }
             return state.availableOtaUpdate || {
                 currentVersion: cur,
                 latestVersion: cur,
@@ -476,7 +476,7 @@ function registerIpcHandlers(deps = {}) {
                                 secure: true,
                                 sameSite: 'no_restriction'
                             });
-                        } catch (_) {}
+                        } catch (_) { /* intentionally ignored */ }
                     }
                 }
 
@@ -558,7 +558,7 @@ function registerIpcHandlers(deps = {}) {
                         });
                     });
                     req.on('error', e => resolve({ ok: false, error: e.message }));
-                    req.setTimeout(15000, () => { try { req.destroy(); } catch (_) {} resolve({ ok: false, error: 'GitHub API request timed out' }); });
+                    req.setTimeout(15000, () => { try { req.destroy(); } catch (_) { /* intentionally ignored */ } resolve({ ok: false, error: 'GitHub API request timed out' }); });
                     req.end();
                 });
 
@@ -800,7 +800,7 @@ function registerIpcHandlers(deps = {}) {
                                 requestAnimationFrame(() => setTimeout(resolve, 60));
                             });
                         `);
-                    } catch (_) {}
+                    } catch (_) { /* intentionally ignored */ }
                 };
 
                 if (issueTypes.includes('roster') && screenshots.length < 5) {
@@ -826,7 +826,7 @@ function registerIpcHandlers(deps = {}) {
                             const b64 = encodeResizedJpeg(img);
                             if (b64) screenshots.push({ label: 'Live Game Arena', base64: b64 });
                         }
-                    } catch (_) {}
+                    } catch (_) { /* intentionally ignored */ }
                 }
 
                 const postBody = JSON.stringify({
@@ -861,7 +861,7 @@ function registerIpcHandlers(deps = {}) {
                         });
                     });
                     req.on('error', e => resolve({ ok: false, error: e.message }));
-                    req.setTimeout(30000, () => { try { req.destroy(); } catch (_) {} resolve({ ok: false, error: 'Request timed out' }); });
+                    req.setTimeout(30000, () => { try { req.destroy(); } catch (_) { /* intentionally ignored */ } resolve({ ok: false, error: 'Request timed out' }); });
                     req.write(postBody);
                     req.end();
                 });
@@ -919,7 +919,7 @@ function registerIpcHandlers(deps = {}) {
                 if (resJson && resJson.ok === false) {
                     return { ok: false, error: resJson.error || 'Pairing rejected by server.' };
                 }
-            } catch (_) {}
+            } catch (_) { /* intentionally ignored */ }
             db.data.config.sharedBotPairingCode = code;
             db.save();
             return { ok: true, code };

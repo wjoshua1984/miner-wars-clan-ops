@@ -116,7 +116,7 @@ function createTelegramClient(deps = {}) {
                 if (activeTier === 'pro') {
                     proMessageCounter++;
                     const clanRef = String(db.data?.config?.clanReferralUrl || '').trim();
-                    const poweredBy = '⚡ <i>Powered by <a href="https://wjoshua1984.github.io/miner-wars-clan-ops/?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=powered_by">Miner Wars Clan Ops</a></i>';
+                    const poweredBy = '⚡ <i>Powered by <a href="https://minerwarsops.com/?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=powered_by">Miner Wars Clan Ops</a></i>';
                     const calcTabs = [
                         { id: 'roi', emoji: '📈', label: 'Solo ROI &amp; 2028 Halving Calculator' },
                         { id: 'reinvest', emoji: '🔁', label: '+TH Reinvest Compounding Simulator' },
@@ -126,7 +126,7 @@ function createTelegramClient(deps = {}) {
                         { id: 'equity', emoji: '🧮', label: 'Live Block Equity Calculator' }
                     ];
                     const chosenCalc = calcTabs[(proMessageCounter - 1) % calcTabs.length];
-                    const calcLink = `${chosenCalc.emoji} <i><a href="https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calc_${chosenCalc.id}&amp;tab=${chosenCalc.id}#tab-${chosenCalc.id}">${chosenCalc.label}</a></i>`;
+                    const calcLink = `${chosenCalc.emoji} <i><a href="https://minerwarsops.com/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calc_${chosenCalc.id}&amp;tab=${chosenCalc.id}#tab-${chosenCalc.id}">${chosenCalc.label}</a></i>`;
                     if (clanRef && (proMessageCounter % 5 === 0)) {
                         const safeRef = clanRef.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
                         cleanText = `${cleanText}\n\n${poweredBy} • <a href="${safeRef}">Join ${getConfiguredClanName()}</a>\n\n${calcLink}`;
@@ -214,7 +214,7 @@ function createTelegramClient(deps = {}) {
                                                 logger.log('Telegram', `SUCCESS: Alert delivered via plain-text fallback to ${destinationKey}!`);
                                                 return resolve(pRetry);
                                             }
-                                        } catch(e) {}
+                                        } catch(e) { /* intentionally ignored */ }
                                         resolve(parsed);
                                     });
                                 });
@@ -327,7 +327,7 @@ function createTelegramClient(deps = {}) {
                 });
             });
             req.setTimeout(10000, () => {
-                try { req.destroy(); } catch(e) {}
+                try { req.destroy(); } catch(e) { /* intentionally ignored */ }
                 retryOrFinish({ ok: false, error: 'Telegram editMessageText timeout (10s)' }, true);
             });
             req.on('error', (err) => {

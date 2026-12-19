@@ -84,9 +84,9 @@ const HARDCODED_AFFILIATE_ADS = Object.freeze([
     {
         id: 'clanops_download',
         name: 'Miner Wars Clan Ops',
-        url: 'https://wjoshua1984.github.io/miner-wars-clan-ops/',
+        url: 'https://minerwarsops.com/',
         bannerText: '⚡ Get Miner Wars Clan Ops — Free & Pro Plans',
-        footerHtml: '⚡ <b>Partner Spotlight:</b> <a href="https://wjoshua1984.github.io/miner-wars-clan-ops/">Miner Wars Clan Ops</a> — Run this bot for your own clan'
+        footerHtml: '⚡ <b>Partner Spotlight:</b> <a href="https://minerwarsops.com/">Miner Wars Clan Ops</a> — Run this bot for your own clan'
     }
 ]);
 
@@ -131,7 +131,7 @@ function createLicensingEngine(deps = {}) {
         const instanceId = db.ensureInstanceId();
         const key = overrideKey !== null ? String(overrideKey).trim().toUpperCase() : String(db.data?.config?.licenseKey || '').trim().toUpperCase();
         let appVersion = '1.5.224';
-        try { appVersion = require('../../package.json').version || appVersion; } catch (_) {}
+        try { appVersion = require('../../package.json').version || appVersion; } catch (_) { /* intentionally ignored */ }
 
         const res = await postJsonToLicenseApi('/verify-license', {
             licenseKey: key,
@@ -172,7 +172,7 @@ function createLicensingEngine(deps = {}) {
         try {
             const instanceId = db.ensureInstanceId();
             let appVersion = '1.5.224';
-            try { appVersion = require('../../package.json').version || appVersion; } catch (_) {}
+            try { appVersion = require('../../package.json').version || appVersion; } catch (_) { /* intentionally ignored */ }
             await postJsonToLicenseApi('/heartbeat', {
                 instanceId,
                 clanId: String(db.data?.config?.clanId || ''),
@@ -181,7 +181,7 @@ function createLicensingEngine(deps = {}) {
                 appVersion,
                 uptimeSec: Math.round(process.uptime())
             });
-        } catch (_) {}
+        } catch (_) { /* intentionally ignored */ }
     }
 
     const recentAffiliateIds = [];

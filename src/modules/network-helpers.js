@@ -43,7 +43,7 @@ function fetchJsonGet(url, timeoutMs = 6000) {
                             resolve(JSON.parse(body));
                             return;
                         }
-                    } catch (_) {}
+                    } catch (_) { /* intentionally ignored */ }
                     resolve(null);
                 });
             });
@@ -105,7 +105,7 @@ function downloadFileWithRedirects(url, destPath, maxRedirects = 5) {
                 file.close(() => resolve(destPath));
             });
             file.on('error', (err) => {
-                try { fs.unlinkSync(destPath); } catch (e) {}
+                try { fs.unlinkSync(destPath); } catch (e) { /* intentionally ignored */ }
                 reject(err);
             });
         }).on('error', reject);

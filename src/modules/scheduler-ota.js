@@ -18,13 +18,13 @@ function cleanupLegacyPatchScripts(appDir, fs, path, logger = null) {
                 try {
                     fs.unlinkSync(path.join(appDir, ent.name));
                     removed++;
-                } catch (_) {}
+                } catch (_) { /* intentionally ignored */ }
             }
         }
         if (removed > 0 && logger && typeof logger.log === 'function') {
             logger.log('Auto-Update', `Cleaned up ${removed} legacy root patch script(s).`);
         }
-    } catch (_) {}
+    } catch (_) { /* intentionally ignored */ }
     return removed;
 }
 
@@ -310,13 +310,13 @@ function createSchedulerOtaEngine(deps = {}) {
             if (ses && typeof ses.flushStorageData === 'function') {
                 ses.flushStorageData();
             }
-        } catch (_) {}
+        } catch (_) { /* intentionally ignored */ }
     }
 
     async function checkAndApplyOtaUpdate(forceApply = false) {
         if (isAutoUpdating) return;
         let currentVer = '1.5.22';
-        try { currentVer = require('../../package.json').version || currentVer; } catch (_) {}
+        try { currentVer = require('../../package.json').version || currentVer; } catch (_) { /* intentionally ignored */ }
 
         let manifestFetchPhase = true;
         try {
@@ -387,7 +387,7 @@ function createSchedulerOtaEngine(deps = {}) {
             const downloadsDir = path.join(os.homedir(), 'Downloads');
             if (!fs.existsSync(downloadsDir)) fs.mkdirSync(downloadsDir, { recursive: true });
             const zipPath = path.join(downloadsDir, 'finding_freedom_desktop.zip');
-            try { if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath); } catch (_) {}
+            try { if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath); } catch (_) { /* intentionally ignored */ }
 
             const directUrl = manifest.downloadUrl || `https://drive.usercontent.google.com/download?id=${manifest.fileId}&export=download&confirm=t`;
             if (!isTrustedOtaDownloadUrl(directUrl)) {
@@ -395,10 +395,10 @@ function createSchedulerOtaEngine(deps = {}) {
             }
             try {
                 await downloadFileWithRedirects(directUrl, zipPath);
-            } catch (_) {}
+            } catch (_) { /* intentionally ignored */ }
 
             if (!isValidZipFile(zipPath)) {
-                try { if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath); } catch (_) {}
+                try { if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath); } catch (_) { /* intentionally ignored */ }
                 logger.log('Auto-Update', `Direct download requires session auth. Opening browser to fetch v${manifest.version}...`);
                 const fallbackUrl = manifest.downloadUrl || `https://drive.google.com/uc?export=download&id=${manifest.fileId}`;
                 if (!isTrustedOtaDownloadUrl(fallbackUrl)) {
@@ -417,7 +417,7 @@ function createSchedulerOtaEngine(deps = {}) {
                 throw new Error(`Timed out waiting for valid finding_freedom_desktop.zip (v${manifest.version}) in Downloads.`);
             }
             if (manifest.sha256 && !verifyZipSha256(zipPath, manifest.sha256)) {
-                try { if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath); } catch (_) {}
+                try { if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath); } catch (_) { /* intentionally ignored */ }
                 throw new Error(`OTA zip SHA-256 verification failed for v${manifest.version}.`);
             }
 
@@ -470,7 +470,7 @@ function createSchedulerOtaEngine(deps = {}) {
 
     function startAutoUpdater() {
         let currentVer = '1.5.22';
-        try { currentVer = require('../../package.json').version || currentVer; } catch (_) {}
+        try { currentVer = require('../../package.json').version || currentVer; } catch (_) { /* intentionally ignored */ }
 
         // One-time local cleanup of legacy root *.py patch scripts
         const targetAppDir = appDir || path.resolve(__dirname, '..', '..');
@@ -488,7 +488,7 @@ function createSchedulerOtaEngine(deps = {}) {
                 db.data.pendingUpdateChangelog = null;
                 db.data.pendingUpdateVersion = null;
                 db.save();
-            } catch (_) {}
+            } catch (_) { /* intentionally ignored */ }
         }, 6000);
 
         setTimeout(() => { verifyLicenseWithServer().then(() => sendInstanceHeartbeat()); }, 10000);

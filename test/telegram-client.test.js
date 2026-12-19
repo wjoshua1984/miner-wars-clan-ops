@@ -174,9 +174,9 @@ test('telegram-client pro footer includes UTM-tagged Powered by and Calculator l
     assert.equal(res2.ok, true);
     const msg1 = sent[0].text;
     const msg2 = sent[1].text;
-    assert.ok(msg1.includes('https://wjoshua1984.github.io/miner-wars-clan-ops/?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=powered_by'));
-    assert.ok(msg1.includes('https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calc_roi&amp;tab=roi#tab-roi'));
-    assert.ok(msg2.includes('https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calc_reinvest&amp;tab=reinvest#tab-reinvest'));
+    assert.ok(msg1.includes('https://minerwarsops.com/?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=powered_by'));
+    assert.ok(msg1.includes('https://minerwarsops.com/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calc_roi&amp;tab=roi#tab-roi'));
+    assert.ok(msg2.includes('https://minerwarsops.com/calculator.html?utm_source=telegram&amp;utm_medium=bot_footer&amp;utm_campaign=calc_reinvest&amp;tab=reinvest#tab-reinvest'));
     assert.ok(msg1.includes('</a></i>\n\n📈'));
     assert.ok(msg1.indexOf('Powered by') < msg1.indexOf('calculator.html'));
 });

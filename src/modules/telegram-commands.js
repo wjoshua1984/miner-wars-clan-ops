@@ -74,7 +74,7 @@ function createTelegramCommandsEngine(deps = {}) {
                 });
             });
             req.on('error', e => resolve({ ok: false, error: e.message }));
-            req.setTimeout(22000, () => { try { req.destroy(); } catch (_) {} resolve({ ok: false, error: 'Timeout' }); });
+            req.setTimeout(22000, () => { try { req.destroy(); } catch (_) { /* intentionally ignored */ } resolve({ ok: false, error: 'Timeout' }); });
             req.write(postData);
             req.end();
         });
@@ -104,7 +104,7 @@ function createTelegramCommandsEngine(deps = {}) {
             if (res && res.ok) {
                 logger.log('Telegram', `🤖 Registered ${commands.length} interactive Telegram slash commands (${commands.map(c => '/' + c.command).join(', ')}).`);
             }
-        } catch (e) {}
+        } catch (e) { /* intentionally ignored */ }
     }
 
     function isAuthorizedTelegramChat(chat) {
@@ -220,7 +220,7 @@ function createTelegramCommandsEngine(deps = {}) {
             if (!lastBtcCmdCache.data || (Date.now() - lastBtcCmdCache.at) > 300000) {
                 try {
                     lastBtcCmdCache = { data: await fetchBtcNetworkHeartbeatData(), at: Date.now() };
-                } catch (e) {}
+                } catch (e) { /* intentionally ignored */ }
             }
             const b = lastBtcCmdCache.data;
             if (!b) {
@@ -240,7 +240,7 @@ function createTelegramCommandsEngine(deps = {}) {
             if (!lastGmtCmdCache.data || (Date.now() - lastGmtCmdCache.at) > 300000) {
                 try {
                     lastGmtCmdCache = { data: await fetchGmtTokenomicsHeartbeatData(), at: Date.now() };
-                } catch (e) {}
+                } catch (e) { /* intentionally ignored */ }
             }
             const g = lastGmtCmdCache.data;
             if (!g) {
@@ -424,7 +424,7 @@ function createTelegramCommandsEngine(deps = {}) {
                 }
             }
         } else if (cmd === '/calc' || cmd === '/calculator' || cmd === '/calculators') {
-            const calcBase = 'https://wjoshua1984.github.io/miner-wars-clan-ops/calculator.html';
+            const calcBase = 'https://minerwarsops.com/calculator.html';
             replyHtml =
                 `🧮 <b>GOMINING CALCULATOR SUITE</b>\n\n` +
                 `• <a href="${calcBase}#tab-roi"><b>Solo ROI &amp; 2028 Halving</b></a> — Net daily/monthly BTC &amp; USD, fees &amp; payback\n` +
@@ -530,7 +530,7 @@ function createTelegramCommandsEngine(deps = {}) {
                             r.on('end', () => { try { resolve(JSON.parse(body)); } catch (err) { resolve({ ok: false, error: 'JSON parse: ' + err.message }); } });
                         });
                         req.on('error', (err) => resolve({ ok: false, error: err.message }));
-                        req.setTimeout(15000, () => { try { req.destroy(); } catch (_) {} resolve({ ok: false, error: 'Poll timeout' }); });
+                        req.setTimeout(15000, () => { try { req.destroy(); } catch (_) { /* intentionally ignored */ } resolve({ ok: false, error: 'Poll timeout' }); });
                         req.write(pollBody);
                         req.end();
                     });
