@@ -1,6 +1,7 @@
 /**
  * Miner Wars Clan Ops - Obfuscated Release Builder
- * Stages src/ into build_stage/, obfuscates JS with javascript-obfuscator,
+ * Stages src/ into build_stage/ (excluding runtime logs/ledger files),
+ * obfuscates all JS modules with javascript-obfuscator,
  * and builds Windows NSIS + Portable executables via electron-builder.
  */
 const fs = require('fs');
@@ -18,9 +19,24 @@ try {
     process.exit(1);
 }
 
+const EXCLUDE_PATTERNS = [
+    /\.log$/i,
+    /^clan_ledger.*\.json$/i,
+    /^\.DS_Store$/,
+    /^Thumbs\.db$/i
+];
+
+function shouldExclude(name) {
+    return EXCLUDE_PATTERNS.some((re) => re.test(name));
+}
+
 function copyRecursive(src, dest) {
     if (!fs.existsSync(dest)) fs.mkdirSync(dest, { recursive: true });
     for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+        if (shouldExclude(entry.name)) {
+            console.log(`   Skipping excluded file: ${entry.name}`);
+            continue;
+        }
         const s = path.join(src, entry.name);
         const d = path.join(dest, entry.name);
         if (entry.isDirectory()) {
@@ -29,6 +45,15 @@ function copyRecursive(src, dest) {
             fs.copyFileSync(s, d);
         }
     }
+}
+
+function listJsInDir(relDir) {
+    const abs = path.join(stageDir, relDir);
+    if (!fs.existsSync(abs)) return [];
+    return fs.readdirSync(abs, { withFileTypes: true })
+        .filter((e) => e.isFile() && e.name.endsWith('.js'))
+        .map((e) => path.posix.join(relDir, e.name))
+        .sort();
 }
 
 console.log('1. Preparing build_stage/ ...');
@@ -41,16 +66,22 @@ delete pkg.build;
 delete pkg.devDependencies;
 fs.writeFileSync(path.join(stageDir, 'package.json'), JSON.stringify(pkg, null, 2));
 
+const nodeTargets = [
+    'src/main.js',
+    'src/database.js',
+    'src/logger.js',
+    'src/patch-generator.js',
+    'src/preload-dashboard.js',
+    ...listJsInDir('src/modules'),
+    ...listJsInDir('src/security')
+].map((file) => ({ file, target: 'node' }));
+
 const targets = [
-    { file: 'src/main.js', target: 'node' },
-    { file: 'src/database.js', target: 'node' },
-    { file: 'src/logger.js', target: 'node' },
-    { file: 'src/patch-generator.js', target: 'node' },
-    { file: 'src/preload-dashboard.js', target: 'node' },
+    ...nodeTargets,
     { file: 'src/dashboard/renderer.js', target: 'browser' }
 ];
 
-console.log('2. Obfuscating JS modules...');
+console.log(`2. Obfuscating ${targets.length} JS modules...`);
 for (const item of targets) {
     const fp = path.join(stageDir, item.file);
     if (!fs.existsSync(fp)) continue;
