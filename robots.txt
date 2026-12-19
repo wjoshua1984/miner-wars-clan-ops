@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://wjoshua1984.github.io/miner-wars-clan-ops/sitemap.xml
+Sitemap: https://minerwarsops.com/sitemap.xml
