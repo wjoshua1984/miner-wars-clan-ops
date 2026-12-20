@@ -103,6 +103,62 @@
     .claim-box { display: none; background: #1E2329; border: 1px solid #0ECB81; border-radius: 12px; padding: 20px; margin-bottom: 28px; text-align: center; }
     .key-pill { display: inline-block; background: #0B0E11; border: 1px solid #2B313A; padding: 10px 18px; border-radius: 8px; font-family: monospace; font-size: 18px; color: #0ECB81; margin: 12px 8px; user-select: all; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .feed-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .feed-ts { font-size: 11px; color: #848E9C; }
+    .plans-nav { display: none; }
+    @media (max-width: 720px) {
+      .plans-wrap { position: relative; }
+      .grid.plans-carousel {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        gap: 12px;
+        padding: 4px 10% 10px;
+        margin: 0 -10px;
+        scrollbar-width: none;
+      }
+      .grid.plans-carousel::-webkit-scrollbar { display: none; }
+      .grid.plans-carousel > .card {
+        flex: 0 0 86%;
+        scroll-snap-align: center;
+        scroll-snap-stop: always;
+        transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+      }
+      .grid.plans-carousel > .card.is-active {
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+        opacity: 1;
+        transform: scale(1);
+      }
+      .grid.plans-carousel > .card:not(.is-active) {
+        opacity: 0.78;
+        transform: scale(0.95);
+      }
+      .plans-nav {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 6px;
+        margin-bottom: 4px;
+      }
+      .plans-nav button.pnav-arrow {
+        width: 30px; height: 30px; border-radius: 50%;
+        border: 1px solid rgba(240,185,11,0.45);
+        background: #161A21; color: #EAECEF;
+        font-size: 16px; line-height: 1;
+        display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; padding: 0;
+      }
+      .plans-dots { display: flex; gap: 6px; align-items: center; }
+      .plans-dot {
+        width: 8px; height: 8px; border-radius: 999px; border: 0; padding: 0;
+        background: #363D49; cursor: pointer; transition: all 0.2s ease;
+      }
+      .plans-dot.active { width: 22px; background: #F0B90B; }
+      .plans-label { font-size: 12px; color: #848E9C; font-weight: 600; min-width: 72px; text-align: center; }
+    }
     .feed-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 24px; }
     .card { background: #1E2329; border: 1px solid #2B313A; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
     .card.pro { border-color: #F0B90B; }
@@ -192,7 +248,8 @@
       </div>
     </div>
 
-    <div class="grid">
+    <div class="plans-wrap">
+    <div class="grid plans-carousel" id="plansCarousel">
       <div class="card">
         <div>
           <div class="tier">Freemium</div>
@@ -243,6 +300,17 @@
           <button id="btnProYr" onclick="buy('pro_yearly', this)">Pay $249.00 (1 Year)</button>
         </div>
       </div>
+    </div>
+    <div class="plans-nav" id="plansNav" aria-label="Pricing plans navigation">
+      <button type="button" class="pnav-arrow" id="plansPrev" aria-label="Previous plan">&#8249;</button>
+      <div class="plans-dots" id="plansDots">
+        <button type="button" class="plans-dot" data-idx="0" aria-label="Freemium plan"></button>
+        <button type="button" class="plans-dot active" data-idx="1" aria-label="Hybrid plan"></button>
+        <button type="button" class="plans-dot" data-idx="2" aria-label="Pro plan"></button>
+      </div>
+      <span class="plans-label" id="plansLabel">Hybrid</span>
+      <button type="button" class="pnav-arrow" id="plansNext" aria-label="Next plan">&#8250;</button>
+    </div>
     </div>
 
     <div class="feed-grid">
@@ -498,24 +566,42 @@
         const d = await res.json();
         if (!d || !d.ok) return;
 
+        const fmtTs = (ts) => {
+          if (!ts) return { short: '', full: '' };
+          const dt = new Date(ts);
+          if (isNaN(dt.getTime())) return { short: '', full: '' };
+          const short = dt.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+          return { short, full: dt.toLocaleString() + ' (' + dt.toISOString() + ')' };
+        };
+
         const winsEl = document.getElementById('liveWinsList');
         if (winsEl && Array.isArray(d.wins) && d.wins.length > 0) {
-          winsEl.innerHTML = d.wins.slice(0, 5).map(w => `
+          winsEl.innerHTML = d.wins.slice(0, 5).map(w => {
+            const t = fmtTs(w.ts || w.timestamp);
+            return `
             <li class="feed-row">
-              <span><strong>#${escText(w.round_num)}</strong> • ${escText(w.clan_name || 'Clan')} <span style="color:#848E9C;">(MVP: ${escText(w.mvp_name || '—')})</span></span>
+              <div class="feed-row-main">
+                <span><strong>#${escText(w.round_num)}</strong> • ${escText(w.clan_name || 'Clan')} <span style="color:#848E9C;">(MVP: ${escText(w.mvp_name || '—')})</span></span>
+                ${t.short ? `<span class="feed-ts" title="${escText(t.full)}">${escText(t.short)}</span>` : ''}
+              </div>
               <span class="feed-tag win">${escText(w.multiplier ? w.multiplier + 'x' : 'WIN')}</span>
-            </li>
-          `).join('');
+            </li>`;
+          }).join('');
         }
 
         const multsEl = document.getElementById('liveMultsList');
         if (multsEl && Array.isArray(d.multipliers) && d.multipliers.length > 0) {
-          multsEl.innerHTML = d.multipliers.slice(0, 5).map(m => `
+          multsEl.innerHTML = d.multipliers.slice(0, 5).map(m => {
+            const t = fmtTs(m.ts || m.timestamp);
+            return `
             <li class="feed-row">
-              <span><strong>#${escText(m.round_num)}</strong> • ${escText(m.league || 'Miner Wars')}</span>
+              <div class="feed-row-main">
+                <span><strong>#${escText(m.round_num)}</strong> • ${escText(m.league || 'Miner Wars')}</span>
+                ${t.short ? `<span class="feed-ts" title="${escText(t.full)}">${escText(t.short)}</span>` : ''}
+              </div>
               <span class="feed-tag mult">${escText(m.multiplier)}x</span>
-            </li>
-          `).join('');
+            </li>`;
+          }).join('');
         }
       } catch (_) {}
     }
@@ -683,6 +769,65 @@
     renderPartnerSpotlight();
     setInterval(() => { if (!document.hidden) stepPartner(1); }, 12000);
     document.getElementById('partnerSpotlightLink')?.addEventListener('click', () => trackEv('partner_click', { page: 'index' }));
+  </script>
+  <script>
+    (function () {
+      const track = document.getElementById('plansCarousel');
+      if (!track) return;
+      const cards = Array.from(track.querySelectorAll(':scope > .card'));
+      const dots = Array.from(document.querySelectorAll('#plansDots .plans-dot'));
+      const labelEl = document.getElementById('plansLabel');
+      const prevBtn = document.getElementById('plansPrev');
+      const nextBtn = document.getElementById('plansNext');
+      const names = ['Freemium', 'Hybrid', 'Pro'];
+      let activeIdx = 1;
+
+      function isMobile() {
+        return window.matchMedia('(max-width: 720px)').matches;
+      }
+
+      function markActive(idx) {
+        activeIdx = Math.max(0, Math.min(cards.length - 1, idx));
+        cards.forEach((c, i) => c.classList.toggle('is-active', i === activeIdx));
+        dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+        if (labelEl) labelEl.textContent = names[activeIdx] || '';
+      }
+
+      function scrollToPlan(idx, behavior) {
+        if (!isMobile()) return;
+        const clamped = Math.max(0, Math.min(cards.length - 1, idx));
+        const card = cards[clamped];
+        if (!card) return;
+        const left = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+        track.scrollTo({ left, behavior: behavior || 'smooth' });
+        markActive(clamped);
+      }
+
+      let scrollTick = null;
+      track.addEventListener('scroll', () => {
+        if (!isMobile()) return;
+        if (scrollTick) clearTimeout(scrollTick);
+        scrollTick = setTimeout(() => {
+          const center = track.scrollLeft + track.clientWidth / 2;
+          let best = 0, bestDist = Infinity;
+          cards.forEach((c, i) => {
+            const cMid = c.offsetLeft + c.offsetWidth / 2;
+            const d = Math.abs(cMid - center);
+            if (d < bestDist) { bestDist = d; best = i; }
+          });
+          markActive(best);
+        }, 60);
+      }, { passive: true });
+
+      dots.forEach((d) => {
+        d.addEventListener('click', () => scrollToPlan(parseInt(d.dataset.idx, 10)));
+      });
+      if (prevBtn) prevBtn.addEventListener('click', () => scrollToPlan((activeIdx + cards.length - 1) % cards.length));
+      if (nextBtn) nextBtn.addEventListener('click', () => scrollToPlan((activeIdx + 1) % cards.length));
+
+      markActive(1);
+      if (isMobile()) setTimeout(() => scrollToPlan(1, 'auto'), 80);
+    })();
   </script>
 </body>
 </html>
