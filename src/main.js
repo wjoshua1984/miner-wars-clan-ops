@@ -358,6 +358,9 @@ let lastStalledGameViewReloadAt = 0;
 let lastStalledTelegramAlertAt = 0;
 let lastObservedRoundNumForStall = null;
 let lastObservedRoundChangedAt = Date.now();
+let lastObservedTimerForStall = null;
+let lastObservedPpsForStall = null;
+let lastObservedArenaProgressAt = Date.now();
 
 function triggerStalledGameViewReload(reason) {
     const now = Date.now();
@@ -379,16 +382,49 @@ function triggerStalledGameViewReload(reason) {
 }
 
 function checkStaleRoundWatchdog() {
+    const now = Date.now();
     const r = liveGameState?.roundNumber;
     if (!r) return;
+
+    const timerStr = String(liveGameState?.roundTimer || '').trim();
+    const ppsVal = Number(liveGameState?.clanPps || 0);
+    const hasTimer = timerStr !== '' && timerStr !== '--:--' && timerStr !== '00:00';
+
     if (r !== lastObservedRoundNumForStall) {
         lastObservedRoundNumForStall = r;
-        lastObservedRoundChangedAt = Date.now();
+        lastObservedRoundChangedAt = now;
+        lastObservedTimerForStall = timerStr;
+        lastObservedPpsForStall = ppsVal;
+        lastObservedArenaProgressAt = now;
         return;
     }
-    const staleMins = Math.round((Date.now() - lastObservedRoundChangedAt) / 60000);
-    if (staleMins >= 45) {
-        triggerStalledGameViewReload(`Round #${r} unchanged for ${staleMins}m`);
+
+    // Track real arena progress: if the round timer or pool PPS is still moving,
+    // a long Bitcoin block (e.g. 50m+) is genuinely active — not stalled.
+    let progressed = false;
+    if (hasTimer && timerStr !== lastObservedTimerForStall) {
+        lastObservedTimerForStall = timerStr;
+        progressed = true;
+    }
+    if (ppsVal > 0 && ppsVal !== lastObservedPpsForStall) {
+        lastObservedPpsForStall = ppsVal;
+        progressed = true;
+    }
+    if (progressed) {
+        lastObservedArenaProgressAt = now;
+        return;
+    }
+
+    const roundUnchangedMins = Math.round((now - lastObservedRoundChangedAt) / 60000);
+    const noProgressMins = Math.round((now - lastObservedArenaProgressAt) / 60000);
+
+    // Only reload/alert if both the round is stale AND timer/PPS stopped moving.
+    if (hasTimer) {
+        if (noProgressMins >= 5) {
+            triggerStalledGameViewReload(`Arena frozen on Round #${r} (timer stuck at ${timerStr} for ${noProgressMins}m)`);
+        }
+    } else if (roundUnchangedMins >= 120) {
+        triggerStalledGameViewReload(`Round #${r} unchanged for ${roundUnchangedMins}m (no live timer)`);
     }
 }
 
