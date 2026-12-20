@@ -75,6 +75,13 @@ const HARDCODED_AFFILIATE_ADS = Object.freeze([
         footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://zbd.link/hcHi/invite?af_sub1=7J63G4&amp;deep_link_value=fwb_two_for_two">ZBD</a> — Earn Bitcoin playing games &amp; tasks'
     },
     {
+        id: 'hashfarm',
+        name: 'HashFarm',
+        url: 'https://hashfarm.me/',
+        bannerText: '🧮 HashFarm — Bitcoin Mining ROI Calculator & Tools',
+        footerHtml: '💎 <b>Partner Spotlight:</b> <a href="https://hashfarm.me/">HashFarm</a> — Bitcoin mining ROI calculator &amp; GoMining tools'
+    },
+    {
         id: 'donation',
         name: 'Support Miner Wars Clan Ops',
         url: 'https://nowpayments.io/donation/FindingFreedom',
