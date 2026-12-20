@@ -2193,6 +2193,19 @@ ${lastVictoryAlertInfo.footerHtml}`;
 
     if (!isTest) {
         if (roundNum) {
+            const normMvpKey = String(mvpName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const rosterEntry = (db.data && db.data.roster && normMvpKey) ? db.data.roster[normMvpKey] : null;
+            const rawPowerNum = rosterEntry && Number.isFinite(Number(rosterEntry.power)) && Number(rosterEntry.power) > 0
+                ? Number(rosterEntry.power) : 0;
+            const rawEffNum = rosterEntry && Number.isFinite(Number(rosterEntry.efficiency)) && Number(rosterEntry.efficiency) > 0
+                ? Number(rosterEntry.efficiency) : 0;
+            const mvpPowerStr = rawPowerNum > 0
+                ? `${rawPowerNum.toFixed(2)} TH`
+                : (memberPowerStr && /TH/i.test(String(memberPowerStr)) ? String(memberPowerStr).replace(/\/s/i, '').trim() : '');
+            const mvpEffStr = rawEffNum > 0 ? `${rawEffNum.toFixed(2)} W/TH` : '';
+            const anonMvpLabel = (mvpPowerStr && mvpEffStr)
+                ? `${mvpPowerStr} • ${mvpEffStr}`
+                : (mvpPowerStr || mvpEffStr || 'Verified Miner');
             postJsonToLicenseApi('/feed-event', {
                 type: 'win',
                 round: String(roundNum),
@@ -2200,7 +2213,9 @@ ${lastVictoryAlertInfo.footerHtml}`;
                 clanId: String(db.data?.config?.clanId || ''),
                 licenseKey: String(db.data?.config?.licenseKey || ''),
                 clanName: getConfiguredClanName(),
-                mvpName: String(mvpName || 'Unknown'),
+                mvpName: anonMvpLabel,
+                mvpPower: mvpPowerStr,
+                mvpEfficiency: mvpEffStr,
                 league: String(liveGameState.leagueName || db.data.config.leagueName || '')
             }).catch(() => {});
         }
