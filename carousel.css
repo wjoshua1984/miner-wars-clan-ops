@@ -1,0 +1,342 @@
+/* Miner Wars Clan Ops — Overlapping 3-Card Screenshot Carousel */
+.mw-carousel {
+  position: relative;
+  width: 100%;
+  user-select: none;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.mw-carousel-viewport {
+  position: relative;
+  width: 100%;
+  height: 550px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mw-carousel--compact .mw-carousel-viewport {
+  height: 320px;
+}
+
+.mw-carousel-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 315px;
+  margin: 0;
+  background: #0B0E11;
+  border: 1px solid #2B313A;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease,
+    filter 0.45s ease,
+    border-color 0.35s ease,
+    box-shadow 0.45s ease;
+}
+
+.mw-carousel--compact .mw-carousel-card {
+  width: 400px;
+}
+
+.mw-carousel-card img {
+  width: 100%;
+  height: auto;
+  max-height: 445px;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+  background: #0B0E11;
+  pointer-events: none;
+}
+
+.mw-carousel--compact .mw-carousel-card img {
+  max-height: 245px;
+  object-fit: contain;
+}
+
+.mw-carousel-card figcaption {
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #B7BDC6;
+  border-top: 1px solid #2B313A;
+  background: #161A21;
+}
+
+.mw-carousel-card figcaption strong {
+  color: #EAECEF;
+  font-weight: 700;
+}
+
+/* 3-card overlapping positions */
+.mw-carousel-card.pos-center {
+  transform: translate(-50%, -50%) scale(1.0);
+  z-index: 5;
+  opacity: 1;
+  filter: brightness(1);
+  border-color: rgba(240, 185, 11, 0.72);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(240, 185, 11, 0.25);
+}
+
+.mw-carousel-card.pos-left {
+  transform: translate(calc(-50% - 205px), -50%) scale(0.82);
+  z-index: 3;
+  opacity: 0.72;
+  filter: brightness(0.72) saturate(0.85);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.mw-carousel-card.pos-right {
+  transform: translate(calc(-50% + 205px), -50%) scale(0.82);
+  z-index: 3;
+  opacity: 0.72;
+  filter: brightness(0.72) saturate(0.85);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.mw-carousel-card.pos-left:hover,
+.mw-carousel-card.pos-right:hover {
+  opacity: 0.9;
+  filter: brightness(0.92);
+  border-color: rgba(240, 185, 11, 0.4);
+}
+
+.mw-carousel-card.pos-hidden-left {
+  transform: translate(calc(-50% - 360px), -50%) scale(0.68);
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mw-carousel-card.pos-hidden-right {
+  transform: translate(calc(-50% + 360px), -50%) scale(0.68);
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mw-carousel-zoom-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(11, 14, 17, 0.86);
+  color: #F0B90B;
+  border: 1px solid rgba(240, 185, 11, 0.45);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.mw-carousel-card.pos-center .mw-carousel-zoom-pill {
+  opacity: 1;
+}
+
+/* Navigation arrows */
+.mw-carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 185, 11, 0.45);
+  background: rgba(11, 14, 17, 0.88);
+  color: #EAECEF;
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(6px);
+  padding: 0;
+}
+
+.mw-carousel-btn:hover {
+  background: #F0B90B;
+  color: #0B0E11;
+  border-color: #F0B90B;
+}
+
+.mw-carousel-btn.prev { left: 6px; }
+.mw-carousel-btn.next { right: 6px; }
+
+/* Footer controls */
+.mw-carousel-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mw-carousel-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.mw-carousel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: #363D49;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.mw-carousel-dot.active {
+  width: 24px;
+  background: #F0B90B;
+}
+
+.mw-carousel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #848E9C;
+}
+
+.mw-carousel-counter {
+  color: #EAECEF;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mobile comparable overlapping style */
+@media (max-width: 720px) {
+  .mw-carousel-viewport {
+    height: 430px;
+  }
+
+  .mw-carousel--compact .mw-carousel-viewport {
+    height: 270px;
+  }
+
+  .mw-carousel-card {
+    width: 232px;
+  }
+
+  .mw-carousel--compact .mw-carousel-card {
+    width: 264px;
+  }
+
+  .mw-carousel-card img {
+    max-height: 330px;
+  }
+
+  .mw-carousel--compact .mw-carousel-card img {
+    max-height: 185px;
+  }
+
+  .mw-carousel-card figcaption {
+    padding: 8px 10px;
+    font-size: 11.5px;
+  }
+
+  .mw-carousel-card.pos-left {
+    transform: translate(calc(-50% - 104px), -50%) scale(0.76);
+    opacity: 0.56;
+  }
+
+  .mw-carousel-card.pos-right {
+    transform: translate(calc(-50% + 104px), -50%) scale(0.76);
+    opacity: 0.56;
+  }
+
+  .mw-carousel-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+  }
+
+  .mw-carousel-btn.prev { left: 2px; }
+  .mw-carousel-btn.next { right: 2px; }
+}
+
+/* Lightbox modal */
+.mw-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(6, 8, 11, 0.9);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.mw-lightbox.open {
+  display: flex;
+}
+
+.mw-lightbox-inner {
+  position: relative;
+  max-width: 520px;
+  width: 100%;
+  background: #161A21;
+  border: 1px solid rgba(240, 185, 11, 0.5);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85);
+}
+
+.mw-lightbox-inner img {
+  width: 100%;
+  height: auto;
+  max-height: 75vh;
+  object-fit: contain;
+  display: block;
+  background: #0B0E11;
+}
+
+.mw-lightbox-cap {
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #B7BDC6;
+  border-top: 1px solid #2B313A;
+  line-height: 1.4;
+}
+
+.mw-lightbox-cap strong {
+  color: #EAECEF;
+}
+
+.mw-lightbox-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #2B313A;
+  background: rgba(11, 14, 17, 0.88);
+  color: #EAECEF;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}

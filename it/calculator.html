@@ -122,6 +122,8 @@
   <meta name="twitter:title" content="Calcolatore GoMining ROI — Solo vs. Miner Wars (6 in 1)">
   <meta name="twitter:description" content="Calcolatore GoMining 6 in 1 gratis: Solo vs. Miner Wars, quota blocco, reinvestimento +TH, offerte marketplace e sconti veGOMINING.">
   <meta name="twitter:image" content="https://minerwarsops.com/og-preview.png">
+  <link rel="stylesheet" href="../carousel.css" />
+  <script src="../carousel.js" defer></script>
 </head>
 <body>
   <div class="wrap">
@@ -552,15 +554,25 @@
     <div class="card" style="margin-top:22px;">
       <h2 style="color:#F0B90B;font-size:16px;margin:0 0 4px 0;font-weight:700;">Report Automatici su Telegram</h2>
       <p style="color:#848E9C;font-size:13px;margin:0 0 12px 0;">La stessa matematica di equità e Solo vs. Miner Wars alimenta i report live su Telegram (nomi anonimizzati).</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:start;">
-        <figure style="margin:0;background:#0B0E11;border:1px solid #2B313A;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
-          <img src="../images/daily-solo-earnings-estimate.webp" width="720" height="1183" loading="lazy" alt="Miner Wars Clan Ops Stima Giornaliera in Solo" style="width:100%;height:auto;display:block;" />
-          <figcaption style="padding:10px 12px;font-size:12.5px;color:#B7BDC6;line-height:1.4;border-top:1px solid #2B313A;"><strong style='color:#EAECEF;'>Stima Giornaliera in Solo</strong> — Intervallo netto giornaliero in sats/giorno per membro (0% allo sconto massimo).</figcaption>
-        </figure>
-        <figure style="margin:0;background:#0B0E11;border:1px solid #2B313A;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
-          <img src="../images/victory-block-alert.webp" width="720" height="1362" loading="lazy" alt="Miner Wars Clan Ops Ripartizione Blocco Vinto" style="width:100%;height:auto;display:block;" />
-          <figcaption style="padding:10px 12px;font-size:12.5px;color:#B7BDC6;line-height:1.4;border-top:1px solid #2B313A;"><strong style='color:#EAECEF;'>Ripartizione Blocco Vinto</strong> — Avviso istantaneo di vittoria con potenza TH/s e ricompensa stimata.</figcaption>
-        </figure>
+      <div class="mw-carousel" data-start="1" data-interval="4500" data-zoom-label="Tocca per ingrandire">
+        <div class="mw-carousel-viewport">
+          <figure class="mw-carousel-card">
+            <img src="../images/victory-block-alert.webp" width="720" height="1362" loading="lazy" alt="Miner Wars Clan Ops Ripartizione Blocco Vinto" />
+            <figcaption><strong>Ripartizione Blocco Vinto</strong> — Avviso istantaneo di vittoria con potenza TH/s e ricompensa stimata.</figcaption>
+          </figure>
+          <figure class="mw-carousel-card">
+            <img src="../images/daily-solo-earnings-estimate.webp" width="720" height="1183" loading="lazy" alt="Miner Wars Clan Ops Stima Giornaliera in Solo" />
+            <figcaption><strong>Stima Giornaliera in Solo</strong> — Intervallo netto giornaliero in sats/giorno per membro (0% allo sconto massimo).</figcaption>
+          </figure>
+          <figure class="mw-carousel-card">
+            <img src="../images/daily-clan-briefing.webp" width="720" height="1129" loading="lazy" alt="Miner Wars Clan Ops Riepilogo Giornaliero del Clan" />
+            <figcaption><strong>Riepilogo Giornaliero</strong> — Riepilogo automatico di rango, blocchi vinti e migliori contributori.</figcaption>
+          </figure>
+          <figure class="mw-carousel-card">
+            <img src="../images/multiplier-alert-64x.webp" width="720" height="1127" loading="lazy" alt="Miner Wars Clan Ops Avviso Moltiplicatore 64x su Telegram" />
+            <figcaption><strong>Avviso Moltiplicatore 64x</strong> — Ping di round ad alto valore con rango, blocchi vinti e timer.</figcaption>
+          </figure>
+        </div>
       </div>
     </div>
 

@@ -149,6 +149,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Miner Wars Clan Ops — GoMining Companion &amp; Telegram Bot">
   <meta name="twitter:image" content="https://minerwarsops.com/og-preview.png">
+  <link rel="stylesheet" href="carousel.css" />
+  <script src="carousel.js" defer></script>
 </head>
 <body>
   <div class="wrap">
@@ -293,23 +295,33 @@
         <h2 style="color:#F0B90B;font-size:16px;margin:0;font-weight:700;">Live Telegram Alert Previews</h2>
         <a href="telegram-bot.html" style="color:#0ECB81;font-size:13px;text-decoration:none;font-weight:600;">See all 15 screenshots →</a>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:start;">
-        <figure style="margin:0;background:#0B0E11;border:1px solid #2B313A;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
-          <img src="images/live-arena-dashboard.webp" width="720" height="1120" loading="lazy" alt="Miner Wars Clan Ops Telegram Live Arena Dashboard showing live odds and boost advisor" style="width:100%;height:auto;display:block;" />
-          <figcaption style="padding:10px 12px;font-size:12.5px;color:#B7BDC6;line-height:1.4;border-top:1px solid #2B313A;"><strong style='color:#EAECEF;'>Live Arena Dashboard</strong> — Odds, pool pace &amp; boost advisor.</figcaption>
-        </figure>
-        <figure style="margin:0;background:#0B0E11;border:1px solid #2B313A;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
-          <img src="images/tactical-edge-timing.webp" width="720" height="1446" loading="lazy" alt="Miner Wars Clan Ops Tactical Edge and 24h UTC pool heatmap in Telegram" style="width:100%;height:auto;display:block;" />
-          <figcaption style="padding:10px 12px;font-size:12.5px;color:#B7BDC6;line-height:1.4;border-top:1px solid #2B313A;"><strong style='color:#EAECEF;'>Tactical Edge &amp; Heatmap</strong> — Optimal UTC boost windows.</figcaption>
-        </figure>
-        <figure style="margin:0;background:#0B0E11;border:1px solid #2B313A;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
-          <img src="images/multiplier-alert-64x.webp" width="720" height="1127" loading="lazy" alt="Miner Wars Clan Ops Telegram 64x multiplier alert" style="width:100%;height:auto;display:block;" />
-          <figcaption style="padding:10px 12px;font-size:12.5px;color:#B7BDC6;line-height:1.4;border-top:1px solid #2B313A;"><strong style='color:#EAECEF;'>64x Multiplier Alert</strong> — High-value round ping &amp; timer.</figcaption>
-        </figure>
-        <figure style="margin:0;background:#0B0E11;border:1px solid #2B313A;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
-          <img src="images/victory-block-alert.webp" width="720" height="1362" loading="lazy" alt="Miner Wars Clan Ops Telegram block win alert with equity split breakdown" style="width:100%;height:auto;display:block;" />
-          <figcaption style="padding:10px 12px;font-size:12.5px;color:#B7BDC6;line-height:1.4;border-top:1px solid #2B313A;"><strong style='color:#EAECEF;'>Block Victory &amp; Equity</strong> — Instant win alerts &amp; share math.</figcaption>
-        </figure>
+      <div class="mw-carousel" data-start="1" data-interval="4500">
+        <div class="mw-carousel-viewport">
+          <figure class="mw-carousel-card">
+            <img src="images/live-arena-dashboard.webp" width="720" height="1120" loading="lazy" alt="Miner Wars Clan Ops Telegram Live Arena Dashboard showing live odds and boost advisor" />
+            <figcaption><strong>Live Arena Dashboard</strong> — Odds, pool pace &amp; boost advisor.</figcaption>
+          </figure>
+          <figure class="mw-carousel-card">
+            <img src="images/multiplier-alert-64x.webp" width="720" height="1127" loading="lazy" alt="Miner Wars Clan Ops Telegram 64x multiplier alert" />
+            <figcaption><strong>64x Multiplier Alert</strong> — High-value round ping &amp; timer.</figcaption>
+          </figure>
+          <figure class="mw-carousel-card">
+            <img src="images/tactical-edge-timing.webp" width="720" height="1446" loading="lazy" alt="Miner Wars Clan Ops Tactical Edge and 24h UTC pool heatmap in Telegram" />
+            <figcaption><strong>Tactical Edge &amp; Heatmap</strong> — Optimal UTC boost windows.</figcaption>
+          </figure>
+          <figure class="mw-carousel-card">
+            <img src="images/victory-block-alert.webp" width="720" height="1362" loading="lazy" alt="Miner Wars Clan Ops Telegram block win alert with equity split breakdown" />
+            <figcaption><strong>Block Victory &amp; Equity</strong> — Instant win alerts &amp; share math.</figcaption>
+          </figure>
+          <figure class="mw-carousel-card">
+            <img src="images/daily-clan-briefing.webp" width="720" height="1129" loading="lazy" alt="Miner Wars Clan Ops Telegram Daily Clan Briefing showing rank, blocks won, and top contributors" />
+            <figcaption><strong>Daily Clan Briefing</strong> — Rank, blocks won &amp; daily summary.</figcaption>
+          </figure>
+          <figure class="mw-carousel-card">
+            <img src="images/btc-network-heartbeat.webp" width="720" height="1118" loading="lazy" alt="BTC Network Heartbeat Telegram alert showing difficulty forecast, sats/TH, and halving tracker" />
+            <figcaption><strong>BTC Network Heartbeat</strong> — Difficulty forecast &amp; halving tracker.</figcaption>
+          </figure>
+        </div>
       </div>
     </div>
 

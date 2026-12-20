@@ -122,6 +122,8 @@
   <meta name="twitter:title" content="GoMining ROI &amp; Solo vs. Miner Wars Calculator (6-in-1)">
   <meta name="twitter:description" content="Free 6-in-1 GoMining ROI calculator: Solo vs. Miner Wars, block equity &amp; clan rewards, +TH reinvestment, marketplace deals &amp; veGOMINING.">
   <meta name="twitter:image" content="https://minerwarsops.com/og-preview.png">
+  <link rel="stylesheet" href="carousel.css" />
+  <script src="carousel.js" defer></script>
 </head>
 <body>
   <div class="wrap">
@@ -552,15 +554,25 @@
     <div class="card" style="margin-top:22px;">
       <h2 style="color:#F0B90B;font-size:16px;margin:0 0 4px 0;font-weight:700;">Automated Clan Reports in Telegram</h2>
       <p style="color:#848E9C;font-size:13px;margin:0 0 12px 0;">The same equity and Solo vs. Miner Wars math powers live Telegram reports (names anonymized).</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:start;">
-        <figure style="margin:0;background:#0B0E11;border:1px solid #2B313A;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
-          <img src="images/daily-solo-earnings-estimate.webp" width="720" height="1183" loading="lazy" alt="Miner Wars Clan Ops Daily Solo Estimate" style="width:100%;height:auto;display:block;" />
-          <figcaption style="padding:10px 12px;font-size:12.5px;color:#B7BDC6;line-height:1.4;border-top:1px solid #2B313A;"><strong style='color:#EAECEF;'>Daily Solo Estimate</strong> — Per-member net sats/day range across 0% to max farm discount.</figcaption>
-        </figure>
-        <figure style="margin:0;background:#0B0E11;border:1px solid #2B313A;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
-          <img src="images/victory-block-alert.webp" width="720" height="1362" loading="lazy" alt="Miner Wars Clan Ops Block Victory Equity" style="width:100%;height:auto;display:block;" />
-          <figcaption style="padding:10px 12px;font-size:12.5px;color:#B7BDC6;line-height:1.4;border-top:1px solid #2B313A;"><strong style='color:#EAECEF;'>Block Victory Equity</strong> — Live round win alert with fleet TH/s and estimated block reward.</figcaption>
-        </figure>
+      <div class="mw-carousel" data-start="1" data-interval="4500">
+        <div class="mw-carousel-viewport">
+          <figure class="mw-carousel-card">
+            <img src="images/victory-block-alert.webp" width="720" height="1362" loading="lazy" alt="Miner Wars Clan Ops Block Victory Equity" />
+            <figcaption><strong>Block Victory Equity</strong> — Live round win alert with fleet TH/s and estimated block reward.</figcaption>
+          </figure>
+          <figure class="mw-carousel-card">
+            <img src="images/daily-solo-earnings-estimate.webp" width="720" height="1183" loading="lazy" alt="Miner Wars Clan Ops Daily Solo Estimate" />
+            <figcaption><strong>Daily Solo Estimate</strong> — Per-member net sats/day range across 0% to max farm discount.</figcaption>
+          </figure>
+          <figure class="mw-carousel-card">
+            <img src="images/daily-clan-briefing.webp" width="720" height="1129" loading="lazy" alt="Miner Wars Clan Ops Daily Clan Briefing" />
+            <figcaption><strong>Daily Clan Briefing</strong> — Automated summary of rank, blocks won &amp; top contributors.</figcaption>
+          </figure>
+          <figure class="mw-carousel-card">
+            <img src="images/multiplier-alert-64x.webp" width="720" height="1127" loading="lazy" alt="Miner Wars Clan Ops Telegram 64x multiplier alert" />
+            <figcaption><strong>64x Multiplier Alert</strong> — High-value round ping with rank, blocks won &amp; expiry timer.</figcaption>
+          </figure>
+        </div>
       </div>
     </div>
 
