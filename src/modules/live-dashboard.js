@@ -107,10 +107,12 @@ function createLiveDashboardEngine(deps = {}) {
             const errDesc = String(res?.description || res?.error || 'Unknown Telegram error');
             const retryAfter = res?.parameters?.retry_after;
             if (retryAfter) {
-                liveDashBackoffUntil = Date.now() + (Number(retryAfter) + 2) * 1000;
+                const waitSec = Math.max(8, Number(retryAfter) + 2);
+                liveDashBackoffUntil = Date.now() + waitSec * 1000;
                 if (Date.now() - lastLiveDashErrorLogAt > 120000) {
                     lastLiveDashErrorLogAt = Date.now();
-                    logger.log('Telegram', `Live Dashboard rate-limited by Telegram (429). Backing off ${retryAfter}s.`, { severity: 'WARN' });
+                    const sev = Number(retryAfter) >= 30 ? 'WARN' : 'INFO';
+                    logger.log('Telegram', `Live Dashboard rate-limited by Telegram (429). Backing off ${waitSec}s (requested ${retryAfter}s).`, { severity: sev });
                 }
                 return;
             }

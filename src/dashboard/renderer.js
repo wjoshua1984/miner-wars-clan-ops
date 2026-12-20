@@ -728,6 +728,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     const expandedClans = new Set();
     let currentBlockSort = 'round_desc';
 
+    function formatCaughtTimestamp(ts) {
+        if (!ts) return { short: '—', full: '' };
+        try {
+            const d = new Date(ts);
+            if (isNaN(d.getTime())) return { short: '—', full: '' };
+            const short = d.toLocaleString(undefined, {
+                month: 'short',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit'
+            });
+            return { short, full: `${d.toLocaleString()} (${d.toISOString()})` };
+        } catch (e) {
+            return { short: '—', full: '' };
+        }
+    }
+
     function renderBlockHistory(blocks) {
         if (Array.isArray(blocks)) cachedBlockHistory = blocks;
         const tbody = document.getElementById('blockHistoryTableBody');
@@ -738,7 +755,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (toggleAllBtn) toggleAllBtn.style.display = currentBlockFilter === 'grouped' ? 'inline-block' : 'none';
 
         if (!Array.isArray(cachedBlockHistory) || !cachedBlockHistory.length) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#848E9C;">Collecting completed block telemetry for odds learning engine...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#848E9C;">Collecting completed block telemetry for odds learning engine...</td></tr>';
             return;
         }
 
@@ -771,7 +788,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                         rows: [],
                         maxMult: 1,
                         weightedWins: 0,
-                        latestRound: 0
+                        latestRound: 0,
+                        latestTimestamp: null
                     };
                 }
                 const g = groups[clanName];
@@ -779,7 +797,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                 g.rows.push(b);
                 if (m > g.maxMult) g.maxMult = m;
                 g.weightedWins += m;
-                if ((b.round || 0) > g.latestRound) g.latestRound = b.round || 0;
+                if ((b.round || 0) > g.latestRound) {
+                    g.latestRound = b.round || 0;
+                    g.latestTimestamp = b.timestamp || g.latestTimestamp;
+                } else if (!g.latestTimestamp && b.timestamp) {
+                    g.latestTimestamp = b.timestamp;
+                }
             });
 
             const groupList = Object.values(groups);
@@ -807,6 +830,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <td>Max: <span class="badge ${g.maxMult >= 4 ? 'badge-green' : (g.maxMult > 1 ? 'badge-gold' : '')}">${g.maxMult}x</span></td>
                     <td>Latest: <strong>#${g.latestRound ? g.latestRound.toLocaleString() : '—'}</strong></td>
                     <td><span class="helper-text">${isExpanded ? 'Click to minimize' : 'Click to expand'}</span></td>
+                    <td style="font-size:11.5px;color:#848E9C;white-space:nowrap;" title="${formatCaughtTimestamp(g.latestTimestamp).full}">${formatCaughtTimestamp(g.latestTimestamp).short}</td>
                 `;
                 gTr.addEventListener('click', () => {
                     if (expandedClans.has(g.clanName)) expandedClans.delete(g.clanName);
@@ -827,6 +851,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                             <td><span class="text-green">👤 <strong>${b.winnerMvp || 'MVP Miner'}</strong></span>${g.isOurs && b.round ? ` <button type="button" class="btn-edit-mvp" data-round="${b.round}" data-current="${String(b.winnerMvp || '').replace(/"/g, '&quot;')}" title="Reassign Block Winner" style="background:none;border:none;cursor:pointer;padding:0 4px;font-size:12px;opacity:0.8;">✏️</button>` : ''}</td>
                             <td>${b.duration || '—'}</td>
                             <td><span class="badge ${g.isOurs ? 'badge-gold' : ''}">${b.rewards || 'BTC Rewards'}</span></td>
+                            <td style="font-size:11.5px;color:#848E9C;white-space:nowrap;" title="${formatCaughtTimestamp(b.timestamp).full}">${formatCaughtTimestamp(b.timestamp).short}</td>
                         `;
                         tbody.appendChild(tr);
                     });
@@ -838,7 +863,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const displayList = sortRows(currentBlockFilter === 'ours' ? ourWins : cachedBlockHistory);
 
         if (displayList.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#848E9C;">No clan block wins recorded in current history cache yet.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#848E9C;">No clan block wins recorded in current history cache yet.</td></tr>';
             return;
         }
 
@@ -853,6 +878,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <td><span class="text-green">👤 <strong>${b.winnerMvp || 'MVP Miner'}</strong></span>${isOurs && b.round ? ` <button type="button" class="btn-edit-mvp" data-round="${b.round}" data-current="${String(b.winnerMvp || '').replace(/"/g, '&quot;')}" title="Reassign Block Winner" style="background:none;border:none;cursor:pointer;padding:0 4px;font-size:12px;opacity:0.8;">✏️</button>` : ''}</td>
                 <td>${b.duration || '—'}</td>
                 <td><span class="badge ${isOurs ? 'badge-gold' : ''}">${b.rewards || 'BTC Rewards'}</span></td>
+                <td style="font-size:11.5px;color:#848E9C;white-space:nowrap;" title="${formatCaughtTimestamp(b.timestamp).full}">${formatCaughtTimestamp(b.timestamp).short}</td>
             `;
             tbody.appendChild(tr);
         });
@@ -1012,7 +1038,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         history.slice(0, 40).forEach(item => {
             const span = document.createElement('span');
             span.className = `mult-tag ${item.multiplier >= 16 ? 'high' : ''}`;
-            span.textContent = `#${item.round}: ${item.multiplier}x`;
+            const ts = formatCaughtTimestamp(item.timestamp);
+            span.textContent = ts.short !== '—' ? `#${item.round}: ${item.multiplier}x · ${ts.short}` : `#${item.round}: ${item.multiplier}x`;
+            if (ts.full) span.title = `Caught ${ts.full}`;
             container.appendChild(span);
         });
     }
