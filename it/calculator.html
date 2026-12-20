@@ -78,6 +78,156 @@
     .site-footer { text-align: center; color: #848E9C; font-size: 12px; margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
     .site-footer a { color: #848E9C; text-decoration: none; }
     .site-footer a:hover { color: #F0B90B; }
+      /* Dynamic Finding Freedom Recruitment Card (Miner Wars tabs) */
+    .ff-recruit {
+      position: relative;
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% -20%, #5b21b6 0%, #2a0f52 52%, #190933 100%);
+      border: 1px solid rgba(167, 139, 250, 0.42);
+      box-shadow: 0 8px 24px rgba(17, 6, 36, 0.55);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 18px;
+      overflow: hidden;
+    }
+    .ff-recruit-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 210px;
+    }
+    .ff-recruit-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(251, 146, 60, 0.45);
+      border: 2px solid rgba(251, 146, 60, 0.65);
+    }
+    .ff-recruit-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #c4b5fd;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 2px;
+    }
+    .ff-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #0ECB81;
+      display: inline-block;
+      box-shadow: 0 0 6px #0ECB81;
+    }
+    .ff-recruit-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+    .ff-recruit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+      justify-content: center;
+    }
+    .ff-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 10, 32, 0.78);
+      border: 1px solid rgba(139, 92, 246, 0.32);
+      border-radius: 999px;
+      padding: 6px 12px 6px 6px;
+      min-width: 106px;
+    }
+    .ff-pill-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      flex-shrink: 0;
+      color: #ffffff;
+    }
+    .ff-ico-pwr { background: linear-gradient(135deg, #22c55e, #10b981); }
+    .ff-ico-mem { background: linear-gradient(135deg, #38bdf8, #2563eb); }
+    .ff-ico-day { background: linear-gradient(135deg, #e879f9, #9333ea); }
+    .ff-ico-wk  { background: linear-gradient(135deg, #facc15, #ea580c); }
+    .ff-pill-meta { display: flex; flex-direction: column; line-height: 1.12; }
+    .ff-pill-val { font-size: 13.5px; font-weight: 800; color: #ffffff; white-space: nowrap; }
+    .ff-pill-lbl { font-size: 9.5px; font-weight: 700; color: #b4a5d6; text-transform: uppercase; letter-spacing: 0.35px; }
+    .ff-recruit-cta-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .ff-recruit-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.45);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .ff-recruit-cta:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .ff-recruit-note { font-size: 10px; color: #a799c9; }
+    @media (max-width: 720px) {
+      .ff-recruit {
+        flex-direction: column;
+        text-align: center;
+        padding: 14px 12px;
+        gap: 11px;
+      }
+      .ff-recruit-brand {
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+      .ff-recruit-logo { width: 58px; height: 58px; }
+      .ff-recruit-eyebrow { justify-content: center; }
+      .ff-recruit-title { font-size: 18px; }
+      .ff-recruit-pills {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 7px;
+      }
+      .ff-pill {
+        min-width: 0;
+        width: 100%;
+        box-sizing: border-box;
+        justify-content: flex-start;
+      }
+      .ff-recruit-cta-wrap { width: 100%; }
+      .ff-recruit-cta { width: 100%; box-sizing: border-box; }
+    }
   </style>
   <script type="application/ld+json">
   {
@@ -473,6 +623,37 @@
           <a class="dl-btn" href="../">⚡ Segui il ritmo reale del clan con Miner Wars Clan Ops</a>
         </div>
       </div>
+      <aside class="ff-recruit" aria-label="Finding Freedom Miner Wars Clan">
+        <div class="ff-recruit-brand">
+          <img class="ff-recruit-logo" src="../images/finding-freedom-emblem.webp" alt="Finding Freedom Clan Emblem" width="64" height="64" loading="lazy">
+          <div>
+            <div class="ff-recruit-eyebrow"><span class="ff-live-dot" aria-hidden="true"></span><span>Clan Miner Wars • #47806</span></div>
+            <div class="ff-recruit-title">Finding Freedom</div>
+          </div>
+        </div>
+        <div class="ff-recruit-pills">
+          <div class="ff-pill">
+            <span class="ff-pill-icon ff-ico-pwr" aria-hidden="true">⚡</span>
+            <span class="ff-pill-meta"><span class="ff-pill-val" data-ff-stat="power">8,386.92 TH/s</span><span class="ff-pill-lbl">Hashrate</span></span>
+          </div>
+          <div class="ff-pill">
+            <span class="ff-pill-icon ff-ico-mem" aria-hidden="true">👤</span>
+            <span class="ff-pill-meta"><span class="ff-pill-val" data-ff-stat="members">30</span><span class="ff-pill-lbl">Membri</span></span>
+          </div>
+          <div class="ff-pill">
+            <span class="ff-pill-icon ff-ico-day" aria-hidden="true">⬡</span>
+            <span class="ff-pill-meta"><span class="ff-pill-val" data-ff-stat="day">—</span><span class="ff-pill-lbl">Oggi</span></span>
+          </div>
+          <div class="ff-pill">
+            <span class="ff-pill-icon ff-ico-wk" aria-hidden="true">🏆</span>
+            <span class="ff-pill-meta"><span class="ff-pill-val" data-ff-stat="week">—</span><span class="ff-pill-lbl">Settimana</span></span>
+          </div>
+        </div>
+        <div class="ff-recruit-cta-wrap">
+          <a class="ff-recruit-cta" href="https://app.gomining.com/miner-wars/mining/select-pool?inviteToClan=47806" target="_blank" rel="noopener noreferrer sponsored">Unisciti a Finding Freedom →</a>
+          <span class="ff-recruit-note">Link di invito al clan</span>
+        </div>
+      </aside>
     </div>
 
     <!-- TAB 6: LIVE BLOCK EQUITY -->
@@ -531,6 +712,37 @@
           <a class="dl-btn" href="../">⚡ Automatizza tutto dal vivo con Miner Wars Clan Ops</a>
         </div>
       </div>
+      <aside class="ff-recruit" aria-label="Finding Freedom Miner Wars Clan">
+        <div class="ff-recruit-brand">
+          <img class="ff-recruit-logo" src="../images/finding-freedom-emblem.webp" alt="Finding Freedom Clan Emblem" width="64" height="64" loading="lazy">
+          <div>
+            <div class="ff-recruit-eyebrow"><span class="ff-live-dot" aria-hidden="true"></span><span>Clan Miner Wars • #47806</span></div>
+            <div class="ff-recruit-title">Finding Freedom</div>
+          </div>
+        </div>
+        <div class="ff-recruit-pills">
+          <div class="ff-pill">
+            <span class="ff-pill-icon ff-ico-pwr" aria-hidden="true">⚡</span>
+            <span class="ff-pill-meta"><span class="ff-pill-val" data-ff-stat="power">8,386.92 TH/s</span><span class="ff-pill-lbl">Hashrate</span></span>
+          </div>
+          <div class="ff-pill">
+            <span class="ff-pill-icon ff-ico-mem" aria-hidden="true">👤</span>
+            <span class="ff-pill-meta"><span class="ff-pill-val" data-ff-stat="members">30</span><span class="ff-pill-lbl">Membri</span></span>
+          </div>
+          <div class="ff-pill">
+            <span class="ff-pill-icon ff-ico-day" aria-hidden="true">⬡</span>
+            <span class="ff-pill-meta"><span class="ff-pill-val" data-ff-stat="day">—</span><span class="ff-pill-lbl">Oggi</span></span>
+          </div>
+          <div class="ff-pill">
+            <span class="ff-pill-icon ff-ico-wk" aria-hidden="true">🏆</span>
+            <span class="ff-pill-meta"><span class="ff-pill-val" data-ff-stat="week">—</span><span class="ff-pill-lbl">Settimana</span></span>
+          </div>
+        </div>
+        <div class="ff-recruit-cta-wrap">
+          <a class="ff-recruit-cta" href="https://app.gomining.com/miner-wars/mining/select-pool?inviteToClan=47806" target="_blank" rel="noopener noreferrer sponsored">Unisciti a Finding Freedom →</a>
+          <span class="ff-recruit-note">Link di invito al clan</span>
+        </div>
+      </aside>
     </div>
 
     <p class="note">Uses GoMining's public maintenance model ($0.0089/TH/day service + $0.0012/W/day electricity) and 450 BTC/day network issuance (225 post-2028 halving). Non costituisce consulenza finanziaria.</p>
@@ -1030,6 +1242,52 @@
       el.addEventListener('change', fireCalcGa);
     });
     document.getElementById('partnerSpotlightLink')?.addEventListener('click', () => trackEv('partner_click', { page: 'calculator' }));
+  </script>
+  <script>
+    (function loadFindingFreedomStats() {
+      const cards = document.querySelectorAll('.ff-recruit');
+      if (!cards.length) return;
+      const setStat = (key, val) => {
+        if (val === undefined || val === null || val === '') return;
+        document.querySelectorAll(`[data-ff-stat="${key}"]`).forEach(el => { el.textContent = val; });
+      };
+      fetch('https://clanops.wjoshua1984.workers.dev/live-feed', { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data || !data.ok) return;
+          const stats = data.clanStats || data.clan_stats || data.clan || null;
+          if (stats) {
+            const pwr = stats.power_th ?? stats.powerTH ?? stats.clanPower ?? stats.hashrate;
+            if (pwr !== undefined && pwr !== null && pwr !== '') {
+              const num = parseFloat(String(pwr).replace(/[^0-9.]/g, ''));
+              setStat('power', Number.isFinite(num) ? `${num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TH/s` : String(pwr));
+            }
+            const mem = stats.member_count ?? stats.memberCount ?? stats.members;
+            if (mem !== undefined && mem !== null && mem !== '') setStat('members', String(mem));
+            const bDay = stats.blocks_today ?? stats.blocksToday;
+            const bWk  = stats.blocks_week  ?? stats.blocksWeek;
+            if (bDay !== undefined && bDay !== null && bDay !== '') setStat('day', String(bDay));
+            if (bWk  !== undefined && bWk  !== null && bWk  !== '') setStat('week', String(bWk));
+            if (bDay !== undefined || bWk !== undefined) return;
+          }
+          // Fallback: count Finding Freedom wins currently returned in /live-feed (UTC today / last 7 days)
+          const wins = Array.isArray(data.wins) ? data.wins.filter(w => String(w.clan_name || '').toLowerCase().includes('finding freedom')) : [];
+          if (!wins.length) return;
+          const now = new Date();
+          const utcDayStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+          const weekAgo = now.getTime() - 7 * 86400 * 1000;
+          let todayCount = 0, weekCount = 0;
+          wins.forEach(w => {
+            const t = Date.parse(w.ts || '');
+            if (!Number.isFinite(t)) return;
+            if (t >= utcDayStart) todayCount++;
+            if (t >= weekAgo) weekCount++;
+          });
+          setStat('day', todayCount + (wins.length >= 5 && todayCount === wins.length ? '+' : ''));
+          setStat('week', weekCount + (wins.length >= 5 && weekCount === wins.length ? '+' : ''));
+        })
+        .catch(() => {});
+    })();
   </script>
 </body>
 </html>
