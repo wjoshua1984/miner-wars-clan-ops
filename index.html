@@ -578,10 +578,23 @@
         if (winsEl && Array.isArray(d.wins) && d.wins.length > 0) {
           winsEl.innerHTML = d.wins.slice(0, 5).map(w => {
             const t = fmtTs(w.ts || w.timestamp);
+            const rawPow = w.mvp_power || w.mvpPower || '';
+            const rawEff = w.mvp_efficiency || w.mvpEfficiency || '';
+            const rawMvp = String(w.mvp_name || '');
+            let mvpDetail = '';
+            if (rawPow && rawEff) {
+              mvpDetail = `${rawPow} • ${rawEff}`;
+            } else if (rawPow) {
+              mvpDetail = String(rawPow);
+            } else if (/\b(TH|W\/TH)\b/i.test(rawMvp)) {
+              mvpDetail = rawMvp;
+            } else if (w.league) {
+              mvpDetail = String(w.league);
+            }
             return `
             <li class="feed-row">
               <div class="feed-row-main">
-                <span><strong>#${escText(w.round_num)}</strong> • ${escText(w.clan_name || 'Clan')} <span style="color:#848E9C;">(MVP: ${escText(w.mvp_name || '—')})</span></span>
+                <span><strong>#${escText(w.round_num)}</strong> • ${escText(w.clan_name || 'Clan')}${mvpDetail ? ` <span style="color:#848E9C;">(${escText(mvpDetail)})</span>` : ''}</span>
                 ${t.short ? `<span class="feed-ts" title="${escText(t.full)}">${escText(t.short)}</span>` : ''}
               </div>
               <span class="feed-tag win">${escText(w.multiplier ? w.multiplier + 'x' : 'WIN')}</span>
