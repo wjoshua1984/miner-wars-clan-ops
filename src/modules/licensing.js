@@ -180,13 +180,35 @@ function createLicensingEngine(deps = {}) {
             const instanceId = db.ensureInstanceId();
             let appVersion = '1.5.224';
             try { appVersion = require('../../package.json').version || appVersion; } catch (_) { /* intentionally ignored */ }
+            let clanPowerTh = 0;
+            let memberCount = 0;
+            let blocksToday = 0;
+            let blocksWeek = 0;
+            try {
+                const rawPwr = typeof db.getTotalClanPower === 'function' ? db.getTotalClanPower() : '';
+                const parsedPwr = parseFloat(String(rawPwr || '').replace(/[^0-9.]/g, ''));
+                if (Number.isFinite(parsedPwr) && parsedPwr > 0) clanPowerTh = Number(parsedPwr.toFixed(2));
+            } catch (_) { /* intentionally ignored */ }
+            try {
+                if (typeof db.getClanSize === 'function') memberCount = Math.max(0, parseInt(db.getClanSize(), 10) || 0);
+            } catch (_) { /* intentionally ignored */ }
+            try {
+                if (typeof db.getDailyRecord === 'function') blocksToday = Math.max(0, parseInt(db.getDailyRecord()?.blocksWon || 0, 10) || 0);
+            } catch (_) { /* intentionally ignored */ }
+            try {
+                if (typeof db.getWeeklyRecord === 'function') blocksWeek = Math.max(0, parseInt(db.getWeeklyRecord()?.blocksWon || 0, 10) || 0);
+            } catch (_) { /* intentionally ignored */ }
             await postJsonToLicenseApi('/heartbeat', {
                 instanceId,
                 clanId: String(db.data?.config?.clanId || ''),
                 clanName: getConfiguredClanName(),
                 licenseTier: db.getEffectiveLicenseTier(),
                 appVersion,
-                uptimeSec: Math.round(process.uptime())
+                uptimeSec: Math.round(process.uptime()),
+                clanPowerTh,
+                memberCount,
+                blocksToday,
+                blocksWeek
             });
         } catch (_) { /* intentionally ignored */ }
     }
