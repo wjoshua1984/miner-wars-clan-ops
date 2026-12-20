@@ -714,9 +714,24 @@
 
     function applyHolidayPricing(holiday) {
       if (!holiday) return;
-      const m = holiday.multiplier || 0.8;
+      const m = Number.isFinite(Number(holiday.multiplier)) ? Number(holiday.multiplier) : 0.8;
+      const pct = Number.isFinite(Number(holiday.discountPercent))
+        ? Math.round(Number(holiday.discountPercent))
+        : Math.round((1 - m) * 100);
+      const rawName = String(holiday.name || '').trim().replace(/!+$/, '');
+      const title = /\bsale\b/i.test(rawName) ? rawName : `${rawName} Sale`;
+
+      let endText = 'Today (Ends 11:59 PM ET)';
+      if (holiday.endsAt) {
+        const endDate = new Date(holiday.endsAt);
+        if (Number.isFinite(endDate.getTime())) {
+          const fmt = endDate.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+          endText = `(Ends ${fmt})`;
+        }
+      }
+
       const banner = document.getElementById('holidayBanner');
-      banner.textContent = `🎉 ${holiday.name} Sale — 20% Off All Subscriptions Today (Ends 11:59 PM ET)!`;
+      banner.textContent = `🎉 ${title} — ${pct}% Off All Subscriptions ${endText}!`;
       banner.style.display = 'block';
 
       document.getElementById('hybridPrice').innerHTML =
@@ -724,11 +739,11 @@
       document.getElementById('proPrice').innerHTML =
         `<span class="strike">$9.99</span>$${fmtSale(9.99, m)}/wk <span style="font-size:14px;color:#848E9C;">| <span class="strike">$29.99</span>$${fmtSale(29.99, m)}/mo | <span class="strike">$249</span>$${fmtSale(249.0, m)}/yr</span>`;
 
-      document.getElementById('btnHybridWk').textContent = `Pay $${fmtSale(4.99, m)} (7 Days — 20% Off)`;
-      document.getElementById('btnHybridMo').textContent = `Pay $${fmtSale(14.99, m)} (30 Days — 20% Off)`;
-      document.getElementById('btnProMo').textContent = `Pay $${fmtSale(29.99, m)} (30 Days — 20% Off)`;
-      document.getElementById('btnProWk').textContent = `Pay $${fmtSale(9.99, m)} (7 Days — 20% Off)`;
-      document.getElementById('btnProYr').textContent = `Pay $${fmtSale(249.0, m)} (1 Year — 20% Off)`;
+      document.getElementById('btnHybridWk').textContent = `Pay $${fmtSale(4.99, m)} (7 Days — ${pct}% Off)`;
+      document.getElementById('btnHybridMo').textContent = `Pay $${fmtSale(14.99, m)} (30 Days — ${pct}% Off)`;
+      document.getElementById('btnProMo').textContent = `Pay $${fmtSale(29.99, m)} (30 Days — ${pct}% Off)`;
+      document.getElementById('btnProWk').textContent = `Pay $${fmtSale(9.99, m)} (7 Days — ${pct}% Off)`;
+      document.getElementById('btnProYr').textContent = `Pay $${fmtSale(249.0, m)} (1 Year — ${pct}% Off)`;
     }
 
     applyHolidayPricing(getActiveUsHoliday());
