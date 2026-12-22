@@ -19,6 +19,12 @@ function createRecruitmentEngine(deps = {}) {
 
     async function dispatchDailyRecruitmentPost() {
         try {
+            const isShared = String(db.data?.config?.telegramMode || 'custom').toLowerCase() === 'shared';
+            const token = String(db.data?.config?.telegramBotToken || '').trim();
+            if (!isShared && !token) {
+                logger.log('Schedule', 'Skipping Daily Recruitment post — No Telegram Bot Token configured yet.', { severity: 'INFO' });
+                return;
+            }
             const daily = db.getDailyRecord();
             const clanSize = String(liveGameState.clanSize || db.getClanSize());
             const clanPower = liveGameState.clanPower || db.getTotalClanPower();

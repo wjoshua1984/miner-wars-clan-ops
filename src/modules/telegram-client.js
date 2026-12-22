@@ -98,7 +98,7 @@ function createTelegramClient(deps = {}) {
             const isShared = String(db.data.config.telegramMode || "custom").toLowerCase() === "shared";
             const token = db.data.config.telegramBotToken;
             if (!isShared && !token) {
-                logger.log('Telegram', `ERROR: Cannot send message to "${destinationKey}" — No Telegram Bot Token configured.`);
+                logger.log('Telegram', `Skipping message to "${destinationKey}" — No Telegram Bot Token configured yet.`, { severity: 'INFO' });
                 return resolve({ ok: false, error: "No bot token configured" });
             }
 

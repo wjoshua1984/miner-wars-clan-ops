@@ -402,6 +402,9 @@
 
             <!-- TAB 4: TELEGRAM & TOPICS -->
             <section id="tab-telegram" class="tab-pane">
+                <div id="tgSetupBannerTelegram" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:10px;background:rgba(240,185,11,0.10);border:1px solid rgba(240,185,11,0.40);color:#EAECEF;font-size:13px;line-height:1.45;">
+                    <strong style="color:#F0B90B;">⚠️ Telegram Setup Not Complete Yet</strong> — Live alerts and scheduled posts are paused until you either pair <strong>BotFather Easy Mode (<code>@MinerWarsClanOpsBot</code>)</strong> or add a custom <code>@BotFather</code> token below.
+                </div>
                 <div class="dashboard-grid">
                     <div class="card">
                         <h3 class="card-title">💳 License &amp; Plan</h3>
@@ -831,6 +834,10 @@
 
             <!-- TAB 5: HEALTH & SELF-DIAGNOSIS -->
             <section id="tab-diagnostics" class="tab-pane">
+                <div id="tgSetupBannerDiagnostics" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:10px;background:rgba(240,185,11,0.10);border:1px solid rgba(240,185,11,0.40);color:#EAECEF;font-size:13px;line-height:1.45;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                    <div><strong style="color:#F0B90B;">⚠️ Telegram Setup Incomplete</strong> — Alerts and scheduled posts are quietly skipped until a bot is paired or configured.</div>
+                    <button type="button" id="btnBannerGoTelegram" style="background:#F0B90B;color:#0B0E11;border:none;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Open Telegram Setup →</button>
+                </div>
                 <div class="dashboard-grid">
                     <div class="card metric-card">
                         <div class="card-header">

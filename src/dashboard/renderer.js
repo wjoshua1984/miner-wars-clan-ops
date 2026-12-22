@@ -1461,7 +1461,26 @@ document.addEventListener('DOMContentLoaded', async () => {
                 stEl.textContent = 'Not paired yet';
             }
         }
+        updateTelegramSetupBanners(cfg);
     }
+
+    function updateTelegramSetupBanners(cfg = currentConfig) {
+        const mode = String(document.getElementById('telegramModeSelect')?.value || cfg?.telegramMode || 'custom').toLowerCase();
+        const tokenInputVal = document.getElementById('botTokenInput')?.value;
+        const token = String((tokenInputVal !== undefined && tokenInputVal !== '' ? tokenInputVal : (cfg?.telegramBotToken || ''))).trim();
+        const pairedChatId = String(cfg?.sharedBotPairedChatId || '').trim();
+        const isIncomplete = mode === 'shared' ? !pairedChatId : !token;
+        const tgBanner = document.getElementById('tgSetupBannerTelegram');
+        const diagBanner = document.getElementById('tgSetupBannerDiagnostics');
+        if (tgBanner) tgBanner.style.display = isIncomplete ? 'block' : 'none';
+        if (diagBanner) diagBanner.style.display = isIncomplete ? 'flex' : 'none';
+    }
+
+    document.getElementById('botTokenInput')?.addEventListener('input', () => updateTelegramSetupBanners(currentConfig));
+    document.getElementById('btnBannerGoTelegram')?.addEventListener('click', () => {
+        const tabBtn = document.querySelector('.nav-tab[data-tab="tab-telegram"]');
+        if (tabBtn) tabBtn.click();
+    });
 
     document.getElementById('telegramModeSelect')?.addEventListener('change', () => updateTelegramModeUI(currentConfig));
     document.getElementById('btnGenSharedBotCode')?.addEventListener('click', async () => {
