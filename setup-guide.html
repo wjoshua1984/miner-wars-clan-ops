@@ -42,20 +42,62 @@
     .topnav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 22px; }
     .topnav a { color: #B7BDC6; text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #2B313A; background: #1E2329; }
     .topnav a:hover, .topnav a.active { color: #F0B90B; border-color: #F0B90B; }
-    .hero { text-align: center; margin-bottom: 26px; }
+    .hero { text-align: center; margin-bottom: 22px; }
     .hero h1 { font-size: 30px; color: #F0B90B; margin-bottom: 8px; }
     .hero p { color: #848E9C; max-width: 680px; margin: 0 auto 14px; }
     .dl-btn { display: inline-block; background: #0ECB81; color: #0B0E11; font-weight: 700; padding: 10px 20px; border-radius: 8px; text-decoration: none; }
-    .step-card { background: #1E2329; border: 1px solid #2B313A; border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
-    .step-card h2 { font-size: 17px; color: #F0B90B; margin-bottom: 10px; }
-    .step-card ul, .step-card ol { padding-left: 20px; color: #B7BDC6; font-size: 14px; }
-    .step-card li { margin-bottom: 6px; }
+
+    /* Sticky jump bar & hamburger menu */
+    .jump-bar { position: sticky; top: 8px; z-index: 50; background: rgba(24,26,32,0.96); backdrop-filter: blur(8px); border: 1px solid #2B313A; border-radius: 10px; padding: 8px 12px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
+    .jump-wrap { position: relative; }
+    .jump-btn { background: #1E2329; color: #F0B90B; border: 1px solid #F0B90B; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .jump-btn:hover { background: rgba(240,185,11,0.12); }
+    .jump-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 270px; max-width: calc(100vw - 48px); background: #181A20; border: 1px solid #2B313A; border-radius: 10px; padding: 8px; box-shadow: 0 12px 28px rgba(0,0,0,0.65); z-index: 60; }
+    .jump-menu.open { display: block; }
+    .jump-menu a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 6px; color: #EAECEF; text-decoration: none; font-size: 13px; }
+    .jump-menu a:hover { background: #2B313A; color: #F0B90B; }
+    .jump-menu a.sub { padding-left: 22px; font-size: 12.5px; color: #B7BDC6; }
+    .jump-actions { display: flex; gap: 8px; align-items: center; }
+    .mini-btn { background: #1E2329; color: #B7BDC6; border: 1px solid #2B313A; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .mini-btn:hover { color: #EAECEF; border-color: #848E9C; }
+
+    /* Accordion step cards */
+    details.step-card { background: #1E2329; border: 1px solid #2B313A; border-radius: 12px; margin-bottom: 12px; overflow: hidden; scroll-margin-top: 72px; }
+    details.step-card[open] { border-color: rgba(240,185,11,0.5); }
+    details.step-card > summary { list-style: none; cursor: pointer; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; user-select: none; }
+    details.step-card > summary::-webkit-details-marker { display: none; }
+    details.step-card > summary:hover { background: rgba(255,255,255,0.02); }
+    .sum-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+    .sum-title { font-size: 16px; color: #F0B90B; font-weight: 700; margin: 0; line-height: 1.3; }
+    .pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .pill-req { background: rgba(14,203,129,0.12); color: #0ECB81; border: 1px solid rgba(14,203,129,0.35); }
+    .pill-opt { background: rgba(132,142,156,0.15); color: #B7BDC6; border: 1px solid #2B313A; }
+    .pill-adv { background: rgba(240,185,11,0.12); color: #F0B90B; border: 1px solid rgba(240,185,11,0.35); }
+    .chev { color: #848E9C; font-size: 18px; line-height: 1; font-weight: 700; transition: transform 0.18s ease; flex-shrink: 0; }
+    details.step-card[open] > summary .chev { transform: rotate(90deg); color: #F0B90B; }
+    .step-body { padding: 4px 22px 20px 22px; border-top: 1px solid #2B313A; color: #B7BDC6; font-size: 14px; }
+    .step-body p { margin-top: 10px; }
+    .step-body ul, .step-body ol { padding-left: 20px; margin-top: 8px; }
+    .step-body li { margin-bottom: 7px; }
+    .step-body h3 { color: #EAECEF; font-size: 14.5px; margin: 14px 0 6px; }
+
+    /* Nested sub-details */
+    details.sub-details { background: #14171D; border: 1px solid #2B313A; border-radius: 9px; margin-top: 12px; scroll-margin-top: 72px; }
+    details.sub-details > summary { list-style: none; cursor: pointer; padding: 11px 14px; font-size: 13.5px; font-weight: 700; color: #EAECEF; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    details.sub-details > summary::-webkit-details-marker { display: none; }
+    details.sub-details[open] > summary { color: #F0B90B; border-bottom: 1px solid #2B313A; }
+    details.sub-details > summary .sub-chev { color: #848E9C; font-size: 14px; transition: transform 0.18s ease; }
+    details.sub-details[open] > summary .sub-chev { transform: rotate(90deg); color: #F0B90B; }
+    .sub-body { padding: 10px 14px 14px; font-size: 13.5px; color: #B7BDC6; }
+
+    .card { background: #1E2329; border: 1px solid #2B313A; border-radius: 12px; padding: 18px 20px; }
     code { color: #0ECB81; background: #0B0E11; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
     th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #2B313A; }
     th { color: #F0B90B; font-weight: 700; }
     td { color: #B7BDC6; }
-    .tip { background: rgba(14,203,129,0.08); border: 1px solid rgba(14,203,129,0.35); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #EAECEF; margin-top: 10px; }
+    .tip { background: rgba(14,203,129,0.08); border: 1px solid rgba(14,203,129,0.35); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #EAECEF; margin-top: 12px; }
+    .tip-gold { background: rgba(240,185,11,0.08); border: 1px solid rgba(240,185,11,0.35); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #EAECEF; margin-top: 12px; }
     .partner-bar { background: #1E2329; border: 1px solid #2B313A; border-radius: 10px; padding: 12px 16px; margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; }
     .partner-link { color: #EAECEF; text-decoration: none; font-size: 13px; font-weight: 600; flex: 1; text-align: center; }
     .partner-link span.badge { color: #F0B90B; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin-right: 8px; }
@@ -65,58 +107,61 @@
     .site-footer { text-align: center; color: #848E9C; font-size: 12px; margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
     .site-footer a { color: #848E9C; text-decoration: none; }
     .site-footer a:hover { color: #F0B90B; }
+    @media (max-width: 600px) {
+      body { padding: 20px 12px; }
+      .hero h1 { font-size: 24px; }
+      details.step-card > summary { padding: 14px 16px; }
+      .step-body { padding: 4px 16px 16px; }
+    }
   </style>
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Where do I find my numeric GoMining Clan ID?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Open your clan page inside GoMining and check the URL or share link—the numeric ID at the end (for example, 47806) is your Clan ID."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Should I use BotFather Easy Mode or a custom @BotFather token?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "BotFather Easy Mode (@MinerWarsClanOpsBot) is recommended for most clans because it skips token creation and connects using a simple pairing code. Use a custom @BotFather token only if you want your own branded bot username."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Why aren't Telegram slash commands replying in my group chat?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Make sure the bot is promoted to admin in your group (or has Group Privacy disabled in @BotFather for custom bots), and confirm the pairing status shows connected inside the desktop companion's Telegram & Topics tab."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Why do topic links fail to post alerts to a Telegram forum topic?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Verify the link includes the topic ID at the end (for example, https://t.me/YourClan/216) and that the bot has permission to send messages in that specific topic."
-        }
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Where do I find my numeric GoMining Clan ID?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Open your clan page inside GoMining and check the browser URL or mobile Share link\u2014the numeric ID at the end (for example, 47806) is your Clan ID."
       }
-    ]
-  }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I use Quick Connect or a custom @BotFather token?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Quick Connect (@MinerWarsClanOpsBot) is recommended for most clans because it skips token creation and pairs with a simple /link code. Choose a custom @BotFather token only if you want your own custom bot username."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Nothing happens when I send /link YOUR_CODE in Telegram.",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Make sure @MinerWarsClanOpsBot was promoted to Administrator in that group (not added as a regular member), check there are no extra spaces before /link, and generate a fresh /link code if it expired."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why aren't Telegram slash commands replying in my group?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Confirm the bot is an admin in your group (or disable Group Privacy in @BotFather for custom bots), and confirm the pairing status shows connected inside the desktop companion's Telegram & Topics tab."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why aren't alerts posting into my Telegram forum topic?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Make sure the saved channel link includes the topic thread ID at the end (e.g., https://t.me/YourClan/216) and that the bot has permission to send messages in that topic."
+      }
+    }
+  ]
+}
   </script>
-  <link rel="icon" type="image/png" href="./favicon.png" sizes="48x48">
-  <link rel="shortcut icon" href="./favicon.ico">
-  <link rel="apple-touch-icon" href="./favicon.png">
-  <meta property="og:image" content="https://minerwarsops.com/og-preview.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Miner Wars Clan Ops — GoMining Companion &amp; Telegram Bot">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Miner Wars Clan Ops Setup Guide — GoMining &amp; Telegram">
-  <meta name="twitter:description" content="Install Miner Wars Clan Ops on Windows in 5 minutes: find your GoMining Clan ID, pair BotFather Easy Mode (@MinerWarsClanOpsBot) in 30 seconds &amp; launch live tracking.">
-  <meta name="twitter:image" content="https://minerwarsops.com/og-preview.png">
 </head>
 <body>
   <div class="wrap">
@@ -130,100 +175,245 @@
 
     <div class="hero">
       <h1>Miner Wars Clan Ops — Setup Guide</h1>
-      <p>Get your Windows desktop companion, GoMining arena telemetry, and Telegram clan alerts running in under 5 minutes.</p>
+      <p>Beginner-friendly, step-by-step setup in under 5 minutes. Tap any step below to expand what you need—or use the jump menu to skip ahead.</p>
       <a class="dl-btn" href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank" rel="noopener">⬇️ Download Windows Release</a>
     </div>
-
 
     <div style="background:#181A20;border:1px solid #2B313A;border-radius:10px;padding:10px 14px;margin:0 0 14px 0;">
       <div style="font-size:12px;font-weight:700;color:#F0B90B;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;">⚡ Quick Start (3 Minutes)</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px;color:#EAECEF;line-height:1.35;">
-        <span style="background:#0B0E11;border:1px solid #2B313A;border-radius:999px;padding:4px 10px;"><strong>1.</strong> Download &amp; launch app</span>
-        <span style="background:#0B0E11;border:1px solid #2B313A;border-radius:999px;padding:4px 10px;"><strong>2.</strong> Sign in &amp; enter Clan ID</span>
-        <span style="background:#0B0E11;border:1px solid #2B313A;border-radius:999px;padding:4px 10px;"><strong>3.</strong> Connect Telegram &amp; pick alerts</span>
+        <span style="background:#0B0E11;border:1px solid #2B313A;border-radius:999px;padding:4px 10px;"><strong>1.</strong> Install Windows app</span>
+        <span style="background:#0B0E11;border:1px solid #2B313A;border-radius:999px;padding:4px 10px;"><strong>2.</strong> Copy Clan ID</span>
+        <span style="background:#0B0E11;border:1px solid #2B313A;border-radius:999px;padding:4px 10px;"><strong>3.</strong> Pair Telegram bot</span>
+        <span style="background:#0B0E11;border:1px solid #2B313A;border-radius:999px;padding:4px 10px;"><strong>4.</strong> Sign in &amp; test</span>
       </div>
     </div>
 
-    <div class="step-card">
-      <h2>1. Prerequisites &amp; Windows Installation</h2>
-      <ul>
-        <li>An active <strong>GoMining</strong> account in a registered Miner Wars clan (<code>app.gomining.com/miner-wars</code>).</li>
-        <li>A <strong>Telegram</strong> account and a Telegram group or channel for your clan alerts.</li>
-        <li>Download either the Windows Installer (<code>Setup.exe</code>) or <code>Portable.exe</code> from <a href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank" rel="noopener" style="color:#0ECB81;">GitHub Releases</a>.</li>
-      </ul>
-      <div class="tip"><strong>Windows SmartScreen note:</strong> If Windows shows <em>"Windows protected your PC"</em> on first launch for an unsigned build, click <strong>More info</strong> &rarr; <strong>Run anyway</strong>.</div>
-    </div>
-
-    <div class="step-card">
-      <h2>2. Find Your GoMining Clan Name &amp; Clan ID</h2>
-      <ol>
-        <li>Open <code>https://app.gomining.com/miner-wars</code> and sign in.</li>
-        <li>Open your clan's pool page and note your exact <strong>Clan Name</strong>.</li>
-        <li>Copy the numeric <strong>Clan ID</strong> from the URL bar (for example, in <code>.../miner-wars/pool/12345</code>, your Clan ID is <code>12345</code>).</li>
-      </ol>
-    </div>
-
-    <div class="step-card">
-      <h2>3. Connect Your Telegram Bot</h2>
-      <div class="tip" style="margin-top:0; margin-bottom:12px;">
-        <strong>Option A — BotFather Easy Mode (<code>@MinerWarsClanOpsBot</code> • Recommended):</strong> Skip <code>@BotFather</code> completely and pair our shared official bot in 30 seconds.
+    <!-- Sticky Hamburger Jump Menu -->
+    <div class="jump-bar" aria-label="Setup guide navigation">
+      <div class="jump-wrap">
+        <button type="button" class="jump-btn" id="jumpMenuBtn" aria-expanded="false" aria-controls="jumpMenu">☰ Jump to Step</button>
+        <div class="jump-menu" id="jumpMenu" role="menu">
+          <a href="#step-1" data-jump="step-1"><span>1. Install on Windows</span><span class="pill pill-req">1 min</span></a>
+          <a href="#step-2" data-jump="step-2"><span>2. Find Your Clan ID</span><span class="pill pill-req">30s</span></a>
+          <a href="#step-3" data-jump="step-3"><span>3. Connect Telegram Bot</span><span class="pill pill-req">Easy Mode</span></a>
+          <a href="#sub-botfather" data-jump="sub-botfather" class="sub">↳ Custom @BotFather Bot</a>
+          <a href="#step-4" data-jump="step-4"><span>4. Sign In &amp; Verify Alerts</span><span class="pill pill-req">1 min</span></a>
+          <a href="#step-5" data-jump="step-5"><span>5. Add, Update &amp; Route Channels</span><span class="pill pill-opt">Optional</span></a>
+          <a href="#sub-topic-links" data-jump="sub-topic-links" class="sub">↳ Topic &amp; Link Formats</a>
+          <a href="#sub-admin-id" data-jump="sub-admin-id" class="sub">↳ Admin Diagnostics Chat ID</a>
+          <a href="#step-6" data-jump="step-6"><span>6. Troubleshooting &amp; FAQ</span><span class="pill pill-opt">Help</span></a>
+        </div>
       </div>
-      <ol style="margin-bottom:14px;">
-        <li>In the app's <strong>Telegram &amp; Topics</strong> tab, set Bot Mode to <strong>Shared Official Bot (<code>@MinerWarsClanOpsBot</code>)</strong>.</li>
-        <li>Add <code>@MinerWarsClanOpsBot</code> to your clan Telegram group or channel and promote it to <strong>Administrator</strong> with <strong>Post Messages</strong>, <strong>Edit Messages</strong> (for the live 20s dashboard), <strong>Delete Messages</strong> (for auto-expiring multiplier alerts), and <strong>Manage Topics</strong> (if using forum threads).</li>
-        <li>Click <strong>Generate /link Code</strong> in the app, send <code>/link YOUR_CODE</code> in your Telegram group, and click <strong>Check Pairing</strong>.</li>
-      </ol>
-      <p style="font-size:14px; color:#F0B90B; font-weight:700; margin-bottom:6px;">Option B — BotFather Hard Mode (Custom <code>@BotFather</code> Token)</p>
-      <ol>
-        <li>Message <code>@BotFather</code> on Telegram and run <code>/newbot</code>.</li>
-        <li>Choose a display name and a username ending in <code>bot</code>, then copy the generated <strong>Bot Token</strong>.</li>
-        <li>Add your custom bot to your clan Telegram group or channel as <strong>Administrator</strong> with <strong>Post Messages</strong>, <strong>Edit Messages</strong>, <strong>Delete Messages</strong>, and <strong>Manage Topics</strong>, then paste the token into the app under <strong>Custom @BotFather Token</strong>.</li>
-      </ol>
+      <div class="jump-actions">
+        <button type="button" class="mini-btn" id="btnExpandAll">Expand all</button>
+        <button type="button" class="mini-btn" id="btnCollapseAll">Collapse all</button>
+      </div>
     </div>
 
-    <div class="step-card">
-      <h2>4. Collect Your Admin Chat ID &amp; Topic Links</h2>
-      <ul>
-        <li><strong>Admin Diagnostics Chat ID:</strong> Message <code>@userinfobot</code> on Telegram to get your personal numeric User ID for private health/OTA alerts.</li>
-        <li><strong>Channel / Topic Links:</strong> Copy the link for each destination (you can route everything to one channel or split across topics):</li>
-      </ul>
-      <table>
-        <thead><tr><th>Destination Type</th><th>Example Format</th><th>Notes</th></tr></thead>
-        <tbody>
-          <tr><td>Public Group Topic</td><td><code>https://t.me/YourClanGroup/216</code></td><td><code>216</code> is the Topic/Thread ID</td></tr>
-          <tr><td>Private Supergroup Topic</td><td><code>https://t.me/c/1234567890/216</code></td><td>App parses both <code>-100...</code> and <code>/c/</code> formats</td></tr>
-          <tr><td>Public Channel</td><td><code>@YourClanChannel</code></td><td>Standard channel handle</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <!-- Step 1 (Expanded by default) -->
+    <details id="step-1" class="step-card" open>
+      <summary>
+        <span class="sum-left">
+          <h2 class="sum-title">1. Prerequisites &amp; Windows Installation</h2>
+          <span class="pill pill-req">Required · 1 min</span>
+        </span>
+        <span class="chev">›</span>
+      </summary>
+      <div class="step-body">
+        <ul>
+          <li><strong>GoMining account:</strong> Must be in a registered Miner Wars clan (<code>app.gomining.com/miner-wars</code>).</li>
+          <li><strong>Telegram account:</strong> Free on phone or desktop, plus a group chat for your clan alerts (you can create a new private test group in 10 seconds if you don't have one yet).</li>
+          <li><strong>Pick your download</strong> from <a href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank" rel="noopener" style="color:#0ECB81;">GitHub Releases</a>:
+            <ul>
+              <li><strong><code>Setup.exe</code> (Recommended):</strong> Adds a normal Windows shortcut and makes future updates effortless.</li>
+              <li><strong><code>Portable.exe</code>:</strong> Runs directly without installing—good if you don't have admin rights on your PC.</li>
+            </ul>
+          </li>
+        </ul>
+        <div class="tip"><strong>Windows SmartScreen note:</strong> Because indie builds aren't code-signed yet, Windows may show <em>"Windows protected your PC"</em> on first launch. Click <strong>More info</strong> &rarr; <strong>Run anyway</strong>.</div>
+      </div>
+    </details>
 
-    <div class="step-card">
-      <h2>5. Connect Settings &amp; Sign In</h2>
-      <ol>
-        <li>Open the <strong>Telegram &amp; Topics</strong> tab in Miner Wars Clan Ops.</li>
-        <li>Optional: Paste a Trial, Hybrid, or Pro key in <strong>License &amp; Plan</strong> and click <strong>Verify</strong> (Free tier works with no key).</li>
-        <li>Enter your <strong>Clan Name</strong>, <strong>Clan ID</strong>, and <strong>Admin Diagnostics Chat ID</strong> (plus your <strong>Bot Token</strong> if using BotFather Hard Mode), then click <strong>Save Credentials</strong>.</li>
-        <li>Add your channels in <strong>Named Channels &amp; Topic Presets</strong> (using <strong>+ Add Channel</strong> for as many named destinations as you want) or paste any <code>t.me</code> link directly per template, then run a quick test message.</li>
-        <li>Switch to the <strong>Game Arena</strong> tab and sign in to GoMining (or use <strong>Import Browser Session</strong> under Self-Diagnosis). The app is strictly read-only for gameplay—no auto-boosting or macro clicking.</li>
-      </ol>
-    </div>
+    <!-- Step 2 -->
+    <details id="step-2" class="step-card">
+      <summary>
+        <span class="sum-left">
+          <h2 class="sum-title">2. Find Your GoMining Clan Name &amp; Clan ID</h2>
+          <span class="pill pill-req">Required · 30s</span>
+        </span>
+        <span class="chev">›</span>
+      </summary>
+      <div class="step-body">
+        <p>Your <strong>Clan ID</strong> is just the short number GoMining uses to identify your clan in web links.</p>
+        <ol>
+          <li><strong>On a PC browser:</strong> Open <code>https://app.gomining.com/miner-wars</code>, sign in, and click your clan's page. Look at the address bar at the top—the number at the end (e.g., <code>.../pool/12345</code> or <code>?inviteToClan=47806</code>) is your <strong>Clan ID</strong>.</li>
+          <li><strong>On the GoMining mobile app:</strong> Open your clan page &rarr; tap the <strong>Share / Invite</strong> button &rarr; copy the link. Paste it anywhere to read the digits at the end.</li>
+          <li>Also jot down your exact <strong>Clan Name</strong> (spelling/spaces as shown in GoMining).</li>
+        </ol>
+      </div>
+    </details>
+
+    <!-- Step 3 -->
+    <details id="step-3" class="step-card">
+      <summary>
+        <span class="sum-left">
+          <h2 class="sum-title">3. Connect Your Telegram Bot</h2>
+          <span class="pill pill-req">Quick Connect · No BotFather</span>
+        </span>
+        <span class="chev">›</span>
+      </summary>
+      <div class="step-body">
+        <p>Think of a Telegram bot as a <strong>read-only announcer</strong> that sits inside your clan's group chat and posts alerts automatically. It never asks for your GoMining password, never sends unsolicited DMs, and cannot play the game for you.</p>
+
+        <h3>Quick Connect — Official Shared Bot (Recommended, 30 seconds)</h3>
+        <p>If you've never set up a Telegram bot before, use this path. You do <strong>not</strong> need <code>@BotFather</code> or any tokens.</p>
+        <ol>
+          <li><strong>In Miner Wars Clan Ops:</strong> Open the <strong>Telegram &amp; Topics</strong> tab and set <strong>Bot Mode</strong> to <strong>Shared Official Bot (<code>@MinerWarsClanOpsBot</code>)</strong>.</li>
+          <li><strong>Find &amp; add the bot in Telegram:</strong>
+            <ul>
+              <li>Open your clan's Telegram group (or tap the pencil/compose icon to create a <strong>New Group</strong> just for alerts).</li>
+              <li>Tap the <strong>group name</strong> at the top &rarr; <strong>Add Member</strong> (or the <strong>+</strong> person icon) &rarr; search for <code>@MinerWarsClanOpsBot</code> &rarr; add it.</li>
+            </ul>
+          </li>
+          <li><strong>Make the bot an Administrator</strong> (this lets it post, update, and clean up alerts):
+            <ul>
+              <li>Open the group info again &rarr; tap <strong>Edit</strong> (pencil icon) &rarr; <strong>Administrators</strong> &rarr; <strong>Add Admin</strong> &rarr; pick <code>@MinerWarsClanOpsBot</code>.</li>
+              <li>Toggle ON: <strong>Delete Messages</strong> and <strong>Manage Topics</strong> (if you use forum topics). <em>If using a Telegram <strong>Channel</strong> instead of a group, toggle ON <strong>Post Messages</strong> and <strong>Edit Messages</strong> too—standard groups already allow posting/editing by default.</em></li>
+            </ul>
+          </li>
+          <li><strong>Pair it with one message:</strong> Back in the app, click <strong>Generate /link Code</strong>. Copy the code shown (example: <code>/link AB12CD</code>), paste and send it as a normal message inside your Telegram group, then click <strong>Check Pairing</strong> in the app.</li>
+        </ol>
+
+        <div class="tip"><strong>✅ How to know it worked:</strong> The app's pairing status turns green with <strong>Paired</strong> and your group ID, and <code>@MinerWarsClanOpsBot</code> replies in your group confirming the link. If nothing replies, double-check that the bot is listed under <strong>Administrators</strong> (not just Members).</div>
+
+        <details id="sub-botfather" class="sub-details">
+          <summary>
+            <span>Advanced: Use Your Own Custom @BotFather Token <span class="pill pill-adv" style="margin-left:6px;">Optional · Advanced</span></span>
+            <span class="sub-chev">›</span>
+          </summary>
+          <div class="sub-body">
+            <p>Only choose this if you want a custom bot name/avatar owned by your Telegram account (for example, <code>@MyClanAlertsBot</code>).</p>
+            <ol>
+              <li>Search Telegram for <code>@BotFather</code> (blue verified checkmark) and start a chat.</li>
+              <li>Send <code>/newbot</code>, enter a display name, and pick a unique username ending in <code>bot</code>.</li>
+              <li>Copy the long <strong>HTTP API Bot Token</strong> it sends you (looks like <code>123456789:ABCdef...</code>). <strong>Keep this private.</strong></li>
+              <li>Add your new bot to your Telegram group or channel as <strong>Administrator</strong> (same permissions as Quick Connect above; if you want slash commands to work while it's not an admin, disable <strong>Group Privacy</strong> in <code>@BotFather</code> &rarr; <code>/mybots</code> &rarr; Bot Settings).</li>
+              <li>In Miner Wars Clan Ops, set Bot Mode to <strong>Custom @BotFather Token</strong> and paste your token.</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <!-- Step 4 -->
+    <details id="step-4" class="step-card">
+      <summary>
+        <span class="sum-left">
+          <h2 class="sum-title">4. Enter Settings, Sign In &amp; Send a Test Alert</h2>
+          <span class="pill pill-req">Required · 1 min</span>
+        </span>
+        <span class="chev">›</span>
+      </summary>
+      <div class="step-body">
+        <ol>
+          <li>In the <strong>Telegram &amp; Topics</strong> tab, enter your <strong>Clan Name</strong> and numeric <strong>Clan ID</strong> from Step 2, then click <strong>Save Credentials</strong>.</li>
+          <li><strong>License key (optional):</strong> Leave blank for the Free tier (includes 1x–8x alerts and Desktop Arena). Paste a Trial, Hybrid, or Pro key and click <strong>Verify</strong> only if you have one.</li>
+          <li>Click <strong>✈️ Send Test</strong> (under <strong>Named Channels &amp; Topic Presets</strong>) and verify the test alert arrives in your Telegram group. Seeing that message confirms everything is connected!</li>
+          <li>Switch to the <strong>Game Arena</strong> tab and sign in directly to GoMining inside the app (or use <strong>Import Browser Session</strong> under Self-Diagnosis). The companion is strictly <strong>read-only</strong> for gameplay—no auto-boosting, no macro clicking, and your login stays on your PC.</li>
+        </ol>
+      </div>
+    </details>
+
+    <!-- Step 5 (Dedicated Optional Step: Adding, Updating & Routing Channels) -->
+    <details id="step-5" class="step-card">
+      <summary>
+        <span class="sum-left">
+          <h2 class="sum-title">5. Adding, Updating &amp; Routing Channels</h2>
+          <span class="pill pill-opt">Optional · Skip for single group</span>
+        </span>
+        <span class="chev">›</span>
+      </summary>
+      <div class="step-body">
+        <p><strong>First time setting up?</strong> You can skip this step and run every alert in one Telegram group. Come back whenever you want to split alerts across separate topics, channels, or update where alerts go.</p>
+
+        <h3>Add a new channel or forum topic</h3>
+        <ol>
+          <li>In Telegram, open the group, channel, or forum topic where you want alerts sent. For a <strong>forum topic</strong>, right-click (or tap) any message inside that topic &rarr; <strong>Copy Link</strong>.</li>
+          <li>In Miner Wars Clan Ops, open <strong>Telegram &amp; Topics</strong> &rarr; scroll to <strong>Named Channels &amp; Topic Presets</strong> &rarr; click <strong>+ Add Channel</strong>.</li>
+          <li>Give it a friendly name (for example, <em>Multiplier Alerts</em>) and paste the link, <code>@channel</code> handle, or numeric <code>-100...</code> ID.</li>
+          <li>Click <strong>✈️ Send Test</strong> next to the test picker to verify the alert lands in the exact right chat or topic.</li>
+        </ol>
+
+        <h3>Update, rename, or remove an existing channel</h3>
+        <ul>
+          <li>Edit the channel's name or URL directly in <strong>Named Channels &amp; Topic Presets</strong> (or delete a row you no longer use), then click <strong>Save Credentials</strong> so changes persist across restarts.</li>
+          <li><strong>Moving to a brand-new group or channel?</strong> First add <code>@MinerWarsClanOpsBot</code> (or your custom bot) as <strong>Administrator</strong> in the new chat. Then update the destination link—and if you're using Quick Connect and switching your <em>primary</em> paired group, generate a fresh <code>/link</code> code in the app and send it in the new group.</li>
+        </ul>
+
+        <h3>Route specific alerts to different channels</h3>
+        <ol>
+          <li>Scroll to the <strong>Templates</strong> card on the <strong>Telegram &amp; Topics</strong> tab and pick an alert from the dropdown (for example, <em>Multipliers</em>, <em>Victory</em>, or <em>Daily Briefing</em>).</li>
+          <li>In the destination box, choose one of your saved presets—or paste a one-off <code>t.me/Group/Topic</code> link directly. <em>(Live Dashboard and Tactical Edge each have their own <strong>Dashboard Destination</strong> and <strong>Tactical Edge Destination</strong> dropdowns too.)</em></li>
+          <li>Click <strong>Test Send Alert</strong> to check that specific alert, then click <strong>💾 Save All Template Changes</strong>.</li>
+        </ol>
+
+        <details id="sub-topic-links" class="sub-details">
+          <summary>
+            <span>Topic &amp; Channel Link Format Reference</span>
+            <span class="sub-chev">›</span>
+          </summary>
+          <div class="sub-body">
+            <table>
+              <thead><tr><th>Destination Type</th><th>Example Format</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td>Public Group Topic</td><td><code>https://t.me/YourClanGroup/216</code></td><td><code>216</code> is the Topic/Thread ID</td></tr>
+                <tr><td>Private Supergroup Topic</td><td><code>https://t.me/c/1234567890/216</code></td><td>App parses both <code>-100...</code> and <code>/c/</code> formats</td></tr>
+                <tr><td>Public Channel</td><td><code>@YourClanChannel</code></td><td>Standard channel handle</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <details id="sub-admin-id" class="sub-details">
+          <summary>
+            <span>Private Admin Diagnostics Chat ID (Logout &amp; Health DMs)</span>
+            <span class="sub-chev">›</span>
+          </summary>
+          <div class="sub-body">
+            <p>Want a private ping if your GoMining session ever logs out or a new desktop update deploys? Message <code>@userinfobot</code> on Telegram, copy the numeric <strong>Id</strong> it replies with, paste it into <strong>Admin Diagnostics Chat ID</strong>, and click <strong>Save Credentials</strong>.</p>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <!-- Step 6 (Troubleshooting & FAQ) -->
+    <details id="step-6" class="step-card">
+      <summary>
+        <span class="sum-left">
+          <h2 class="sum-title">6. Troubleshooting &amp; Setup FAQ</h2>
+          <span class="pill pill-opt">Help</span>
+        </span>
+        <span class="chev">›</span>
+      </summary>
+      <div class="step-body">
+        <p><strong>Where do I find my numeric GoMining Clan ID?</strong><br />Open your clan page inside GoMining and check the browser URL or mobile Share link—the numeric ID at the end (for example, <code>47806</code>) is your Clan ID.</p>
+        <p><strong>Nothing happens when I send <code>/link YOUR_CODE</code> in Telegram.</strong><br />Make sure <code>@MinerWarsClanOpsBot</code> was promoted to <strong>Administrator</strong> in that group (not added as a regular member), double-check there are no extra spaces before <code>/link</code>, and verify the code hasn't expired by clicking <strong>Generate /link Code</strong> again.</p>
+        <p><strong>I don't see "Post Messages" or "Edit Messages" in my group admin screen.</strong><br />That's normal! Telegram only shows those toggles for <strong>Channels</strong>. In standard <strong>Groups</strong>, admins can post and edit messages by default—just toggle on <strong>Delete Messages</strong> and (if using threads) <strong>Manage Topics</strong>.</p>
+        <p><strong>Should I use Quick Connect or a custom @BotFather token?</strong><br />Quick Connect (<code>@MinerWarsClanOpsBot</code>) is recommended for most clans because it skips token creation and pairs with a simple code. Choose a custom <code>@BotFather</code> token only if you want your own custom bot username.</p>
+        <p><strong>Why aren't Telegram slash commands replying in my group?</strong><br />Confirm the bot is an admin in your group (or disable Group Privacy in <code>@BotFather</code> for custom bots), and check that pairing status shows connected in the companion's <strong>Telegram &amp; Topics</strong> tab.</p>
+        <p><strong>Why aren't alerts posting into my Telegram forum topic?</strong><br />Make sure the saved channel link includes the topic thread ID at the end (e.g., <code>https://t.me/YourClan/216</code>) and that the bot has permission to send messages in that topic.</p>
+        <p><strong>Need direct support?</strong><br />Email us anytime at <a href="mailto:support@minerwarsops.com" style="color:#0ECB81;">support@minerwarsops.com</a>.</p>
+      </div>
+    </details>
 
     <div class="card" style="margin-top:20px;">
-      <h2>6. Troubleshooting &amp; Setup FAQ</h2>
-      <p style="margin-bottom:10px;"><strong>Where do I find my numeric GoMining Clan ID?</strong><br />Open your clan page inside GoMining and check the URL or share link—the numeric ID at the end (for example, <code>47806</code>) is your Clan ID.</p>
-      <p style="margin-bottom:10px;"><strong>Should I use BotFather Easy Mode or a custom @BotFather token?</strong><br />BotFather Easy Mode (<code>@MinerWarsClanOpsBot</code>) is recommended for most clans because it skips token creation and pairs with a simple code. Choose a custom <code>@BotFather</code> token only if you want a custom branded bot username.</p>
-      <p style="margin-bottom:10px;"><strong>Why aren't Telegram slash commands replying in my group?</strong><br />Confirm the bot is an admin in your group (or disable Group Privacy in <code>@BotFather</code> for custom bots), and check that pairing status shows connected in the companion's <strong>Telegram &amp; Topics</strong> tab.</p>
-      <p style="margin-bottom:10px;"><strong>Why aren't alerts posting into my Telegram forum topic?</strong><br />Make sure the saved channel link includes the topic thread ID at the end (e.g., <code>https://t.me/YourClan/216</code>) and that the bot has permission to send messages in that topic.</p>
-      <p style="margin-bottom:0;"><strong>Need direct support?</strong><br />Email us anytime at <a href="mailto:support@minerwarsops.com" style="color:#0ECB81;">support@minerwarsops.com</a>.</p>
-    </div>
-
-    <div class="card" style="margin-top:20px;">
-      <h2 style="margin:0 0 6px 0;">Automatic Session Monitoring Preview</h2>
+      <h2 style="margin:0 0 6px 0;font-size:17px;color:#F0B90B;">Automatic Session Monitoring Preview</h2>
       <p style="color:#848E9C;font-size:13.5px;margin:0 0 12px 0;">If your GoMining login ever expires, your Admin Diagnostics chat gets an instant alert—and a confirmation once you sign back in.</p>
       <div style="max-width:520px;">
         <figure style="margin:0;background:#0B0E11;border:1px solid #2B313A;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
           <img src="images/session-logout-alert.webp" width="720" height="440" loading="lazy" alt="Miner Wars Clan Ops Telegram alert when GoMining logs out and confirmation when tracking resumes" style="width:100%;height:auto;display:block;" />
-          <figcaption style="padding:10px 12px;font-size:12.5px;color:#B7BDC6;line-height:1.4;border-top:1px solid #2B313A;"><strong style='color:#EAECEF;'>Session Logout &amp; Restore</strong> — Keeps live arena tracking running smoothly.</figcaption>
+          <figcaption style="padding:10px 12px;font-size:12.5px;color:#B7BDC6;line-height:1.4;border-top:1px solid #2B313A;"><strong style="color:#EAECEF;">Session Logout &amp; Restore</strong> — Keeps live arena tracking running smoothly.</figcaption>
         </figure>
       </div>
     </div>
@@ -251,6 +441,65 @@
   </div>
 
   <script>
+    // Hamburger jump menu & auto-expanding accordion navigation
+    (function () {
+      const btn = document.getElementById('jumpMenuBtn');
+      const menu = document.getElementById('jumpMenu');
+
+      function openWithParents(target) {
+        let el = target;
+        while (el) {
+          if (el.tagName === 'DETAILS') el.open = true;
+          el = el.parentElement;
+        }
+      }
+
+      function jumpTo(id) {
+        const target = document.getElementById(id);
+        if (!target) return;
+        openWithParents(target);
+        setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+      }
+
+      if (btn && menu) {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = menu.classList.toggle('open');
+          btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        menu.querySelectorAll('a[data-jump]').forEach((a) => {
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            const id = a.getAttribute('data-jump');
+            menu.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+            history.replaceState(null, '', '#' + id);
+            jumpTo(id);
+          });
+        });
+        document.addEventListener('click', (e) => {
+          if (!menu.contains(e.target) && e.target !== btn) {
+            menu.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      document.getElementById('btnExpandAll')?.addEventListener('click', () => {
+        document.querySelectorAll('details.step-card, details.sub-details').forEach((d) => { d.open = true; });
+      });
+      document.getElementById('btnCollapseAll')?.addEventListener('click', () => {
+        document.querySelectorAll('details.step-card, details.sub-details').forEach((d) => { d.open = false; });
+      });
+
+      if (location.hash) {
+        jumpTo(location.hash.slice(1));
+      }
+      window.addEventListener('hashchange', () => {
+        if (location.hash) jumpTo(location.hash.slice(1));
+      });
+    })();
+
     const PARTNER_SPOTS = [
       { url: 'https://gomining.com/?ref=uqycc', text: '⛏️ GoMining — 5% Cashback on First Purchase (30 Days)' },
       { url: 'https://stake.us/?c=findingfreedom', text: '🎰 Stake.us — Join with Code: findingfreedom' },
