@@ -3187,7 +3187,7 @@ function processClanRosterPayload(data) {
         if (!existing) {
             newMembersDetected.push({ name, power, efficiency: eff, joinDate });
         } else {
-            if (existing && existing.power > 0 && power > existing.power) {
+            if (existing && existing.power > 0 && power > existing.power + 0.01) {
                 upgradesDetected.push({
                     member: name,
                     oldPower: existing.power,
@@ -3277,14 +3277,22 @@ function processClanRosterPayload(data) {
         for (const u of upgradesDetected) {
             db.recordMemberUpgrade(u.member, u.oldPower, u.newPower, u.oldEff, u.newEff);
             db.recordRaffleUpgrade(u.member, parseFloat(u.diff) || 0);
-            const tmpl = db.data.config.templates.memberUpgrade;
+            if (db.data.config?.notifyMemberUpgrade === false) continue;
             const dest = db.data.config.templateDestinations?.memberUpgrade || "minerWarsUpdates";
-            const details = `⚡ <b>Hashrate Boost:</b> ${u.oldPower} TH ➔ <b>${u.newPower} TH</b> (+${u.diff} TH/s)`;
-            const msg = tmpl
-                .replace(/\{clanName\}/g, db.data.config.clanName)
-                .replace(/\{memberName\}/g, u.member)
-                .replace(/\{upgradeDetails\}/g, details);
-            sendTelegramMessage(msg, dest, 0, { includeAffiliateFooter: true, tierAdExempt: true });
+            const safeName = String(u.member || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const details = `⚡ <b>Hashrate Boost:</b> ${Number(u.oldPower).toFixed(2)} TH ➔ <b>${Number(u.newPower).toFixed(2)} TH</b> (+${Number(u.diff).toFixed(2)} TH/s)`;
+            const msg = db.renderTemplate("memberUpgrade", {
+                memberName: safeName,
+                upgradeDetails: details
+            });
+            logger.log("Roster", `🚀 Dispatching Member Upgrade Alert for ${u.member} (${Number(u.oldPower).toFixed(2)} -> ${Number(u.newPower).toFixed(2)} TH, +${Number(u.diff).toFixed(2)} TH/s) to "${dest}".`);
+            Promise.resolve(sendTelegramMessage(msg, dest, 0, { includeAffiliateFooter: true, tierAdExempt: true })).then(tgRes => {
+                if (tgRes && tgRes.ok === false) {
+                    logger.log("Roster", `WARN: Member Upgrade Alert for ${u.member} was not delivered to "${dest}": ${tgRes.description || tgRes.error || 'unknown error'}`, { severity: 'WARN' });
+                }
+            }).catch(err => {
+                logger.log("Roster", `ERROR: Member Upgrade Alert failed for ${u.member}: ${err.message}`, { severity: 'ERROR' });
+            });
         }
 
         db.save();
@@ -4462,7 +4470,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
         logger.log('Roster', 'MY CLAN scan skipped: Waiting for active Round Finished modal.');
         return db.data.roster;
     }
-    if ((liveGameState.multiplier || 1) >= 4) {
+    if (!forceOpen && (liveGameState.multiplier || 1) >= 4) {
         logger.log('Roster', `MY CLAN scan deferred: Active ${liveGameState.multiplier}x multiplier round takes priority.`);
         return db.data.roster;
     }
@@ -4799,7 +4807,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                     const existing = db.data.roster[k];
                     if (!existing && !db.data.announcedMembers[k]) {
                         newlyJoined.push(m);
-                    } else if (existing && existing.power > 0 && m.power > existing.power + 0.05) {
+                    } else if (existing && existing.power > 0 && m.power > existing.power + 0.01) {
                         upgradesDetected.push({
                             member: m.name,
                             oldPower: existing.power,
@@ -4872,14 +4880,22 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                 for (const u of upgradesDetected) {
                     db.recordMemberUpgrade(u.member, u.oldPower, u.newPower, u.oldEff, u.newEff);
                     db.recordRaffleUpgrade(u.member, parseFloat(u.diff) || 0);
+                    if (db.data.config?.notifyMemberUpgrade === false) continue;
                     const dest = db.data.config.templateDestinations?.memberUpgrade || "minerWarsUpdates";
-                    const details = `⚡ <b>Hashrate Boost:</b> ${u.oldPower} TH ➔ <b>${u.newPower} TH</b> (+${u.diff} TH/s)`;
+                    const safeName = String(u.member || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const details = `⚡ <b>Hashrate Boost:</b> ${Number(u.oldPower).toFixed(2)} TH ➔ <b>${Number(u.newPower).toFixed(2)} TH</b> (+${Number(u.diff).toFixed(2)} TH/s)`;
                     const msg = db.renderTemplate("memberUpgrade", {
-                        memberName: u.member,
+                        memberName: safeName,
                         upgradeDetails: details
                     });
-                    sendTelegramMessage(msg, dest, 0, { includeAffiliateFooter: true, tierAdExempt: true });
-                    logger.log("Roster", `🚀 SUCCESS: Dispatched Member Upgrade Alert for ${u.member} (+${u.diff} TH/s) to Topic #216.`);
+                    logger.log("Roster", `🚀 Dispatching Member Upgrade Alert for ${u.member} (${Number(u.oldPower).toFixed(2)} -> ${Number(u.newPower).toFixed(2)} TH, +${Number(u.diff).toFixed(2)} TH/s) to "${dest}".`);
+                    Promise.resolve(sendTelegramMessage(msg, dest, 0, { includeAffiliateFooter: true, tierAdExempt: true })).then(tgRes => {
+                        if (tgRes && tgRes.ok === false) {
+                            logger.log("Roster", `WARN: Member Upgrade Alert for ${u.member} was not delivered to "${dest}": ${tgRes.description || tgRes.error || 'unknown error'}`, { severity: 'WARN' });
+                        }
+                    }).catch(err => {
+                        logger.log("Roster", `ERROR: Member Upgrade Alert failed for ${u.member}: ${err.message}`, { severity: 'ERROR' });
+                    });
                 }
 
                 if (departed.length > 0 && departed.length <= 5) {
