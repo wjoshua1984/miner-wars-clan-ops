@@ -7,6 +7,7 @@ function createLiveDashboardEngine(deps = {}) {
     let lastLiveDashEditAt = 0;
     let liveDashBackoffUntil = 0;
     let lastLiveDashErrorLogAt = 0;
+    let consecutiveLiveDashEditFailures = 0;
 
     let lastTacticalEdgeSig = '';
     let lastTacticalEdgeEditAt = 0;
@@ -97,6 +98,7 @@ function createLiveDashboardEngine(deps = {}) {
             const replyMarkup = dashAd ? { inline_keyboard: [[{ text: dashAd.bannerText, url: dashAd.url }]] } : null;
             const res = await editTelegramMessage(ld.chatId, ld.messageId, text, replyMarkup);
             if (res && res.ok) {
+                consecutiveLiveDashEditFailures = 0;
                 lastLiveDashSignature = dataSig;
                 lastLiveDashEditAt = Date.now();
                 ld.lastUpdatedAt = new Date().toISOString();
@@ -122,6 +124,7 @@ function createLiveDashboardEngine(deps = {}) {
                 logger.log('Telegram', `Live Dashboard msg #${ld.messageId} (${dest}) uneditable (${errDesc}). Auto-relaunching fresh live message...`, { severity: 'WARN' });
                 const relaunchRes = await sendTelegramMessage(text, dest, 0, { replyMarkup });
                 if (relaunchRes && relaunchRes.ok && relaunchRes.result?.message_id) {
+                    consecutiveLiveDashEditFailures = 0;
                     const { chatId } = resolveDestination(dest);
                     ld.chatId = chatId;
                     ld.messageId = relaunchRes.result.message_id;
@@ -138,9 +141,17 @@ function createLiveDashboardEngine(deps = {}) {
                 return;
             }
 
-            if (Date.now() - lastLiveDashErrorLogAt > 120000) {
+            if (/message is not modified/i.test(errDesc)) {
+                consecutiveLiveDashEditFailures = 0;
+                lastLiveDashSignature = dataSig;
+                lastLiveDashEditAt = Date.now();
+                return;
+            }
+
+            consecutiveLiveDashEditFailures += 1;
+            if (consecutiveLiveDashEditFailures >= 3 && Date.now() - lastLiveDashErrorLogAt > 120000) {
                 lastLiveDashErrorLogAt = Date.now();
-                logger.log('Telegram', `Live Dashboard edit failed (${ld.destKey || ld.chatId} msg #${ld.messageId}): ${errDesc}`, { severity: 'WARN' });
+                logger.log('Telegram', `Live Dashboard edit failed (${ld.destKey || ld.chatId} msg #${ld.messageId}, ${consecutiveLiveDashEditFailures} consecutive): ${errDesc}`, { severity: 'WARN' });
             }
         } catch (err) {
             if (Date.now() - lastLiveDashErrorLogAt > 120000) {
