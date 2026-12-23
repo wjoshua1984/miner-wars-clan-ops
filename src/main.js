@@ -4541,12 +4541,86 @@ async function scrapeMyClanDrawer(forceOpen = false) {
         }
         await new Promise(r => setTimeout(r, 800));
 
+        // Step 2b: New GoMining UI (Dec 2026) nests the member list behind the "X members >" row on the Clan Overview page.
+        // Capture Power Share from Clan Overview first, then click "X members >" into the MEMBERS sub-page if needed.
+        let overviewPowerSharePct = null;
+        let enteredMembersSubpage = false;
+        try {
+            const membersNav = await gameView.webContents.executeJavaScript(String.raw`
+                (() => {
+                    const bodyTxt = document.body?.innerText || '';
+                    const up = bodyTxt.toUpperCase();
+                    let psPct = null;
+                    const psMatch = bodyTxt.match(/Power\s+share[\s
+]*([0-9]+(?:\.[0-9]+)?)\s*%/i);
+                    if (psMatch) {
+                        const ps = parseFloat(psMatch[1]);
+                        if (!isNaN(ps) && ps > 0.05 && ps <= 100) psPct = ps;
+                    }
+                    const alreadyOnMembers = up.includes('SEARCH BY ALIAS') || (up.includes('MEMBERS') && up.includes('REQUESTS') && (up.match(/W\/TH/gi) || []).length >= 2);
+                    if (alreadyOnMembers) {
+                        return { alreadyOnMembers: true, psPct };
+                    }
+                    const els = Array.from(document.querySelectorAll('button, a, [role="button"], div, section, li'));
+                    const matches = els.filter(el => {
+                        const r = el.getBoundingClientRect();
+                        if (r.width < 80 || r.height < 28 || r.height > 120) return false;
+                        const t = (el.innerText || '').replace(/\s+/g, ' ').trim();
+                        return /^\d{1,3}\s+members?/i.test(t) && t.length <= 30;
+                    });
+                    matches.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height);
+                    const target = matches[0] ? (matches[0].closest('button, a, [role="button"]') || matches[0]) : null;
+                    if (!target) {
+                        return { found: false, psPct };
+                    }
+                    try { target.scrollIntoView({ block: 'center' }); } catch(e) { /* intentionally ignored */ }
+                    const tr = target.getBoundingClientRect();
+                    const rect = (tr.width > 0 && tr.height > 0)
+                        ? { x: Math.round(tr.left + tr.width / 2), y: Math.round(tr.top + tr.height / 2) }
+                        : null;
+                    try { target.click(); } catch(e) { /* intentionally ignored */ }
+                    try { target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } catch(e) { /* intentionally ignored */ }
+                    return { found: true, clicked: true, label: (target.innerText || '').replace(/\s+/g, ' ').trim(), rect, psPct };
+                })()
+            `);
+            if (membersNav && membersNav.psPct) {
+                overviewPowerSharePct = membersNav.psPct;
+            }
+            if (membersNav && membersNav.clicked) {
+                enteredMembersSubpage = true;
+                logger.log('Roster', `Opening new MEMBERS list view ("${membersNav.label}")...`);
+                if (membersNav.rect && membersNav.rect.x > 0 && membersNav.rect.y > 0) {
+                    try {
+                        gameView.webContents.sendInputEvent({ type: 'mouseDown', x: membersNav.rect.x, y: membersNav.rect.y, button: 'left', clickCount: 1 });
+                        gameView.webContents.sendInputEvent({ type: 'mouseUp', x: membersNav.rect.x, y: membersNav.rect.y, button: 'left', clickCount: 1 });
+                    } catch(e) { /* intentionally ignored */ }
+                }
+                for (let mw = 0; mw < 16; mw++) {
+                    await new Promise(r => setTimeout(r, 500));
+                    try {
+                        const membersReady = await gameView.webContents.executeJavaScript(String.raw`
+                            (() => {
+                                const txt = (document.body?.innerText || '').toUpperCase();
+                                const isLoading = txt.includes('LOADING...');
+                                const hasMembersUI = txt.includes('SEARCH BY ALIAS') || (txt.includes('REQUESTS') && (txt.match(/W\/TH/gi) || []).length >= 2);
+                                return !isLoading && hasMembersUI;
+                            })()
+                        `);
+                        if (membersReady) break;
+                    } catch(e) { /* intentionally ignored */ }
+                }
+                await new Promise(r => setTimeout(r, 500));
+            }
+        } catch(e) {
+            logger.log('Roster', `MEMBERS sub-page navigation notice: ${e.message}`);
+        }
+
         // Step 3: Multi-page harvest with trusted Chromium sendInputEvent + inner child click (v1.5.41)
         const allScrapedMembers = {};
         let totalPagesScraped = 0;
         let reachedLastPage = false;
         let pagDebug = '';
-        let powerSharePct = null;
+        let powerSharePct = overviewPowerSharePct;
         let scrapedNavigated = false;
         let scrapedUsedOverlay = false;
         const cfgClanId = getConfiguredClanId();
@@ -4587,7 +4661,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                             cards.forEach(card => {
                                 const txt = (card.innerText || '').trim();
                                 const lines = txt.split(/\n+/).map(l => l.trim()).filter(Boolean);
-                                if (lines.length < 2 || lines.length > 26) return;
+                                if (lines.length < 2 || lines.length > 40) return;
                                 let name = '';
                                 let power = 0;
                                 let eff = null;
@@ -4776,7 +4850,21 @@ async function scrapeMyClanDrawer(forceOpen = false) {
             : { ok: true, members: allScrapedMembers, powerSharePct, pagesScraped: totalPagesScraped, reachedLastPage, pagDebug, navigated: scrapedNavigated, url: scrapedUrl, usedOverlay: scrapedUsedOverlay, sampleText: scrapedSampleText };
 
         // Step 4: Cleanly return to Arena screen if we navigated or opened an overlay
-        if (scraped && scraped.navigated && !navState?.alreadyOnClanPage) {
+        if (scraped && (scraped.navigated || enteredMembersSubpage) && !navState?.alreadyOnClanPage) {
+            const backSteps = enteredMembersSubpage ? 2 : 1;
+            for (let b = 0; b < backSteps; b++) {
+                try {
+                    const curPath = await gameView.webContents.executeJavaScript("window.location.pathname || ''").catch(() => '');
+                    if (b > 0 && curPath && !curPath.includes('/pool') && !curPath.includes('/clan') && !curPath.includes('/member')) break;
+                    if (gameView.webContents.canGoBack()) {
+                        gameView.webContents.goBack();
+                    } else {
+                        await gameView.webContents.executeJavaScript("window.history.back()").catch(() => {});
+                    }
+                    await new Promise(r => setTimeout(r, 350));
+                } catch(e) { /* intentionally ignored */ }
+            }
+        } else if (scraped && enteredMembersSubpage && navState?.alreadyOnClanPage) {
             try {
                 if (gameView.webContents.canGoBack()) {
                     gameView.webContents.goBack();
