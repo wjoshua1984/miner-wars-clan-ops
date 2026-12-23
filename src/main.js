@@ -4551,8 +4551,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                     const bodyTxt = document.body?.innerText || '';
                     const up = bodyTxt.toUpperCase();
                     let psPct = null;
-                    const psMatch = bodyTxt.match(/Power\s+share[\s
-]*([0-9]+(?:\.[0-9]+)?)\s*%/i);
+                    const psMatch = bodyTxt.match(/Power\s+share[\s\n\r]*([0-9]+(?:\.[0-9]+)?)\s*%/i);
                     if (psMatch) {
                         const ps = parseFloat(psMatch[1]);
                         if (!isNaN(ps) && ps > 0.05 && ps <= 100) psPct = ps;
@@ -4566,7 +4565,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                         const r = el.getBoundingClientRect();
                         if (r.width < 80 || r.height < 28 || r.height > 120) return false;
                         const t = (el.innerText || '').replace(/\s+/g, ' ').trim();
-                        return /^\d{1,3}\s+members?/i.test(t) && t.length <= 30;
+                        return /^\d{1,3}\s+members?\b/i.test(t) && t.length <= 30;
                     });
                     matches.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height);
                     const target = matches[0] ? (matches[0].closest('button, a, [role="button"]') || matches[0]) : null;
