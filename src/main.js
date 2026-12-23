@@ -3039,7 +3039,7 @@ function dispatchMemberRenameAlert(rn) {
     const dest = db.data.config.templateDestinations?.memberRename || db.data.config.templateDestinations?.memberJoin || "minerWarsUpdates";
     const msg = db.renderTemplate('memberRename', {
         oldName: rn.oldName,
-        newName: rn.newName,
+        newName: db.formatTelegramMention(rn.newName, false),
         memberPower: `${(rn.power || 0).toFixed(2)} TH/s`,
         clanSize: String(liveGameState.clanSize)
     });
@@ -3245,7 +3245,7 @@ function processClanRosterPayload(data) {
                 const dest = db.data.config.templateDestinations?.memberLeave || "minerWarsUpdates";
                 const msg = tmpl
                     .replace(/\{clanName\}/g, db.data.config.clanName)
-                    .replace(/\{memberName\}/g, dm.name)
+                    .replace(/\{memberName\}/g, db.formatTelegramMention(dm.name, false))
                     .replace(/\{memberId\}/g, dm.name.toLowerCase().replace(/[^a-z0-9]/g, ''))
                     .replace(/\{memberPower\}/g, `${(dm.power || 0).toFixed(2)} TH/s`)
                     .replace(/\{clanSize\}/g, String(liveGameState.clanSize))
@@ -3263,7 +3263,7 @@ function processClanRosterPayload(data) {
                 db.save();
                 const dest = db.data.config.templateDestinations?.memberJoin || "minerWarsUpdates";
                 const msg = db.renderTemplate('memberJoin', {
-                    memberName: nm.name,
+                    memberName: db.formatTelegramMention(nm.name, false),
                     memberPower: `${nm.power.toFixed(2)} TH/s`,
                     memberEfficiency: nm.efficiency ? `${nm.efficiency.toFixed(2)} W/TH` : 'Optimized',
                     clanSize: liveGameState.clanSize
@@ -3279,10 +3279,9 @@ function processClanRosterPayload(data) {
             db.recordRaffleUpgrade(u.member, parseFloat(u.diff) || 0);
             if (db.data.config?.notifyMemberUpgrade === false) continue;
             const dest = db.data.config.templateDestinations?.memberUpgrade || "minerWarsUpdates";
-            const safeName = String(u.member || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const details = `⚡ <b>Hashrate Boost:</b> ${Number(u.oldPower).toFixed(2)} TH ➔ <b>${Number(u.newPower).toFixed(2)} TH</b> (+${Number(u.diff).toFixed(2)} TH/s)`;
             const msg = db.renderTemplate("memberUpgrade", {
-                memberName: safeName,
+                memberName: db.formatTelegramMention(u.member, false),
                 upgradeDetails: details
             });
             logger.log("Roster", `🚀 Dispatching Member Upgrade Alert for ${u.member} (${Number(u.oldPower).toFixed(2)} -> ${Number(u.newPower).toFixed(2)} TH, +${Number(u.diff).toFixed(2)} TH/s) to "${dest}".`);
@@ -3899,7 +3898,7 @@ function buildRaffleTemplateContext(raffle, winners = []) {
             const detail = raffle.type === 'upgrades'
                 ? `+${Number(e.rawUpgradedTH || 0).toFixed(2)} TH`
                 : `${e.rawWins || 0} win${(e.rawWins || 0) === 1 ? '' : 's'}`;
-            return `${i + 1}. <b>${e.name}</b> — <b>${e.tickets}</b> ticket${e.tickets === 1 ? '' : 's'} (${detail})`;
+            return `${i + 1}. ${db.formatTelegramMention(e.name, true)} — <b>${e.tickets}</b> ticket${e.tickets === 1 ? '' : 's'} (${detail})`;
         }).join('\n')
         : '<i>No tickets earned yet — be the first!</i>';
 
@@ -4954,7 +4953,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                         db.save();
                         const dest = db.data.config.templateDestinations?.memberJoin || "minerWarsUpdates";
                         const msg = db.renderTemplate('memberJoin', {
-                            memberName: nm.name,
+                            memberName: db.formatTelegramMention(nm.name, false),
                             memberPower: `${nm.power.toFixed(2)} TH/s`,
                             memberEfficiency: nm.efficiency ? `${nm.efficiency.toFixed(2)} W/TH` : 'Optimized',
                             clanSize: String(liveGameState.clanSize)
@@ -4969,10 +4968,9 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                     db.recordRaffleUpgrade(u.member, parseFloat(u.diff) || 0);
                     if (db.data.config?.notifyMemberUpgrade === false) continue;
                     const dest = db.data.config.templateDestinations?.memberUpgrade || "minerWarsUpdates";
-                    const safeName = String(u.member || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                     const details = `⚡ <b>Hashrate Boost:</b> ${Number(u.oldPower).toFixed(2)} TH ➔ <b>${Number(u.newPower).toFixed(2)} TH</b> (+${Number(u.diff).toFixed(2)} TH/s)`;
                     const msg = db.renderTemplate("memberUpgrade", {
-                        memberName: safeName,
+                        memberName: db.formatTelegramMention(u.member, false),
                         upgradeDetails: details
                     });
                     logger.log("Roster", `🚀 Dispatching Member Upgrade Alert for ${u.member} (${Number(u.oldPower).toFixed(2)} -> ${Number(u.newPower).toFixed(2)} TH, +${Number(u.diff).toFixed(2)} TH/s) to "${dest}".`);
@@ -4989,7 +4987,7 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                     for (const dm of departed) {
                         const dest = db.data.config.templateDestinations?.memberLeave || "minerWarsUpdates";
                         const msg = db.renderTemplate('memberLeave', {
-                            memberName: dm.name,
+                            memberName: db.formatTelegramMention(dm.name, false),
                             memberId: dm.name.toLowerCase().replace(/[^a-z0-9]/g, ''),
                             memberPower: `${(dm.power || 0).toFixed(2)} TH/s`,
                             clanSize: String(liveGameState.clanSize)

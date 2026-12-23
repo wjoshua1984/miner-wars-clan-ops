@@ -463,7 +463,7 @@ class ClanDatabase {
         const medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"];
         return sorted.slice(0, 5).map((p, idx) => {
             const icon = medals[idx] || "🔹";
-            return `${icon} <b>${p.name}</b> — <b>${p.blocks} block${p.blocks === 1 ? '' : 's'}</b>`;
+            return `${icon} ${this.formatTelegramMention(p.name, true)} — <b>${p.blocks} block${p.blocks === 1 ? '' : 's'}</b>`;
         }).join('\n');
     }
 
@@ -483,7 +483,7 @@ class ClanDatabase {
         }
 
         return memberList.slice(0, 5).map((m, idx) => {
-            return `${idx + 1}. <b>${m.name}</b> (${m.power.toFixed(2)} TH/s) — <b>${m.blocks} blocks won</b>`;
+            return `${idx + 1}. ${this.formatTelegramMention(m.name, true)} (${m.power.toFixed(2)} TH/s) — <b>${m.blocks} blocks won</b>`;
         }).join('\n');
     }
 
