@@ -32,6 +32,7 @@ const { createLicensingEngine } = require('./modules/licensing');
 const { createTelegramClient } = require('./modules/telegram-client');
 const { registerIpcHandlers } = require('./modules/ipc-handlers');
 const { createSchedulerOtaEngine } = require('./modules/scheduler-ota');
+const { createUiDriftWatchdog, analyzeRosterScrape, formatDriftAlertHtml } = require('./modules/ui-drift-watchdog');
 const {
     isAllowedGameNavigationUrl,
     isAllowedDashboardNavigationUrl,
@@ -361,6 +362,32 @@ let lastObservedRoundChangedAt = Date.now();
 let lastObservedTimerForStall = null;
 let lastObservedPpsForStall = null;
 let lastObservedArenaProgressAt = Date.now();
+
+const uiDriftWatchdog = createUiDriftWatchdog();
+
+function reportUiDrift(alert) {
+    if (!alert) return false;
+    const html = formatDriftAlertHtml(alert);
+    logger.log('UI-Drift', `[${alert.key}] ${alert.summary}${alert.detail ? ' | ' + alert.detail : ''}`, { severity: 'WARN' });
+    (async () => {
+        try {
+            const snap = await captureActionScreenshot(`ui_drift_${alert.key}`);
+            if (snap && snap.base64) {
+                const imgBuf = Buffer.from(snap.base64, 'base64');
+                const caption = html.length <= 1000 ? html : `${html.slice(0, 990)}...`;
+                const photoRes = await sendTelegramPhoto(imgBuf, caption, 'adminDiagnostics');
+                if (photoRes && photoRes.ok !== false) {
+                    logger.log('UI-Drift', `Sent UI drift screenshot (${snap.filename}) to adminDiagnostics.`);
+                    return;
+                }
+            }
+        } catch (err) {
+            logger.log('UI-Drift', `UI drift screenshot capture failed: ${err.message}`);
+        }
+        sendTelegramMessage(html, 'adminDiagnostics').catch(() => {});
+    })();
+    return true;
+}
 
 function triggerStalledGameViewReload(reason) {
     const now = Date.now();
@@ -4510,8 +4537,17 @@ async function scrapeMyClanDrawer(forceOpen = false) {
 
         if (navState && navState.skipped) {
             logger.log('Roster', `MY CLAN scan skipped: ${navState.reason}`);
+            if (String(navState.reason || '').startsWith('MY CLAN button not found')) {
+                reportUiDrift(uiDriftWatchdog.recordMiss(
+                    'missing_my_clan_btn',
+                    3,
+                    navState.reason,
+                    'Expected MY CLAN navigation trigger missing for 3 consecutive scans.'
+                ));
+            }
             return db.data.roster;
         }
+        uiDriftWatchdog.recordHit('missing_my_clan_btn');
 
         // Step 2: Wait up to 15 seconds for Angular 'LOADING...' spinner to finish and clan cards to render
         let domReadyAfterClick = false;
@@ -4583,6 +4619,16 @@ async function scrapeMyClanDrawer(forceOpen = false) {
             `);
             if (membersNav && membersNav.psPct) {
                 overviewPowerSharePct = membersNav.psPct;
+            }
+            if (membersNav && (membersNav.alreadyOnMembers || membersNav.found)) {
+                uiDriftWatchdog.recordHit('missing_members_nav');
+            } else if (membersNav && !membersNav.found) {
+                reportUiDrift(uiDriftWatchdog.recordMiss(
+                    'missing_members_nav',
+                    2,
+                    'Clan Overview "X members >" row not found',
+                    'GoMining Clan Overview layout may have changed again.'
+                ));
             }
             if (membersNav && membersNav.clicked) {
                 enteredMembersSubpage = true;
@@ -4882,6 +4928,17 @@ async function scrapeMyClanDrawer(forceOpen = false) {
             logger.log('Roster', `MY CLAN scan on ${scraped.url} extracted ${count} member(s): [${namesList.slice(0, 300)}]${scraped.pagDebug ? ' | PagDebug: ' + scraped.pagDebug : ''}${count < 6 ? ' | DOM sample: ' + (scraped.sampleText || '') : ''}`);
 
             const prevCount = Object.keys(db.data.roster || {}).length;
+            const driftCheck = analyzeRosterScrape({
+                members: scraped.members,
+                prevCount,
+                url: scraped.url,
+                sampleText: scraped.sampleText
+            });
+            if (!driftCheck.hasNoise) uiDriftWatchdog.recordHit('roster_sanity_noise');
+            if (!driftCheck.isSharpDrop) uiDriftWatchdog.recordHit('roster_sanity_count');
+            for (const issue of driftCheck.issues) {
+                reportUiDrift(uiDriftWatchdog.recordMiss(issue.key, issue.threshold, issue.summary, issue.detail));
+            }
             if (count >= 6 && count <= 250) {
                 const newlyJoined = [];
                 const departed = [];
