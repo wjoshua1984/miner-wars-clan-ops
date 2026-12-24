@@ -5,6 +5,12 @@
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
+    const esc = (str) => String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     let currentConfig = null;
     let currentTemplateKey = "multiplier";
 
@@ -648,13 +654,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             const mvpWins = normContributors[String(miner.name || '').trim().toLowerCase()] || 0;
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${miner.name}</strong></td>
+                <td><strong>${esc(miner.name)}</strong></td>
                 <td><strong class="text-green">${power.toLocaleString(undefined, { minimumFractionDigits: 2 })} TH/s</strong></td>
-                <td>${miner.efficiency ? miner.efficiency.toFixed(2) + ' W/TH' : 'Optimized'}</td>
+                <td>${miner.efficiency ? esc(miner.efficiency.toFixed(2)) + ' W/TH' : 'Optimized'}</td>
                 <td>${share}%</td>
                 <td>~${estSats.toLocaleString()} sats</td>
                 <td>${mvpWins > 0 ? '<span class="badge badge-gold">🏆 ' + mvpWins + '</span>' : '0'}</td>
-                <td>${miner.joinDate || 'Oct 2026'}</td>
+                <td>${esc(miner.joinDate || 'Oct 2026')}</td>
                 <td><span class="badge badge-green">Active</span></td>
             `;
             tbody.appendChild(tr);
@@ -677,8 +683,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         upgrades.slice(0, 10).forEach(u => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${u.timestamp.replace('T', ' ').slice(0, 19)}</td>
-                <td><strong>${u.member}</strong></td>
+                <td>${esc(String(u.timestamp || '').replace('T', ' ').slice(0, 19))}</td>
+                <td><strong>${esc(u.member)}</strong></td>
                 <td>${u.oldPower} TH</td>
                 <td><strong class="text-green">${u.newPower} TH</strong></td>
                 <td><span class="badge badge-green">+${u.diff} TH/s</span></td>
@@ -824,7 +830,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 gTr.innerHTML = `
                     <td colspan="2">
                         <span style="margin-right:6px; font-weight:bold;">${isExpanded ? '▼' : '▶'}</span>
-                        ${g.isOurs ? '<strong class="text-gold">🏆 ' + g.clanName + '</strong>' : '<strong>' + g.clanName + '</strong>'}
+                        ${g.isOurs ? '<strong class="text-gold">🏆 ' + esc(g.clanName) + '</strong>' : '<strong>' + esc(g.clanName) + '</strong>'}
                     </td>
                     <td><strong>${g.rows.length} win${g.rows.length === 1 ? '' : 's'}</strong> <span style="color:#848E9C;font-size:11px;">(${g.weightedWins}x weighted)</span></td>
                     <td>Max: <span class="badge ${g.maxMult >= 4 ? 'badge-green' : (g.maxMult > 1 ? 'badge-gold' : '')}">${g.maxMult}x</span></td>
@@ -847,10 +853,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                         tr.innerHTML = `
                             <td style="padding-left:24px;"><strong>#${b.round ? b.round.toLocaleString() : 'Recent'}</strong></td>
                             <td><span class="${mBadge}">${b.multiplier}x Multiplier</span></td>
-                            <td>${g.isOurs ? '<span class="text-gold">🏆 ' + b.winnerClan + '</span>' : b.winnerClan}</td>
-                            <td><span class="text-green">👤 <strong>${b.winnerMvp || 'MVP Miner'}</strong></span>${g.isOurs && b.round ? ` <button type="button" class="btn-edit-mvp" data-round="${b.round}" data-current="${String(b.winnerMvp || '').replace(/"/g, '&quot;')}" title="Reassign Block Winner" style="background:none;border:none;cursor:pointer;padding:0 4px;font-size:12px;opacity:0.8;">✏️</button>` : ''}</td>
-                            <td>${b.duration || '—'}</td>
-                            <td><span class="badge ${g.isOurs ? 'badge-gold' : ''}">${b.rewards || 'BTC Rewards'}</span></td>
+                            <td>${g.isOurs ? '<span class="text-gold">🏆 ' + esc(b.winnerClan) + '</span>' : esc(b.winnerClan)}</td>
+                            <td><span class="text-green">👤 <strong>${esc(b.winnerMvp || 'MVP Miner')}</strong></span>${g.isOurs && b.round ? ` <button type="button" class="btn-edit-mvp" data-round="${esc(b.round)}" data-current="${esc(b.winnerMvp || '')}" title="Reassign Block Winner" style="background:none;border:none;cursor:pointer;padding:0 4px;font-size:12px;opacity:0.8;">✏️</button>` : ''}</td>
+                            <td>${esc(b.duration || '—')}</td>
+                            <td><span class="badge ${g.isOurs ? 'badge-gold' : ''}">${esc(b.rewards || 'BTC Rewards')}</span></td>
                             <td style="font-size:11.5px;color:#848E9C;white-space:nowrap;" title="${formatCaughtTimestamp(b.timestamp).full}">${formatCaughtTimestamp(b.timestamp).short}</td>
                         `;
                         tbody.appendChild(tr);
@@ -874,10 +880,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             tr.innerHTML = `
                 <td><strong>#${b.round ? b.round.toLocaleString() : 'Recent'}</strong></td>
                 <td><span class="${mBadge}">${b.multiplier}x Multiplier</span></td>
-                <td>${isOurs ? '<strong class="text-gold">🏆 ' + b.winnerClan + '</strong>' : '<strong>' + b.winnerClan + '</strong>'}</td>
-                <td><span class="text-green">👤 <strong>${b.winnerMvp || 'MVP Miner'}</strong></span>${isOurs && b.round ? ` <button type="button" class="btn-edit-mvp" data-round="${b.round}" data-current="${String(b.winnerMvp || '').replace(/"/g, '&quot;')}" title="Reassign Block Winner" style="background:none;border:none;cursor:pointer;padding:0 4px;font-size:12px;opacity:0.8;">✏️</button>` : ''}</td>
-                <td>${b.duration || '—'}</td>
-                <td><span class="badge ${isOurs ? 'badge-gold' : ''}">${b.rewards || 'BTC Rewards'}</span></td>
+                <td>${isOurs ? '<strong class="text-gold">🏆 ' + esc(b.winnerClan) + '</strong>' : '<strong>' + esc(b.winnerClan) + '</strong>'}</td>
+                <td><span class="text-green">👤 <strong>${esc(b.winnerMvp || 'MVP Miner')}</strong></span>${isOurs && b.round ? ` <button type="button" class="btn-edit-mvp" data-round="${esc(b.round)}" data-current="${esc(b.winnerMvp || '')}" title="Reassign Block Winner" style="background:none;border:none;cursor:pointer;padding:0 4px;font-size:12px;opacity:0.8;">✏️</button>` : ''}</td>
+                <td>${esc(b.duration || '—')}</td>
+                <td><span class="badge ${isOurs ? 'badge-gold' : ''}">${esc(b.rewards || 'BTC Rewards')}</span></td>
                 <td style="font-size:11.5px;color:#848E9C;white-space:nowrap;" title="${formatCaughtTimestamp(b.timestamp).full}">${formatCaughtTimestamp(b.timestamp).short}</td>
             `;
             tbody.appendChild(tr);
@@ -1928,11 +1934,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                     return `
                         <div style="border:1px solid #2B313A;border-radius:8px;padding:10px;background:#12161C;">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                                <strong style="color:#F0B90B;">${r.title}</strong>
-                                <span class="badge badge-green">${r.cadence.toUpperCase()} • ${totalTickets} Tickets</span>
+                                <strong style="color:#F0B90B;">${esc(r.title)}</strong>
+                                <span class="badge badge-green">${esc(String(r.cadence || '').toUpperCase())} • ${totalTickets} Tickets</span>
                             </div>
                             <div style="font-size:12px;color:#B7BDC6;margin:4px 0 8px 0;">
-                                ${r.prizeSummary} • ${ruleText} • ${r.winnerCount > 1 ? 'Top ' + r.winnerCount + ' Podium' : '1 Winner'} • Ends ${endStr}
+                                ${esc(r.prizeSummary)} • ${esc(ruleText)} • ${r.winnerCount > 1 ? 'Top ' + Number(r.winnerCount) + ' Podium' : '1 Winner'} • Ends ${esc(endStr)}
                             </div>
                             <div style="display:flex;gap:6px;flex-wrap:wrap;">
                                 <button type="button" class="btn-secondary btn-raffle-progress" data-id="${r.id}" data-kind="daily" style="font-size:11px;padding:4px 8px;">📊 Post Daily</button>
@@ -1957,11 +1963,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                     return `
                         <div style="border:1px dashed #2B313A;border-radius:8px;padding:8px 10px;background:#0F1318;">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                                <strong style="color:#EAECEF;">${r.title}</strong>
+                                <strong style="color:#EAECEF;">${esc(r.title)}</strong>
                                 <span class="badge" style="background:#2B313A;color:#F0B90B;">🕒 SCHEDULED</span>
                             </div>
                             <div style="font-size:12px;color:#848E9C;margin:4px 0 6px 0;">
-                                ${r.prizeSummary} • Starts ${startStr} • Ends ${endStr}
+                                ${esc(r.prizeSummary)} • Starts ${esc(startStr)} • Ends ${esc(endStr)}
                             </div>
                             <button type="button" class="btn-secondary btn-raffle-cancel-sched" data-id="${r.id}" style="font-size:11px;padding:3px 8px;color:#F6465D;">🗑️ Remove</button>
                         </div>
@@ -1976,7 +1982,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const all = [...active.map(r => ({ ...r, _tag: 'ACTIVE' })), ...history.map(r => ({ ...r, _tag: 'ENDED' }))];
             sel.innerHTML = all.length === 0
                 ? '<option value="">No raffles yet</option>'
-                : all.map(r => `<option value="${r.id}">[${r._tag}] ${r.title} (${r.prizeSummary})</option>`).join('');
+                : all.map(r => `<option value="${esc(r.id)}">[${esc(r._tag)}] ${esc(r.title)} (${esc(r.prizeSummary)})</option>`).join('');
             if (prevVal && all.some(r => r.id === prevVal)) sel.value = prevVal;
             else if (all.length > 0) sel.value = all[0].id;
             renderRaffleProgressTable(sel.value);
@@ -2007,7 +2013,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             return `
                 <tr>
                     <td>${idx + 1}</td>
-                    <td><strong>${e.name}</strong></td>
+                    <td><strong>${esc(e.name)}</strong></td>
                     <td class="text-gold"><strong>${e.tickets || 0}</strong></td>
                     <td>${statCol}</td>
                     <td style="color:#848E9C;">${carryCol}</td>
