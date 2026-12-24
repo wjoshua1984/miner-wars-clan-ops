@@ -35,15 +35,27 @@ jobs:
           $jsonText = $raw.Substring($jsonStart, $jsonEnd - $jsonStart + 1)
           $manifest = $jsonText | ConvertFrom-Json
 
-          $version = $manifest.version.Trim()
+          $version = "$($manifest.version)".Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Invalid semver version in Drive OTA manifest: $version"
+          }
           $tag = "v$version"
-          $downloadUrl = if ($manifest.downloadUrl) { $manifest.downloadUrl } else { "https://drive.google.com/uc?export=download&id=$($manifest.fileId)" }
-          $changelog = if ($manifest.changelog) { $manifest.changelog } else { "Automated release synced from Drive OTA v$version" }
+          $rawFileId = "$($manifest.fileId)".Trim()
+          $downloadUrl = if ($manifest.downloadUrl) { "$($manifest.downloadUrl)".Trim() } else { "https://drive.google.com/uc?export=download&id=$rawFileId" }
+          if ($downloadUrl -notmatch '^https://drive\.google\.com/uc\?export=download&id=[A-Za-z0-9_-]+$') {
+            throw "Untrusted downloadUrl in Drive OTA manifest."
+          }
+          $expectedSha = if ($manifest.sha256) { "$($manifest.sha256)".Trim().ToLower() } else { "" }
+          if ($expectedSha -and $expectedSha -notmatch '^[a-f0-9]{64}$') {
+            throw "Invalid sha256 checksum in Drive OTA manifest."
+          }
+          $changelog = if ($manifest.changelog) { "$($manifest.changelog)" } else { "Automated release synced from Drive OTA v$version" }
 
           Write-Host "Drive OTA Version: $version"
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "download_url=$downloadUrl" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "sha256=$expectedSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           $fixesIssues = @()
           if ($manifest.fixesIssues) {
             $fixesIssues = @($manifest.fixesIssues | ForEach-Object { "$_".Trim() } | Where-Object { $_ -match "^\d+$" })
@@ -78,11 +90,20 @@ jobs:
       - name: Download & Extract Drive OTA Zip
         if: steps.manifest.outputs.should_release == 'true'
         shell: pwsh
+        env:
+          DOWNLOAD_URL: ${{ steps.manifest.outputs.download_url }}
+          EXPECTED_SHA: ${{ steps.manifest.outputs.sha256 }}
         run: |
           $zipPath = Join-Path $env:RUNNER_TEMP "ota_latest.zip"
-          Invoke-WebRequest -Uri "${{ steps.manifest.outputs.download_url }}" -OutFile $zipPath -UseBasicParsing
+          Invoke-WebRequest -Uri $env:DOWNLOAD_URL -OutFile $zipPath -UseBasicParsing
           if ((Get-Item $zipPath).Length -lt 10240) {
             throw "Downloaded zip is unexpectedly small. Check Drive sharing permissions."
+          }
+          if ($env:EXPECTED_SHA) {
+            $actualSha = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLower()
+            if ($actualSha -ne $env:EXPECTED_SHA) {
+              throw "SHA-256 mismatch! Expected $env:EXPECTED_SHA, got $actualSha"
+            }
           }
 
           # Remove tracked legacy root *.py patch scripts and stale src/ or test/ files absent from the OTA zip
@@ -112,6 +133,8 @@ jobs:
       - name: Commit Synced Source to Main
         if: steps.manifest.outputs.should_release == 'true'
         continue-on-error: true
+        env:
+          RELEASE_VERSION: ${{ steps.manifest.outputs.version }}
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
@@ -119,7 +142,7 @@ jobs:
           git add -A -- . ':!.github/workflows'
           $status = git status --porcelain
           if ($status) {
-            git commit -m "chore: sync Drive OTA v${{ steps.manifest.outputs.version }}"
+            git commit -m "chore: sync Drive OTA v$env:RELEASE_VERSION"
             git push origin HEAD:main
           }
 
@@ -141,16 +164,18 @@ jobs:
       - name: Prepare Release Assets & Manifest
         if: steps.manifest.outputs.should_release == 'true'
         env:
+          RELEASE_VERSION: ${{ steps.manifest.outputs.version }}
           RELEASE_CHANGELOG: ${{ steps.manifest.outputs.changelog }}
+          GH_REPO: ${{ github.repository }}
         shell: pwsh
         run: |
-          $version = "${{ steps.manifest.outputs.version }}"
+          $version = $env:RELEASE_VERSION
           Copy-Item -Path (Join-Path $env:RUNNER_TEMP "finding_freedom_desktop.zip") -Destination "dist/finding_freedom_desktop.zip" -Force
 
           $zipHash = (Get-FileHash -Path "dist/finding_freedom_desktop.zip" -Algorithm SHA256).Hash.ToLower()
           $ghManifest = @{
             version = $version
-            downloadUrl = "https://github.com/${{ github.repository }}/releases/latest/download/finding_freedom_desktop.zip"
+            downloadUrl = "https://github.com/$env:GH_REPO/releases/latest/download/finding_freedom_desktop.zip"
             sha256 = $zipHash
             changelog = $env:RELEASE_CHANGELOG
           } | ConvertTo-Json -Depth 4
@@ -160,10 +185,11 @@ jobs:
         if: steps.manifest.outputs.should_release == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.manifest.outputs.tag }}
           RELEASE_CHANGELOG: ${{ steps.manifest.outputs.changelog }}
         shell: pwsh
         run: |
-          $tag = "${{ steps.manifest.outputs.tag }}"
+          $tag = $env:RELEASE_TAG
           $assets = @()
           $assets += Get-ChildItem -Path "dist" -Filter "*.exe" | ForEach-Object { $_.FullName }
           $assets += (Resolve-Path "dist/finding_freedom_desktop.zip").Path
@@ -175,11 +201,13 @@ jobs:
         if: steps.manifest.outputs.should_release == 'true' && steps.manifest.outputs.fixes_issues != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.manifest.outputs.tag }}
+          FIXES_ISSUES: ${{ steps.manifest.outputs.fixes_issues }}
           RELEASE_CHANGELOG: ${{ steps.manifest.outputs.changelog }}
         shell: pwsh
         run: |
-          $tag = "${{ steps.manifest.outputs.tag }}"
-          $ids = "${{ steps.manifest.outputs.fixes_issues }}".Split(',') | Where-Object { $_ -match '^\d+$' }
+          $tag = $env:RELEASE_TAG
+          $ids = "$env:FIXES_ISSUES".Split(',') | Where-Object { $_ -match '^\d+$' }
           foreach ($id in $ids) {
             try {
               Write-Host "Closing issue #$id for release $tag..."
