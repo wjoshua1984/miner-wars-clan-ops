@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
+    isPasskeyPromptText,
     isSuspiciousNonMemberName,
     analyzeRosterScrape,
     formatDriftAlertHtml,
@@ -91,4 +92,26 @@ test('formatDriftAlertHtml escapes HTML special characters cleanly', () => {
     assert.ok(html.includes('UI Drift Detected'));
     assert.ok(html.includes('&lt;weird&gt; &amp;'));
     assert.ok(html.includes('&lt;div&gt;'));
+});
+
+test('isPasskeyPromptText and analyzeRosterScrape emit dedicated passkey_prompt_blocking alert', () => {
+    const sample = "Create a passkey to continue We're moving every account from passwords and 2FA to passkeys. It takes about a minute";
+    assert.equal(isPasskeyPromptText(sample), true);
+    assert.equal(isPasskeyPromptText('Finding Freedom Members 26 Total Power'), false);
+
+    const res = analyzeRosterScrape({
+        members: {},
+        prevCount: 26,
+        url: '/miner-wars/pool/47806/members',
+        sampleText: sample
+    });
+    assert.equal(res.hasPasskeyPrompt, true);
+    assert.equal(res.issues.length, 1);
+    assert.equal(res.issues[0].key, 'passkey_prompt_blocking');
+    assert.equal(res.issues[0].threshold, 1);
+
+    const html = formatDriftAlertHtml(res.issues[0]);
+    assert.ok(html.includes('GoMining Passkey Prompt Blocking Tracking'));
+    assert.ok(html.includes('/miner-wars/pool/47806/members'));
+    assert.ok(html.includes('Game Arena'));
 });

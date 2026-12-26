@@ -4,12 +4,19 @@ const DEFAULT_THROTTLE_MS = 6 * 60 * 60 * 1000; // 6 hours per check type
 
 const NON_MEMBER_EXACT_RE = /^(clans?|btc\s+rewards?|gomining\s+rewards?|total\s+rewards?|total\s+power|power\s+share|score\s+share|round\s+finished|leaderboard|requests|members|search\s+by\s+alias|more\s+stats|my\s+clan|leave\s+clan|settings)$/i;
 const NON_MEMBER_SUBSTR_RE = /\b(btc\s+rewards?|gomining\s+rewards?|score\s+share|stats\s+for\s+the\s+last|search\s+by\s+alias|round\s+finished)\b/i;
+const PASSKEY_PROMPT_RE = /\b(create\s+a\s+passkey\s+to\s+continue|set\s+up\s+a\s+passkey\s+to\s+continue|moving\s+every\s+account\s+from\s+passwords\b.*\bpasskeys)\b/i;
 
 function escapeHtml(str) {
     return String(str == null ? '' : str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+}
+
+function isPasskeyPromptText(sampleText) {
+    const clean = String(sampleText || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return false;
+    return PASSKEY_PROMPT_RE.test(clean);
 }
 
 function isSuspiciousNonMemberName(name) {
@@ -39,7 +46,17 @@ function analyzeRosterScrape({ members = {}, prevCount = 0, url = '', sampleText
             detail: `Matched labels: ${preview}${suspiciousNoise.length > 5 ? ', ...' : ''}. Extracted ${count} total item(s).`
         });
     }
-    if (isSharpDrop) {
+    const hasPasskeyPrompt = (count === 0 || isSharpDrop) && isPasskeyPromptText(sampleText);
+    if (hasPasskeyPrompt) {
+        const snippet = String(sampleText || '').replace(/\s+/g, ' ').trim().slice(0, 180);
+        issues.push({
+            key: 'passkey_prompt_blocking',
+            threshold: 1,
+            url: url || 'clan page',
+            summary: `GoMining passkey setup prompt is blocking tracking on ${url || 'clan page'}`,
+            detail: snippet ? `DOM sample: ${snippet}` : ''
+        });
+    } else if (isSharpDrop) {
         const snippet = String(sampleText || '').replace(/\s+/g, ' ').trim().slice(0, 180);
         issues.push({
             key: 'roster_sanity_count',
@@ -49,10 +66,14 @@ function analyzeRosterScrape({ members = {}, prevCount = 0, url = '', sampleText
         });
     }
 
-    return { count, prevCount: prev, suspiciousNoise, hasNoise, isSharpDrop, issues };
+    return { count, prevCount: prev, suspiciousNoise, hasNoise, isSharpDrop, hasPasskeyPrompt, issues };
 }
 
 function formatDriftAlertHtml(alert) {
+    if (alert?.key === 'passkey_prompt_blocking') {
+        const page = escapeHtml(alert?.url || 'GoMining clan page');
+        return `🔐 <b>GoMining Passkey Prompt Blocking Tracking</b>\n\nGoMining is asking you to create a passkey in the companion's browser window, which is pausing roster and clan updates.\n\n<b>Page:</b> <code>${page}</code>\n<b>Action Needed:</b> Open Miner Wars Clan Ops, switch to the <b>Game Arena</b> tab, and complete (or dismiss) the passkey setup prompt to resume live tracking.\n\n<i>Tracking data is safe—no roster records were cleared. Throttled to once every 6 hours.</i>`;
+    }
     const summary = escapeHtml(alert?.summary || 'Unexpected GoMining UI change detected.');
     const detail = escapeHtml(alert?.detail || '');
     const countLine = alert?.count ? `\n<b>Consecutive Hits:</b> ${Number(alert.count)}` : '';
@@ -104,6 +125,7 @@ function createUiDriftWatchdog(options = {}) {
 module.exports = {
     DEFAULT_THROTTLE_MS,
     escapeHtml,
+    isPasskeyPromptText,
     isSuspiciousNonMemberName,
     analyzeRosterScrape,
     formatDriftAlertHtml,
