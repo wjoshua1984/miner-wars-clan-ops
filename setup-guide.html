@@ -158,6 +158,22 @@
         "@type": "Answer",
         "text": "Make sure the saved channel link includes the topic thread ID at the end (e.g., https://t.me/YourClan/216) and that the bot has permission to send messages in that topic."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I connect @MinerWarsClanOpsBot?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In your Miner Wars Clan Ops setup on Windows, choose Easy Mode, add @MinerWarsClanOpsBot to your Telegram clan group as an Administrator (with Delete Messages and Manage Topics if using threads), click Generate /link Code in the companion, and send /link YOUR_CODE in the group."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does Windows show \"Windows protected your PC\" (SmartScreen)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Because indie builds of Miner Wars Clan Ops are not code-signed yet, Windows Defender SmartScreen may display \"Windows protected your PC\" on first launch. Click More info and then Run anyway after verifying you downloaded the release from GitHub."
+      }
     }
   ]
 }
@@ -403,6 +419,8 @@
         <p><strong>Should I use Quick Connect or a custom @BotFather token?</strong><br />Quick Connect (<code>@MinerWarsClanOpsBot</code>) is recommended for most clans because it skips token creation and pairs with a simple code. Choose a custom <code>@BotFather</code> token only if you want your own custom bot username.</p>
         <p><strong>Why aren't Telegram slash commands replying in my group?</strong><br />Confirm the bot is an admin in your group (or disable Group Privacy in <code>@BotFather</code> for custom bots), and check that pairing status shows connected in the companion's <strong>Telegram &amp; Topics</strong> tab.</p>
         <p><strong>Why aren't alerts posting into my Telegram forum topic?</strong><br />Make sure the saved channel link includes the topic thread ID at the end (e.g., <code>https://t.me/YourClan/216</code>) and that the bot has permission to send messages in that topic.</p>
+        <p><strong>How do I connect <code>@MinerWarsClanOpsBot</code>?</strong><br />In your Miner Wars Clan Ops setup on Windows, select <strong>Easy Mode</strong>, add <code>@MinerWarsClanOpsBot</code> to your Telegram clan group as an <strong>Administrator</strong> (enable <strong>Delete Messages</strong> and <strong>Manage Topics</strong> if using threads), click <strong>Generate /link Code</strong> in the app, and send <code>/link YOUR_CODE</code> in the group.</p>
+        <p><strong>Why does Windows show <em>"Windows protected your PC"</em> (SmartScreen)?</strong><br />Because indie releases aren't code-signed yet, Windows Defender SmartScreen may show <em>"Windows protected your PC"</em> on first launch. After confirming you downloaded from GitHub Releases, click <strong>More info</strong> &rarr; <strong>Run anyway</strong>.</p>
         <p><strong>Need direct support?</strong><br />Email us anytime at <a href="mailto:support@minerwarsops.com" style="color:#0ECB81;">support@minerwarsops.com</a>.</p>
       </div>
     </details>
