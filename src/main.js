@@ -362,6 +362,28 @@ let lastObservedRoundChangedAt = Date.now();
 let lastObservedTimerForStall = null;
 let lastObservedPpsForStall = null;
 let lastObservedArenaProgressAt = Date.now();
+let consecutiveStalledReloads = 0;
+let isPasskeyPromptActive = false;
+
+function surfaceAuthPromptWindow() {
+    try {
+        if (!mainWindow || mainWindow.isDestroyed()) return false;
+        if (typeof mainWindow.isMinimized === 'function' && mainWindow.isMinimized()) {
+            mainWindow.restore();
+        }
+        if (typeof switchTabTo === 'function') {
+            switchTabTo('tab-game');
+        }
+        if (mainWindow.webContents && !mainWindow.webContents.isDestroyed()) {
+            mainWindow.webContents.send('switch-to-tab', 'tab-game');
+        }
+        if (typeof mainWindow.show === 'function') mainWindow.show();
+        if (typeof mainWindow.flashFrame === 'function') mainWindow.flashFrame(true);
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
 
 const uiDriftWatchdog = createUiDriftWatchdog();
 
@@ -369,6 +391,20 @@ function reportUiDrift(alert) {
     if (!alert) return false;
     const html = formatDriftAlertHtml(alert);
     logger.log('UI-Drift', `[${alert.key}] ${alert.summary}${alert.detail ? ' | ' + alert.detail : ''}`, { severity: 'WARN' });
+    if (alert.key === 'passkey_prompt_blocking') {
+        isPasskeyPromptActive = true;
+        surfaceAuthPromptWindow();
+        try {
+            if (Notification && typeof Notification.isSupported === 'function' && Notification.isSupported()) {
+                const notif = new Notification({
+                    title: 'GoMining Passkey Prompt',
+                    body: 'Open Miner Wars Clan Ops → Game Arena to complete or dismiss the passkey prompt and resume tracking.'
+                });
+                notif.on('click', () => { surfaceAuthPromptWindow(); });
+                notif.show();
+            }
+        } catch (e) { /* intentionally ignored */ }
+    }
     (async () => {
         try {
             const snap = await captureActionScreenshot(`ui_drift_${alert.key}`);
@@ -394,21 +430,42 @@ function triggerStalledGameViewReload(reason) {
     if (now - lastStalledGameViewReloadAt < 10 * 60 * 1000) return false;
     if (!gameView || !gameView.webContents || gameView.webContents.isDestroyed()) return false;
     lastStalledGameViewReloadAt = now;
+    consecutiveStalledReloads += 1;
+    const hardRecover = consecutiveStalledReloads >= 3;
     const safeReason = String(reason || 'unknown').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    logger.log('System', `Auto-reloading stalled GoMining gameView (${reason})...`, { severity: 'WARN' });
+    // Use a stable WARN message so D1 deduplicates instead of opening duplicate issues per minute count.
+    logger.log('System', 'Auto-reloading stalled GoMining gameView (arena stall watchdog)...', { severity: 'WARN' });
+    logger.log('System', `Stall watchdog detail (attempt #${consecutiveStalledReloads}${hardRecover ? ', hard navigate' : ''}): ${reason}`);
+    if (hardRecover && liveGameState) {
+        liveGameState.roundTimer = '00:00:00';
+        liveGameState.clanPps = 0;
+        lastObservedTimerForStall = '';
+        lastObservedPpsForStall = 0;
+    }
     if (now - lastStalledTelegramAlertAt >= 30 * 60 * 1000) {
         lastStalledTelegramAlertAt = now;
         const curRnd = liveGameState?.roundNumber ? `#${liveGameState.roundNumber}` : 'Unknown';
+        const actionText = hardRecover
+            ? 'Clearing cached timer/PPS and hard-navigating back to /miner-wars/mining.'
+            : 'Auto-reloading GoMining gameView now.';
         sendTelegramMessage(
-            `⚠️ <b>GoMining Arena Stalled</b>\n\n<b>Reason:</b> ${safeReason}\n<b>Last Round:</b> ${curRnd}\n<b>Action:</b> Auto-reloading GoMining gameView now.`,
+            `⚠️ <b>GoMining Arena Stalled</b>\n\n<b>Reason:</b> ${safeReason}\n<b>Last Round:</b> ${curRnd} (Attempt #${consecutiveStalledReloads})\n<b>Action:</b> ${actionText}`,
             'adminDiagnostics'
         ).catch(() => {});
     }
-    try { gameView.webContents.reloadIgnoringCache(); } catch (_) { /* intentionally ignored */ }
+    try {
+        if (hardRecover) {
+            gameView.webContents.loadURL('https://app.gomining.com/miner-wars/mining');
+        } else {
+            gameView.webContents.reloadIgnoringCache();
+        }
+    } catch (_) { /* intentionally ignored */ }
     return true;
 }
 
 function checkStaleRoundWatchdog() {
+    // Pause stall reloads while waiting for user sign-in or passkey verification.
+    if (isGoMiningLoggedOut || isPasskeyPromptActive) return;
     const now = Date.now();
     const r = liveGameState?.roundNumber;
     if (!r) return;
@@ -423,6 +480,7 @@ function checkStaleRoundWatchdog() {
         lastObservedTimerForStall = timerStr;
         lastObservedPpsForStall = ppsVal;
         lastObservedArenaProgressAt = now;
+        consecutiveStalledReloads = 0;
         return;
     }
 
@@ -439,6 +497,7 @@ function checkStaleRoundWatchdog() {
     }
     if (progressed) {
         lastObservedArenaProgressAt = now;
+        consecutiveStalledReloads = 0;
         return;
     }
 
@@ -1541,6 +1600,7 @@ function handleGoMiningLoggedOut(reason = 'Session logged out', pageUrl = '') {
     const safeReason = String(reason || 'Session logged out');
     const safeUrl = String(pageUrl || 'https://app.gomining.com/miner-wars');
     logger.log('System', `🚨 GoMining session logged out (${safeReason}) — alerting Admin Diagnostics.`, { severity: 'WARNING' });
+    surfaceAuthPromptWindow();
     try {
         if (Notification && typeof Notification.isSupported === 'function' && Notification.isSupported()) {
             const notif = new Notification({
@@ -1569,6 +1629,7 @@ function handleGoMiningLoggedOut(reason = 'Session logged out', pageUrl = '') {
 function handleGoMiningSessionRestored() {
     if (!isGoMiningLoggedOut) return;
     isGoMiningLoggedOut = false;
+    isPasskeyPromptActive = false;
     lastLoggedOutAlertAt = 0;
     broadcastStateToDashboard();
     logger.log('System', `✅ GoMining session restored — live arena tracking resumed.`, { severity: 'SUCCESS' });
@@ -4934,6 +4995,12 @@ async function scrapeMyClanDrawer(forceOpen = false) {
                 url: scraped.url,
                 sampleText: scraped.sampleText
             });
+            if (driftCheck.hasPasskeyPrompt) {
+                isPasskeyPromptActive = true;
+            } else if (count > 0) {
+                isPasskeyPromptActive = false;
+                uiDriftWatchdog.recordHit('passkey_prompt_blocking');
+            }
             if (!driftCheck.hasNoise) uiDriftWatchdog.recordHit('roster_sanity_noise');
             if (!driftCheck.isSharpDrop) uiDriftWatchdog.recordHit('roster_sanity_count');
             for (const issue of driftCheck.issues) {
