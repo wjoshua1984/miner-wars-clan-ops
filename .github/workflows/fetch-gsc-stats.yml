@@ -37,9 +37,16 @@ jobs:
           raw_key = os.environ["GSC_SERVICE_ACCOUNT_JSON"]
           creds = service_account.Credentials.from_service_account_info(
               json.loads(raw_key),
-              scopes=["https://www.googleapis.com/auth/webmasters.readonly"],
+              scopes=["https://www.googleapis.com/auth/webmasters"],
           )
           service = build("searchconsole", "v1", credentials=creds)
+
+          # Register property in the service account's GSC list if not yet present
+          existing = service.sites().list().execute().get("siteEntry", [])
+          print("Visible sites before add:", existing)
+          if not any(s.get("siteUrl") == SITE_URL for s in existing):
+              service.sites().add(siteUrl=SITE_URL).execute()
+              print(f"Registered {SITE_URL} in Search Console for service account.")
 
           end_date = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%d")
           start_date = (datetime.now(timezone.utc) - timedelta(days=29)).strftime("%Y-%m-%d")
