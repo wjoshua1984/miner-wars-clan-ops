@@ -1,4 +1,4 @@
-name: Fetch Google Search Console Stats
+name: Fetch Google Search Console & GA4 Stats
 
 on:
   schedule:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  fetch-gsc:
+  fetch-stats:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -20,70 +20,124 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Google API client
-        run: pip install --quiet google-api-python-client google-auth
+      - name: Install Google API clients
+        run: pip install --quiet google-api-python-client google-auth google-analytics-data
 
-      - name: Query Search Console API
+      - name: Query Search Console & GA4 APIs
         env:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GA4_PROPERTY_ID: "568158246"
         run: |
           python3 - << 'EOF'
           import json, os
           from datetime import datetime, timedelta, timezone
           from google.oauth2 import service_account
           from googleapiclient.discovery import build
+          from google.analytics.data_v1beta import BetaAnalyticsDataClient
+          from google.analytics.data_v1beta.types import (
+              DateRange,
+              Dimension,
+              Metric,
+              OrderBy,
+              RunReportRequest,
+          )
 
+          now_utc = datetime.now(timezone.utc)
+          sa_info = json.loads(os.environ["GSC_SERVICE_ACCOUNT_JSON"])
+
+          # --- 1. Google Search Console ---
           SITE_URL = "sc-domain:minerwarsops.com"
-          raw_key = os.environ["GSC_SERVICE_ACCOUNT_JSON"]
-          creds = service_account.Credentials.from_service_account_info(
-              json.loads(raw_key),
+          gsc_creds = service_account.Credentials.from_service_account_info(
+              sa_info,
               scopes=["https://www.googleapis.com/auth/webmasters"],
           )
-          service = build("searchconsole", "v1", credentials=creds)
+          gsc_service = build("searchconsole", "v1", credentials=gsc_creds)
 
-          # Register property in the service account's GSC list if not yet present
-          existing = service.sites().list().execute().get("siteEntry", [])
-          print("Visible sites before add:", existing)
+          existing = gsc_service.sites().list().execute().get("siteEntry", [])
           if not any(s.get("siteUrl") == SITE_URL for s in existing):
-              service.sites().add(siteUrl=SITE_URL).execute()
-              print(f"Registered {SITE_URL} in Search Console for service account.")
+              gsc_service.sites().add(siteUrl=SITE_URL).execute()
 
-          end_date = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%d")
-          start_date = (datetime.now(timezone.utc) - timedelta(days=29)).strftime("%Y-%m-%d")
+          gsc_end = (now_utc - timedelta(days=2)).strftime("%Y-%m-%d")
+          gsc_start = (now_utc - timedelta(days=29)).strftime("%Y-%m-%d")
 
-          def query(dims, row_limit=100):
+          def gsc_query(dims, row_limit=100):
               body = {
-                  "startDate": start_date,
-                  "endDate": end_date,
+                  "startDate": gsc_start,
+                  "endDate": gsc_end,
                   "dimensions": dims,
                   "rowLimit": row_limit,
               }
-              resp = service.searchanalytics().query(siteUrl=SITE_URL, body=body).execute()
+              resp = gsc_service.searchanalytics().query(siteUrl=SITE_URL, body=body).execute()
               return resp.get("rows", [])
 
-          output = {
-              "fetched_at_utc": datetime.now(timezone.utc).isoformat(),
+          gsc_output = {
+              "fetched_at_utc": now_utc.isoformat(),
               "site_url": SITE_URL,
-              "date_range": {"start": start_date, "end": end_date},
-              "totals_by_date": query(["date"], 60),
-              "top_pages": query(["page"], 100),
-              "top_queries": query(["query"], 100),
-              "page_queries": query(["page", "query"], 250),
+              "date_range": {"start": gsc_start, "end": gsc_end},
+              "totals_by_date": gsc_query(["date"], 60),
+              "top_pages": gsc_query(["page"], 100),
+              "top_queries": gsc_query(["query"], 100),
+              "page_queries": gsc_query(["page", "query"], 250),
           }
 
           with open("gsc-stats.json", "w", encoding="utf-8") as f:
-              json.dump(output, f, indent=2)
-          print(f"Saved gsc-stats.json ({len(output['top_pages'])} pages, {len(output['top_queries'])} queries)")
+              json.dump(gsc_output, f, indent=2)
+          print(f"Saved gsc-stats.json ({len(gsc_output['top_pages'])} pages, {len(gsc_output['top_queries'])} queries)")
+
+          # --- 2. Google Analytics 4 ---
+          PROP_ID = os.environ["GA4_PROPERTY_ID"]
+          ga_creds = service_account.Credentials.from_service_account_info(
+              sa_info,
+              scopes=["https://www.googleapis.com/auth/analytics.readonly"],
+          )
+          ga_client = BetaAnalyticsDataClient(credentials=ga_creds)
+
+          def ga_report(dims, metrics, order_metric=None, limit=50):
+              req = RunReportRequest(
+                  property=f"properties/{PROP_ID}",
+                  dimensions=[Dimension(name=d) for d in dims],
+                  metrics=[Metric(name=m) for m in metrics],
+                  date_ranges=[DateRange(start_date="28daysAgo", end_date="today")],
+                  limit=limit,
+              )
+              if order_metric:
+                  req.order_bys = [OrderBy(metric=OrderBy.MetricOrderBy(metric_name=order_metric), desc=True)]
+              resp = ga_client.run_report(req)
+              rows = []
+              for r in resp.rows:
+                  rows.append({
+                      "dimensions": [v.value for v in r.dimension_values],
+                      "metrics": {m: v.value for m, v in zip(metrics, r.metric_values)},
+                  })
+              return rows
+
+          events = ga_report(["eventName"], ["eventCount", "totalUsers"], order_metric="eventCount", limit=100)
+          has_purchase = any(e["dimensions"][0] == "purchase" and int(e["metrics"]["eventCount"]) > 0 for e in events)
+
+          ga_output = {
+              "fetched_at_utc": now_utc.isoformat(),
+              "property_id": PROP_ID,
+              "date_range": "28daysAgo..today",
+              "purchase_event_seen": has_purchase,
+              "totals_by_date": ga_report(["date"], ["activeUsers", "sessions", "screenPageViews", "eventCount"], limit=60),
+              "top_pages": ga_report(["pagePath"], ["activeUsers", "screenPageViews", "averageSessionDuration"], order_metric="screenPageViews", limit=50),
+              "traffic_sources": ga_report(["sessionDefaultChannelGroup", "sessionSource"], ["sessions", "activeUsers"], order_metric="sessions", limit=50),
+              "events": events,
+          }
+
+          with open("ga4-stats.json", "w", encoding="utf-8") as f:
+              json.dump(ga_output, f, indent=2)
+          print(f"Saved ga4-stats.json ({len(ga_output['top_pages'])} pages, {len(events)} events, purchase_seen={has_purchase})")
           EOF
 
-      - name: Commit gsc-stats.json
+      - name: Commit gsc-stats.json & ga4-stats.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gsc-stats.json
+          git add gsc-stats.json ga4-stats.json
           if git diff --cached --quiet; then
-            echo "No changes to gsc-stats.json"
+            echo "No changes to stats files"
           else
-            git commit -m "chore: update gsc-stats.json [skip ci]"
+            git commit -m "chore: update gsc-stats.json & ga4-stats.json [skip ci]"
             git push
           fi
