@@ -1,0 +1,82 @@
+name: Fetch Google Search Console Stats
+
+on:
+  schedule:
+    - cron: "0 14 * * *" # 8:00 AM CST daily (14:00 UTC)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-gsc:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Google API client
+        run: pip install --quiet google-api-python-client google-auth
+
+      - name: Query Search Console API
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python3 - << 'EOF'
+          import json, os
+          from datetime import datetime, timedelta, timezone
+          from google.oauth2 import service_account
+          from googleapiclient.discovery import build
+
+          SITE_URL = "sc-domain:minerwarsops.com"
+          raw_key = os.environ["GSC_SERVICE_ACCOUNT_JSON"]
+          creds = service_account.Credentials.from_service_account_info(
+              json.loads(raw_key),
+              scopes=["https://www.googleapis.com/auth/webmasters.readonly"],
+          )
+          service = build("searchconsole", "v1", credentials=creds)
+
+          end_date = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%d")
+          start_date = (datetime.now(timezone.utc) - timedelta(days=29)).strftime("%Y-%m-%d")
+
+          def query(dims, row_limit=100):
+              body = {
+                  "startDate": start_date,
+                  "endDate": end_date,
+                  "dimensions": dims,
+                  "rowLimit": row_limit,
+              }
+              resp = service.searchanalytics().query(siteUrl=SITE_URL, body=body).execute()
+              return resp.get("rows", [])
+
+          output = {
+              "fetched_at_utc": datetime.now(timezone.utc).isoformat(),
+              "site_url": SITE_URL,
+              "date_range": {"start": start_date, "end": end_date},
+              "totals_by_date": query(["date"], 60),
+              "top_pages": query(["page"], 100),
+              "top_queries": query(["query"], 100),
+              "page_queries": query(["page", "query"], 250),
+          }
+
+          with open("gsc-stats.json", "w", encoding="utf-8") as f:
+              json.dump(output, f, indent=2)
+          print(f"Saved gsc-stats.json ({len(output['top_pages'])} pages, {len(output['top_queries'])} queries)")
+          EOF
+
+      - name: Commit gsc-stats.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gsc-stats.json
+          if git diff --cached --quiet; then
+            echo "No changes to gsc-stats.json"
+          else
+            git commit -m "chore: update gsc-stats.json [skip ci]"
+            git push
+          fi
