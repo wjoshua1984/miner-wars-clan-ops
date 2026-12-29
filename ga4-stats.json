@@ -1,0 +1,564 @@
+{
+  "fetched_at_utc": "2026-12-29T23:50:20.440810+00:00",
+  "property_id": "568158246",
+  "date_range": "28daysAgo..today",
+  "purchase_event_seen": false,
+  "totals_by_date": [
+    {
+      "dimensions": [
+        "20261220"
+      ],
+      "metrics": {
+        "activeUsers": "545",
+        "sessions": "611",
+        "screenPageViews": "722",
+        "eventCount": "2169"
+      }
+    },
+    {
+      "dimensions": [
+        "20261221"
+      ],
+      "metrics": {
+        "activeUsers": "439",
+        "sessions": "480",
+        "screenPageViews": "497",
+        "eventCount": "1519"
+      }
+    },
+    {
+      "dimensions": [
+        "20261223"
+      ],
+      "metrics": {
+        "activeUsers": "395",
+        "sessions": "438",
+        "screenPageViews": "484",
+        "eventCount": "1399"
+      }
+    },
+    {
+      "dimensions": [
+        "20261222"
+      ],
+      "metrics": {
+        "activeUsers": "392",
+        "sessions": "420",
+        "screenPageViews": "453",
+        "eventCount": "1338"
+      }
+    },
+    {
+      "dimensions": [
+        "20261225"
+      ],
+      "metrics": {
+        "activeUsers": "363",
+        "sessions": "374",
+        "screenPageViews": "387",
+        "eventCount": "1155"
+      }
+    },
+    {
+      "dimensions": [
+        "20261224"
+      ],
+      "metrics": {
+        "activeUsers": "361",
+        "sessions": "392",
+        "screenPageViews": "412",
+        "eventCount": "1213"
+      }
+    },
+    {
+      "dimensions": [
+        "20261227"
+      ],
+      "metrics": {
+        "activeUsers": "356",
+        "sessions": "354",
+        "screenPageViews": "359",
+        "eventCount": "1085"
+      }
+    },
+    {
+      "dimensions": [
+        "20261226"
+      ],
+      "metrics": {
+        "activeUsers": "321",
+        "sessions": "341",
+        "screenPageViews": "360",
+        "eventCount": "1077"
+      }
+    },
+    {
+      "dimensions": [
+        "20261228"
+      ],
+      "metrics": {
+        "activeUsers": "309",
+        "sessions": "323",
+        "screenPageViews": "334",
+        "eventCount": "1004"
+      }
+    },
+    {
+      "dimensions": [
+        "20261219"
+      ],
+      "metrics": {
+        "activeUsers": "158",
+        "sessions": "167",
+        "screenPageViews": "198",
+        "eventCount": "659"
+      }
+    },
+    {
+      "dimensions": [
+        "20261229"
+      ],
+      "metrics": {
+        "activeUsers": "23",
+        "sessions": "30",
+        "screenPageViews": "30",
+        "eventCount": "92"
+      }
+    },
+    {
+      "dimensions": [
+        "20261211"
+      ],
+      "metrics": {
+        "activeUsers": "10",
+        "sessions": "11",
+        "screenPageViews": "18",
+        "eventCount": "49"
+      }
+    },
+    {
+      "dimensions": [
+        "20261210"
+      ],
+      "metrics": {
+        "activeUsers": "7",
+        "sessions": "7",
+        "screenPageViews": "13",
+        "eventCount": "31"
+      }
+    },
+    {
+      "dimensions": [
+        "20261215"
+      ],
+      "metrics": {
+        "activeUsers": "3",
+        "sessions": "3",
+        "screenPageViews": "6",
+        "eventCount": "56"
+      }
+    },
+    {
+      "dimensions": [
+        "20261216"
+      ],
+      "metrics": {
+        "activeUsers": "3",
+        "sessions": "4",
+        "screenPageViews": "12",
+        "eventCount": "30"
+      }
+    },
+    {
+      "dimensions": [
+        "20261208"
+      ],
+      "metrics": {
+        "activeUsers": "2",
+        "sessions": "2",
+        "screenPageViews": "2",
+        "eventCount": "7"
+      }
+    },
+    {
+      "dimensions": [
+        "20261209"
+      ],
+      "metrics": {
+        "activeUsers": "2",
+        "sessions": "3",
+        "screenPageViews": "11",
+        "eventCount": "32"
+      }
+    },
+    {
+      "dimensions": [
+        "20261212"
+      ],
+      "metrics": {
+        "activeUsers": "2",
+        "sessions": "2",
+        "screenPageViews": "6",
+        "eventCount": "12"
+      }
+    },
+    {
+      "dimensions": [
+        "20261213"
+      ],
+      "metrics": {
+        "activeUsers": "2",
+        "sessions": "2",
+        "screenPageViews": "3",
+        "eventCount": "6"
+      }
+    },
+    {
+      "dimensions": [
+        "20261214"
+      ],
+      "metrics": {
+        "activeUsers": "2",
+        "sessions": "2",
+        "screenPageViews": "24",
+        "eventCount": "53"
+      }
+    },
+    {
+      "dimensions": [
+        "20261217"
+      ],
+      "metrics": {
+        "activeUsers": "1",
+        "sessions": "1",
+        "screenPageViews": "2",
+        "eventCount": "10"
+      }
+    }
+  ],
+  "top_pages": [
+    {
+      "dimensions": [
+        "/"
+      ],
+      "metrics": {
+        "activeUsers": "3370",
+        "screenPageViews": "4214",
+        "averageSessionDuration": "93.6351996628323"
+      }
+    },
+    {
+      "dimensions": [
+        "/miner-wars-clan-ops/calculator.html"
+      ],
+      "metrics": {
+        "activeUsers": "18",
+        "screenPageViews": "45",
+        "averageSessionDuration": "84.9529478"
+      }
+    },
+    {
+      "dimensions": [
+        "/calculator.html"
+      ],
+      "metrics": {
+        "activeUsers": "8",
+        "screenPageViews": "18",
+        "averageSessionDuration": "37.249151812499996"
+      }
+    },
+    {
+      "dimensions": [
+        "/modeling-gomining-roi-economics"
+      ],
+      "metrics": {
+        "activeUsers": "1",
+        "screenPageViews": "16",
+        "averageSessionDuration": "291.73694266666666"
+      }
+    },
+    {
+      "dimensions": [
+        "/miner-wars-clan-ops/"
+      ],
+      "metrics": {
+        "activeUsers": "5",
+        "screenPageViews": "14",
+        "averageSessionDuration": "505.12065088888892"
+      }
+    },
+    {
+      "dimensions": [
+        "/telegram-bot.html"
+      ],
+      "metrics": {
+        "activeUsers": "8",
+        "screenPageViews": "10",
+        "averageSessionDuration": "30.523679"
+      }
+    },
+    {
+      "dimensions": [
+        "/setup-guide.html"
+      ],
+      "metrics": {
+        "activeUsers": "6",
+        "screenPageViews": "7",
+        "averageSessionDuration": "84.428325142857148"
+      }
+    },
+    {
+      "dimensions": [
+        "/miner-wars-clan-ops/setup-guide.html"
+      ],
+      "metrics": {
+        "activeUsers": "2",
+        "screenPageViews": "3",
+        "averageSessionDuration": "11.376675"
+      }
+    },
+    {
+      "dimensions": [
+        "/miner-wars-clan-ops/telegram-bot.html"
+      ],
+      "metrics": {
+        "activeUsers": "1",
+        "screenPageViews": "3",
+        "averageSessionDuration": "4.2457773333333337"
+      }
+    },
+    {
+      "dimensions": [
+        "/legal.html"
+      ],
+      "metrics": {
+        "activeUsers": "1",
+        "screenPageViews": "1",
+        "averageSessionDuration": "52.331064"
+      }
+    },
+    {
+      "dimensions": [
+        "/miner-wars-clan-ops/es/calculator.html"
+      ],
+      "metrics": {
+        "activeUsers": "1",
+        "screenPageViews": "1",
+        "averageSessionDuration": "36.623679"
+      }
+    },
+    {
+      "dimensions": [
+        "/miner-wars-clan-ops/it/calculator.html"
+      ],
+      "metrics": {
+        "activeUsers": "1",
+        "screenPageViews": "1",
+        "averageSessionDuration": "43.425049"
+      }
+    }
+  ],
+  "traffic_sources": [
+    {
+      "dimensions": [
+        "Direct",
+        "(direct)"
+      ],
+      "metrics": {
+        "sessions": "2953",
+        "activeUsers": "3004"
+      }
+    },
+    {
+      "dimensions": [
+        "Referral",
+        "rewardjoy.com"
+      ],
+      "metrics": {
+        "sessions": "908",
+        "activeUsers": "376"
+      }
+    },
+    {
+      "dimensions": [
+        "Unassigned",
+        "telegram"
+      ],
+      "metrics": {
+        "sessions": "27",
+        "activeUsers": "7"
+      }
+    },
+    {
+      "dimensions": [
+        "Unassigned",
+        "producthunt"
+      ],
+      "metrics": {
+        "sessions": "13",
+        "activeUsers": "12"
+      }
+    },
+    {
+      "dimensions": [
+        "Referral",
+        "hashnode.com"
+      ],
+      "metrics": {
+        "sessions": "7",
+        "activeUsers": "1"
+      }
+    },
+    {
+      "dimensions": [
+        "Referral",
+        "producthunt"
+      ],
+      "metrics": {
+        "sessions": "3",
+        "activeUsers": "2"
+      }
+    },
+    {
+      "dimensions": [
+        "Unassigned",
+        "(not set)"
+      ],
+      "metrics": {
+        "sessions": "2",
+        "activeUsers": "2"
+      }
+    },
+    {
+      "dimensions": [
+        "Organic Search",
+        "google"
+      ],
+      "metrics": {
+        "sessions": "1",
+        "activeUsers": "1"
+      }
+    },
+    {
+      "dimensions": [
+        "Referral",
+        "dataindex.pro"
+      ],
+      "metrics": {
+        "sessions": "1",
+        "activeUsers": "1"
+      }
+    },
+    {
+      "dimensions": [
+        "Referral",
+        "nadm.coinpayu.com"
+      ],
+      "metrics": {
+        "sessions": "1",
+        "activeUsers": "1"
+      }
+    }
+  ],
+  "events": [
+    {
+      "dimensions": [
+        "page_view"
+      ],
+      "metrics": {
+        "eventCount": "4333",
+        "totalUsers": "3401"
+      }
+    },
+    {
+      "dimensions": [
+        "session_start"
+      ],
+      "metrics": {
+        "eventCount": "3965",
+        "totalUsers": "3401"
+      }
+    },
+    {
+      "dimensions": [
+        "first_visit"
+      ],
+      "metrics": {
+        "eventCount": "3404",
+        "totalUsers": "3401"
+      }
+    },
+    {
+      "dimensions": [
+        "user_engagement"
+      ],
+      "metrics": {
+        "eventCount": "1101",
+        "totalUsers": "369"
+      }
+    },
+    {
+      "dimensions": [
+        "scroll"
+      ],
+      "metrics": {
+        "eventCount": "83",
+        "totalUsers": "39"
+      }
+    },
+    {
+      "dimensions": [
+        "calculator_tab_view"
+      ],
+      "metrics": {
+        "eventCount": "49",
+        "totalUsers": "4"
+      }
+    },
+    {
+      "dimensions": [
+        "click"
+      ],
+      "metrics": {
+        "eventCount": "28",
+        "totalUsers": "22"
+      }
+    },
+    {
+      "dimensions": [
+        "calculator_interact"
+      ],
+      "metrics": {
+        "eventCount": "25",
+        "totalUsers": "1"
+      }
+    },
+    {
+      "dimensions": [
+        "trial_start"
+      ],
+      "metrics": {
+        "eventCount": "5",
+        "totalUsers": "1"
+      }
+    },
+    {
+      "dimensions": [
+        "begin_checkout"
+      ],
+      "metrics": {
+        "eventCount": "2",
+        "totalUsers": "2"
+      }
+    },
+    {
+      "dimensions": [
+        "partner_click"
+      ],
+      "metrics": {
+        "eventCount": "1",
+        "totalUsers": "1"
+      }
+    }
+  ]
+}
