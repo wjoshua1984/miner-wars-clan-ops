@@ -1270,7 +1270,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         document.getElementById('btnUpgradeLicense')?.addEventListener('click', () => {
-            window.electronAPI?.openExternalUrl?.('https://minerwarsops.com/');
+            window.electronAPI?.openExternalUrl?.('https://minerwarsops.com/?utm_source=desktop_app&utm_medium=referral&utm_campaign=in_app_storefront');
         });
 
         document.getElementById('btnVerifyLicense')?.addEventListener('click', async () => {

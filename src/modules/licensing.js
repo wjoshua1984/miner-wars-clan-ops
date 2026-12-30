@@ -98,9 +98,9 @@ const HARDCODED_AFFILIATE_ADS = Object.freeze([
     {
         id: 'clanops_download',
         name: 'Miner Wars Clan Ops',
-        url: 'https://minerwarsops.com/',
+        url: 'https://minerwarsops.com/?utm_source=telegram&utm_medium=social&utm_campaign=partner_spotlight',
         bannerText: '⚡ Get Miner Wars Clan Ops — Free & Pro Plans',
-        footerHtml: '⚡ <b>Partner Spotlight:</b> <a href="https://minerwarsops.com/">Miner Wars Clan Ops</a> — Run this bot for your own clan'
+        footerHtml: '⚡ <b>Partner Spotlight:</b> <a href="https://minerwarsops.com/?utm_source=telegram&amp;utm_medium=social&amp;utm_campaign=partner_spotlight">Miner Wars Clan Ops</a> — Run this bot for your own clan'
     }
 ]);
 

@@ -150,7 +150,7 @@ function registerIpcHandlers(deps = {}) {
         ipcMain.handle('get-roster', () => db.data.roster);
         ipcMain.handle('get-live-telegram-dashboard', () => db.data.liveTelegramDashboard || { enabled: false, destKey: 'adminDiagnostics' });
         ipcMain.handle('open-setup-guide', async () => {
-            return await shell.openExternal('https://minerwarsops.com/setup-guide.html');
+            return await shell.openExternal('https://minerwarsops.com/setup-guide.html?utm_source=desktop_app&utm_medium=referral&utm_campaign=in_app_setup');
         });
         ipcMain.handle('get-ota-status', () => {
             let cur = '1.5.246';

@@ -424,7 +424,7 @@ function createTelegramCommandsEngine(deps = {}) {
                 }
             }
         } else if (cmd === '/calc' || cmd === '/calculator' || cmd === '/calculators') {
-            const calcBase = 'https://minerwarsops.com/calculator.html';
+            const calcBase = 'https://minerwarsops.com/calculator.html?utm_source=telegram&utm_medium=social&utm_campaign=calc_command';
             replyHtml =
                 `🧮 <b>GOMINING CALCULATOR SUITE</b>\n\n` +
                 `• <a href="${calcBase}#tab-roi"><b>Solo ROI &amp; 2028 Halving</b></a> — Net daily/monthly BTC &amp; USD, fees &amp; payback\n` +
