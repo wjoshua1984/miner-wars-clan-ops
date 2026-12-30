@@ -2,7 +2,7 @@ name: Fetch Google Search Console & GA4 Stats
 
 on:
   schedule:
-    - cron: "0 14 * * *" # 8:00 AM CST daily (14:00 UTC)
+    - cron: "0 */6 * * *" # Every 6 hours (6 AM, 12 PM, 6 PM, 12 AM CST)
   workflow_dispatch: {}
 
 permissions:
@@ -45,7 +45,7 @@ jobs:
           now_utc = datetime.now(timezone.utc)
           sa_info = json.loads(os.environ["GSC_SERVICE_ACCOUNT_JSON"])
 
-          # --- 1. Google Search Console ---
+          # --- 1. Google Search Console (includes fresh/preliminary data) ---
           SITE_URL = "sc-domain:minerwarsops.com"
           gsc_creds = service_account.Credentials.from_service_account_info(
               sa_info,
@@ -57,14 +57,15 @@ jobs:
           if not any(s.get("siteUrl") == SITE_URL for s in existing):
               gsc_service.sites().add(siteUrl=SITE_URL).execute()
 
-          gsc_end = (now_utc - timedelta(days=2)).strftime("%Y-%m-%d")
-          gsc_start = (now_utc - timedelta(days=29)).strftime("%Y-%m-%d")
+          gsc_end = now_utc.strftime("%Y-%m-%d")
+          gsc_start = (now_utc - timedelta(days=27)).strftime("%Y-%m-%d")
 
           def gsc_query(dims, row_limit=100):
               body = {
                   "startDate": gsc_start,
                   "endDate": gsc_end,
                   "dimensions": dims,
+                  "dataState": "all",
                   "rowLimit": row_limit,
               }
               resp = gsc_service.searchanalytics().query(siteUrl=SITE_URL, body=body).execute()
@@ -73,6 +74,7 @@ jobs:
           gsc_output = {
               "fetched_at_utc": now_utc.isoformat(),
               "site_url": SITE_URL,
+              "data_state": "all",
               "date_range": {"start": gsc_start, "end": gsc_end},
               "totals_by_date": gsc_query(["date"], 60),
               "top_pages": gsc_query(["page"], 100),
