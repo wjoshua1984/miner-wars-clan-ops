@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2026-12-30T00:48:39.943138+00:00",
+  "fetched_at_utc": "2026-12-30T13:49:15.357421+00:00",
   "site_url": "sc-domain:minerwarsops.com",
   "data_state": "all",
   "date_range": {
@@ -102,9 +102,18 @@
         "2026-12-29"
       ],
       "clicks": 0,
-      "impressions": 3,
+      "impressions": 4,
       "ctr": 0,
-      "position": 10.333333333333334
+      "position": 9.75
+    },
+    {
+      "keys": [
+        "2026-12-30"
+      ],
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0
     }
   ],
   "top_pages": [
@@ -149,9 +158,9 @@
         "https://minerwarsops.com/es/calculator.html"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 7
+      "position": 7.5
     },
     {
       "keys": [

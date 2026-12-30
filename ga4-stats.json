@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2026-12-30T00:48:39.943138+00:00",
+  "fetched_at_utc": "2026-12-30T13:49:15.357421+00:00",
   "property_id": "568158246",
   "date_range": "28daysAgo..today",
   "purchase_event_seen": false,
@@ -119,10 +119,10 @@
         "20261229"
       ],
       "metrics": {
-        "activeUsers": "23",
-        "sessions": "30",
-        "screenPageViews": "30",
-        "eventCount": "92"
+        "activeUsers": "40",
+        "sessions": "53",
+        "screenPageViews": "53",
+        "eventCount": "157"
       }
     },
     {
@@ -134,6 +134,17 @@
         "sessions": "11",
         "screenPageViews": "18",
         "eventCount": "49"
+      }
+    },
+    {
+      "dimensions": [
+        "20261230"
+      ],
+      "metrics": {
+        "activeUsers": "8",
+        "sessions": "9",
+        "screenPageViews": "9",
+        "eventCount": "26"
       }
     },
     {
@@ -242,9 +253,9 @@
         "/"
       ],
       "metrics": {
-        "activeUsers": "3370",
-        "screenPageViews": "4214",
-        "averageSessionDuration": "93.6351996628323"
+        "activeUsers": "3390",
+        "screenPageViews": "4243",
+        "averageSessionDuration": "93.2276908450597"
       }
     },
     {
@@ -263,8 +274,8 @@
       ],
       "metrics": {
         "activeUsers": "8",
-        "screenPageViews": "18",
-        "averageSessionDuration": "37.249151812499996"
+        "screenPageViews": "20",
+        "averageSessionDuration": "33.11035716666666"
       }
     },
     {
@@ -293,8 +304,8 @@
       ],
       "metrics": {
         "activeUsers": "8",
-        "screenPageViews": "10",
-        "averageSessionDuration": "30.523679"
+        "screenPageViews": "11",
+        "averageSessionDuration": "27.4713111"
       }
     },
     {
@@ -365,8 +376,8 @@
         "(direct)"
       ],
       "metrics": {
-        "sessions": "2953",
-        "activeUsers": "3004"
+        "sessions": "2965",
+        "activeUsers": "3022"
       }
     },
     {
@@ -375,8 +386,8 @@
         "rewardjoy.com"
       ],
       "metrics": {
-        "sessions": "908",
-        "activeUsers": "376"
+        "sessions": "922",
+        "activeUsers": "378"
       }
     },
     {
@@ -411,21 +422,21 @@
     },
     {
       "dimensions": [
+        "Unassigned",
+        "(not set)"
+      ],
+      "metrics": {
+        "sessions": "4",
+        "activeUsers": "4"
+      }
+    },
+    {
+      "dimensions": [
         "Referral",
         "producthunt"
       ],
       "metrics": {
         "sessions": "3",
-        "activeUsers": "2"
-      }
-    },
-    {
-      "dimensions": [
-        "Unassigned",
-        "(not set)"
-      ],
-      "metrics": {
-        "sessions": "2",
         "activeUsers": "2"
       }
     },
@@ -466,8 +477,8 @@
         "(direct) / (none)"
       ],
       "metrics": {
-        "sessions": "2953",
-        "activeUsers": "3004"
+        "sessions": "2965",
+        "activeUsers": "3022"
       }
     },
     {
@@ -475,8 +486,8 @@
         "rewardjoy.com / referral"
       ],
       "metrics": {
-        "sessions": "908",
-        "activeUsers": "376"
+        "sessions": "922",
+        "activeUsers": "378"
       }
     },
     {
@@ -508,19 +519,19 @@
     },
     {
       "dimensions": [
-        "producthunt / referral"
+        "(not set)"
       ],
       "metrics": {
-        "sessions": "3",
-        "activeUsers": "2"
+        "sessions": "4",
+        "activeUsers": "4"
       }
     },
     {
       "dimensions": [
-        "(not set)"
+        "producthunt / referral"
       ],
       "metrics": {
-        "sessions": "2",
+        "sessions": "3",
         "activeUsers": "2"
       }
     },
@@ -559,8 +570,8 @@
         "(direct) / (none)"
       ],
       "metrics": {
-        "sessions": "2953",
-        "activeUsers": "3004"
+        "sessions": "2965",
+        "activeUsers": "3022"
       }
     },
     {
@@ -569,8 +580,8 @@
         "rewardjoy.com / referral"
       ],
       "metrics": {
-        "sessions": "908",
-        "activeUsers": "376"
+        "sessions": "922",
+        "activeUsers": "378"
       }
     },
     {
@@ -605,6 +616,16 @@
     },
     {
       "dimensions": [
+        "(not set)",
+        "(not set)"
+      ],
+      "metrics": {
+        "sessions": "4",
+        "activeUsers": "4"
+      }
+    },
+    {
+      "dimensions": [
         "calculator_suite",
         "telegram / bot_footer"
       ],
@@ -620,16 +641,6 @@
       ],
       "metrics": {
         "sessions": "3",
-        "activeUsers": "2"
-      }
-    },
-    {
-      "dimensions": [
-        "(not set)",
-        "(not set)"
-      ],
-      "metrics": {
-        "sessions": "2",
         "activeUsers": "2"
       }
     },
@@ -700,8 +711,8 @@
         ""
       ],
       "metrics": {
-        "sessions": "2994",
-        "activeUsers": "3020"
+        "sessions": "3007",
+        "activeUsers": "3038"
       }
     },
     {
@@ -709,8 +720,8 @@
         "https://www.rewardjoy.com/"
       ],
       "metrics": {
-        "sessions": "901",
-        "activeUsers": "375"
+        "sessions": "912",
+        "activeUsers": "377"
       }
     },
     {
@@ -718,7 +729,7 @@
         "https://minerwarsops.com/"
       ],
       "metrics": {
-        "sessions": "20",
+        "sessions": "23",
         "activeUsers": "18"
       }
     },
@@ -927,8 +938,8 @@
         "/"
       ],
       "metrics": {
-        "sessions": "3907",
-        "activeUsers": "3369"
+        "sessions": "3931",
+        "activeUsers": "3389"
       }
     },
     {
@@ -951,20 +962,20 @@
     },
     {
       "dimensions": [
+        "/calculator.html"
+      ],
+      "metrics": {
+        "sessions": "8",
+        "activeUsers": "5"
+      }
+    },
+    {
+      "dimensions": [
         "/miner-wars-clan-ops/calculator.html"
       ],
       "metrics": {
         "sessions": "8",
         "activeUsers": "6"
-      }
-    },
-    {
-      "dimensions": [
-        "/calculator.html"
-      ],
-      "metrics": {
-        "sessions": "6",
-        "activeUsers": "5"
       }
     },
     {
@@ -981,8 +992,17 @@
         "/telegram-bot.html"
       ],
       "metrics": {
-        "sessions": "4",
+        "sessions": "5",
         "activeUsers": "4"
+      }
+    },
+    {
+      "dimensions": [
+        ""
+      ],
+      "metrics": {
+        "sessions": "4",
+        "activeUsers": "3"
       }
     },
     {
@@ -992,15 +1012,6 @@
       "metrics": {
         "sessions": "3",
         "activeUsers": "3"
-      }
-    },
-    {
-      "dimensions": [
-        ""
-      ],
-      "metrics": {
-        "sessions": "2",
-        "activeUsers": "1"
       }
     },
     {
@@ -1064,8 +1075,8 @@
         "desktop"
       ],
       "metrics": {
-        "sessions": "3665",
-        "activeUsers": "3257"
+        "sessions": "3682",
+        "activeUsers": "3277"
       }
     },
     {
@@ -1073,7 +1084,7 @@
         "mobile"
       ],
       "metrics": {
-        "sessions": "276",
+        "sessions": "279",
         "activeUsers": "141"
       }
     },
@@ -1093,8 +1104,8 @@
         "Finland"
       ],
       "metrics": {
-        "sessions": "2791",
-        "activeUsers": "2838"
+        "sessions": "2803",
+        "activeUsers": "2856"
       }
     },
     {
@@ -1102,8 +1113,8 @@
         "United States"
       ],
       "metrics": {
-        "sessions": "683",
-        "activeUsers": "264"
+        "sessions": "696",
+        "activeUsers": "266"
       }
     },
     {
@@ -1129,7 +1140,7 @@
         "India"
       ],
       "metrics": {
-        "sessions": "14",
+        "sessions": "15",
         "activeUsers": "11"
       }
     },
@@ -1275,8 +1286,8 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "4333",
-        "totalUsers": "3401"
+        "eventCount": "4365",
+        "totalUsers": "3421"
       }
     },
     {
@@ -1284,8 +1295,8 @@
         "session_start"
       ],
       "metrics": {
-        "eventCount": "3965",
-        "totalUsers": "3401"
+        "eventCount": "3997",
+        "totalUsers": "3421"
       }
     },
     {
@@ -1293,8 +1304,8 @@
         "first_visit"
       ],
       "metrics": {
-        "eventCount": "3404",
-        "totalUsers": "3401"
+        "eventCount": "3424",
+        "totalUsers": "3421"
       }
     },
     {
@@ -1302,8 +1313,8 @@
         "user_engagement"
       ],
       "metrics": {
-        "eventCount": "1101",
-        "totalUsers": "369"
+        "eventCount": "1108",
+        "totalUsers": "372"
       }
     },
     {
@@ -1377,8 +1388,8 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "4214",
-        "totalUsers": "3370"
+        "eventCount": "4243",
+        "totalUsers": "3390"
       }
     },
     {
@@ -1387,8 +1398,8 @@
         "session_start"
       ],
       "metrics": {
-        "eventCount": "3918",
-        "totalUsers": "3369"
+        "eventCount": "3947",
+        "totalUsers": "3389"
       }
     },
     {
@@ -1397,8 +1408,8 @@
         "first_visit"
       ],
       "metrics": {
-        "eventCount": "3372",
-        "totalUsers": "3369"
+        "eventCount": "3392",
+        "totalUsers": "3389"
       }
     },
     {
@@ -1407,8 +1418,8 @@
         "user_engagement"
       ],
       "metrics": {
-        "eventCount": "1041",
-        "totalUsers": "362"
+        "eventCount": "1048",
+        "totalUsers": "365"
       }
     },
     {
@@ -1477,7 +1488,7 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "18",
+        "eventCount": "20",
         "totalUsers": "9"
       }
     },
@@ -1543,21 +1554,11 @@
     },
     {
       "dimensions": [
-        "/miner-wars-clan-ops/",
-        "user_engagement"
-      ],
-      "metrics": {
-        "eventCount": "10",
-        "totalUsers": "2"
-      }
-    },
-    {
-      "dimensions": [
         "/telegram-bot.html",
         "page_view"
       ],
       "metrics": {
-        "eventCount": "10",
+        "eventCount": "11",
         "totalUsers": "8"
       }
     },
@@ -1567,8 +1568,18 @@
         "session_start"
       ],
       "metrics": {
-        "eventCount": "8",
+        "eventCount": "10",
         "totalUsers": "7"
+      }
+    },
+    {
+      "dimensions": [
+        "/miner-wars-clan-ops/",
+        "user_engagement"
+      ],
+      "metrics": {
+        "eventCount": "10",
+        "totalUsers": "2"
       }
     },
     {
@@ -1633,6 +1644,16 @@
     },
     {
       "dimensions": [
+        "/telegram-bot.html",
+        "session_start"
+      ],
+      "metrics": {
+        "eventCount": "5",
+        "totalUsers": "5"
+      }
+    },
+    {
+      "dimensions": [
         "/calculator.html",
         "first_visit"
       ],
@@ -1675,16 +1696,6 @@
       "dimensions": [
         "/telegram-bot.html",
         "first_visit"
-      ],
-      "metrics": {
-        "eventCount": "4",
-        "totalUsers": "4"
-      }
-    },
-    {
-      "dimensions": [
-        "/telegram-bot.html",
-        "session_start"
       ],
       "metrics": {
         "eventCount": "4",
