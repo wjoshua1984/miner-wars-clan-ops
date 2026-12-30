@@ -124,7 +124,14 @@ jobs:
               "totals_by_date": ga_report(["date"], ["activeUsers", "sessions", "screenPageViews", "eventCount"], limit=60),
               "top_pages": ga_report(["pagePath"], ["activeUsers", "screenPageViews", "averageSessionDuration"], order_metric="screenPageViews", limit=50),
               "traffic_sources": ga_report(["sessionDefaultChannelGroup", "sessionSource"], ["sessions", "activeUsers"], order_metric="sessions", limit=50),
+              "source_medium": ga_report(["sessionSourceMedium"], ["sessions", "activeUsers"], order_metric="sessions", limit=50),
+              "campaigns": ga_report(["sessionCampaignName", "sessionSourceMedium"], ["sessions", "activeUsers"], order_metric="sessions", limit=50),
+              "referrers": ga_report(["pageReferrer"], ["sessions", "activeUsers"], order_metric="sessions", limit=50),
+              "landing_pages": ga_report(["landingPagePlusQueryString"], ["sessions", "activeUsers"], order_metric="sessions", limit=50),
+              "devices": ga_report(["deviceCategory"], ["sessions", "activeUsers"], order_metric="sessions", limit=10),
+              "countries": ga_report(["country"], ["sessions", "activeUsers"], order_metric="sessions", limit=20),
               "events": events,
+              "events_by_page": ga_report(["pagePath", "eventName"], ["eventCount", "totalUsers"], order_metric="eventCount", limit=100),
           }
 
           with open("ga4-stats.json", "w", encoding="utf-8") as f:
