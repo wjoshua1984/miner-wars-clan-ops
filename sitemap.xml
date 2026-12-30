@@ -19,6 +19,12 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://minerwarsops.com/clan-raffles.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://minerwarsops.com/setup-guide.html</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>

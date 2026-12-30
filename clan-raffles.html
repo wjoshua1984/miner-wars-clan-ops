@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-8Q2JSZLMN7"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-8Q2JSZLMN7');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoMining Miner Wars Clan Raffles — Recruit &amp; Retain</title>
+  <meta name="description" content="Automate GoMining Miner Wars clan raffles: MVP &amp; TH/s upgrade draws, flat or multiplier scoring, carryover tickets, scheduled Telegram posts &amp; /raffles." />
+  <meta name="keywords" content="GoMining Miner Wars clan raffles, Miner Wars recruitment tool, GoMining MVP raffle bot, TH/s upgrade raffle, Miner Wars Clan Ops, GoMining Telegram bot" />
+  <link rel="canonical" href="https://minerwarsops.com/clan-raffles.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GoMining Miner Wars Clan Raffles — Recruit &amp; Retain" />
+  <meta property="og:description" content="Turn block wins and TH/s upgrades into automated Telegram raffles. Run up to 2 concurrent raffles with flat or multiplier-weighted scoring, rollover carryover &amp; instant /fixwin sync." />
+  <meta property="og:url" content="https://minerwarsops.com/clan-raffles.html" />
+  <meta property="og:image" content="https://minerwarsops.com/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Miner Wars Clan Ops — Automated Clan Raffles for GoMining" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GoMining Miner Wars Clan Raffles — Recruit &amp; Retain" />
+  <meta name="twitter:description" content="Automate GoMining Miner Wars clan raffles in Telegram: MVP &amp; TH/s upgrade draws, flat or multiplier scoring, carryover tracking &amp; scheduled broadcasts." />
+  <meta name="twitter:image" content="https://minerwarsops.com/og-preview.png" />
+  <link rel="icon" type="image/png" href="./favicon.png" sizes="48x48">
+  <link rel="shortcut icon" href="./favicon.ico">
+  <link rel="apple-touch-icon" href="./favicon.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B0E11; color: #EAECEF; line-height: 1.5; padding: 32px 16px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .topnav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 22px; }
+    .topnav a { color: #B7BDC6; text-decoration: none; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid #2B313A; background: #1E2329; }
+    .topnav a:hover, .topnav a.active { color: #F0B90B; border-color: #F0B90B; }
+    .hero { text-align: center; margin-bottom: 26px; }
+    .eyebrow { display: inline-block; margin-bottom: 10px; padding: 4px 12px; border-radius: 999px; background: rgba(240,185,11,0.14); border: 1px solid rgba(240,185,11,0.45); color: #F0B90B; font-size: 12px; font-weight: 700; letter-spacing: 0.3px; }
+    .hero h1 { font-size: 30px; color: #F0B90B; margin-bottom: 10px; }
+    .hero p { color: #B7BDC6; max-width: 700px; margin: 0 auto 16px; font-size: 15px; }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+    .dl-btn { display: inline-block; background: #0ECB81; color: #0B0E11; font-weight: 700; padding: 11px 22px; border-radius: 8px; text-decoration: none; font-size: 14px; }
+    .sec-btn { display: inline-block; background: #1E2329; color: #F0B90B; border: 1px solid #F0B90B; font-weight: 700; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: #1E2329; border: 1px solid #2B313A; border-radius: 12px; padding: 22px; }
+    .card.gold { border-color: #F0B90B; }
+    .card.green { border-color: rgba(14,203,129,0.55); }
+    .card h2 { font-size: 17px; margin: 0 0 8px 0; font-weight: 700; }
+    .card h3 { font-size: 15px; margin: 0 0 6px 0; font-weight: 700; color: #EAECEF; }
+    .card p { font-size: 13.5px; color: #B7BDC6; }
+    .feat-list { list-style: none; margin-top: 10px; }
+    .feat-list li { padding: 7px 0; border-bottom: 1px solid #2B313A; font-size: 13px; color: #B7BDC6; }
+    .feat-list li:last-child { border-bottom: none; }
+    code { color: #0ECB81; background: #0B0E11; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(240,185,11,0.18); border: 1px solid #F0B90B; color: #F0B90B; font-weight: 800; font-size: 13px; margin-bottom: 8px; }
+    .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 14px; }
+    .shot-slot { border: 1.5px dashed #3A424E; border-radius: 12px; background: #14181D; padding: 26px 18px; text-align: center; }
+    .shot-slot .slot-tag { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: #F0B90B; background: rgba(240,185,11,0.12); padding: 3px 9px; border-radius: 999px; margin-bottom: 8px; }
+    .shot-slot p { font-size: 12.5px; color: #848E9C; margin-top: 4px; }
+    .tier-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    .tier-table th, .tier-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #2B313A; }
+    .tier-table th { color: #F0B90B; font-weight: 700; background: #161A1E; }
+    .tier-table td { color: #B7BDC6; }
+    .faq-item { padding: 12px 0; border-bottom: 1px solid #2B313A; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-item strong { display: block; color: #EAECEF; font-size: 14px; margin-bottom: 4px; }
+    .faq-item p { font-size: 13px; color: #B7BDC6; }
+    .site-footer { text-align: center; color: #848E9C; font-size: 12px; margin-top: 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .site-footer a { color: #848E9C; text-decoration: none; }
+    .site-footer a:hover { color: #F0B90B; }
+    .partner-bar { background: #1E2329; border: 1px solid #2B313A; border-radius: 10px; padding: 12px 16px; margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; }
+    .partner-link { color: #EAECEF; text-decoration: none; font-size: 13px; font-weight: 600; flex: 1; text-align: center; }
+    .partner-link span.badge { color: #F0B90B; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin-right: 8px; }
+    .partner-link:hover { color: #0ECB81; }
+    .partner-nav { background: #0B0E11; border: 1px solid #2B313A; color: #B7BDC6; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-size: 15px; line-height: 1; padding: 0; }
+    .partner-nav:hover { border-color: #F0B90B; color: #F0B90B; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Miner Wars Clan Ops — Automated Clan Raffles",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows, Telegram",
+    "description": "Automated GoMining Miner Wars clan raffle engine built into Miner Wars Clan Ops: MVP block-win and TH/s upgrade raffles, flat or multiplier-weighted scoring, fractional TH carryover, scheduled Telegram broadcasts, and /fixwin sync.",
+    "url": "https://minerwarsops.com/clan-raffles.html",
+    "offers": { "@type": "Offer", "price": "4.99", "priceCurrency": "USD" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do automated Miner Wars clan raffles help recruit new members?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Clans can advertise weekly or monthly GMT and Miner NFT giveaways backed by transparent Telegram progress updates and automatic ticket tracking. Instead of promising manual spreadsheets, leaders show prospective members a live /raffles board that rewards real block wins and TH/s upgrades."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What raffle types and scoring modes are supported?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Miner Wars Clan Ops supports two raffle types: MVP Block-Win Raffles (with flat scoring of 1 ticket per win or multiplier-weighted scoring where a 64x win earns 64 tickets) and TH/s Upgrade Raffles with configurable TH per ticket and automatic carryover tracking for fractional upgrades."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens if a block winner needs to be corrected mid-raffle?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Running the /fixwin admin command in Telegram reassigns the round winner and automatically updates Block History, daily and weekly MVP totals, active raffle ticket credits, and the saved Telegram alert."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can a clan run more than one raffle at the same time?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The Hybrid plan includes automated weekly MVP raffles, and the Pro plan unlocks full two-tier concurrent raffles so you can run an MVP Block-Win Raffle and a TH/s Upgrade Raffle side by side, plus scheduled queues."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav" aria-label="Primary">
+      <a href="./">🏠 Home &amp; Download</a>
+      <a href="calculator.html">🧮 Block Equity Calculator</a>
+      <a href="telegram-bot.html">🤖 Telegram Bot &amp; Alerts</a>
+      <a href="clan-raffles.html" class="active">🎟️ Clan Raffles</a>
+      <a href="setup-guide.html">📖 Setup Guide</a>
+      <a href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank" rel="noopener">⬇️ Latest Release</a>
+    </nav>
+
+    <div class="hero">
+      <div class="eyebrow">🎟️ Built-In Clan Recruitment &amp; Retention Engine</div>
+      <h1>Automated GoMining Miner Wars Clan Raffles</h1>
+      <p>Give players a concrete reason to join your clan—and stay active. Turn every block win and TH/s upgrade into automatic raffle tickets with live Telegram leaderboards, scheduled progress posts, and one-click winner draws. Zero spreadsheets required.</p>
+      <div class="cta-row">
+        <a class="dl-btn" href="./">Start 14-Day Free Pro Trial</a>
+        <a class="sec-btn" href="telegram-bot.html">See All Telegram Alerts</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card gold">
+        <h2 style="color:#F0B90B;">🏆 MVP Block-Win Raffles</h2>
+        <p>Reward the teammates who actually bring home blocks—whether you want equal odds for everyone or bigger rewards for hitting high multipliers.</p>
+        <ul class="feat-list">
+          <li><strong>Flat Scoring:</strong> 1 ticket per block win, keeping every contributor competitive.</li>
+          <li><strong>Weighted Scoring:</strong> Tickets scale with the block multiplier (e.g., 4x = 4 tickets, 64x = 64 tickets).</li>
+          <li><strong>Auto-Synced with <code>/fixwin</code>:</strong> Reassigning a round winner automatically adjusts Block History, MVP totals, and active raffle tickets.</li>
+        </ul>
+      </div>
+
+      <div class="card green">
+        <h2 style="color:#0ECB81;">⚡ TH/s Upgrade Raffles</h2>
+        <p>Grow your clan&rsquo;s total hashrate organically by rewarding members who upgrade their farms—with zero lost progress on small upgrades.</p>
+        <ul class="feat-list">
+          <li><strong>Custom TH per Ticket:</strong> Set your exact threshold (e.g., 1 ticket per 1 TH, 5 TH, or 10 TH upgraded).</li>
+          <li><strong>Automatic Carryover Tracking:</strong> Fractional TH/s rolls forward automatically toward a member&rsquo;s next ticket.</li>
+          <li><strong>Verified Roster Tracking:</strong> Entries tie directly to live member upgrades monitored by the desktop companion.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2 style="color:#F0B90B;">Why Clans Use Raffles to Recruit &amp; Retain</h2>
+      <div class="grid-3" style="margin-top:12px;">
+        <div>
+          <div class="step-num">1</div>
+          <h3>Stand Out When Recruiting</h3>
+          <p>Most Miner Wars clans pitch the same promise (&ldquo;active chat, join us&rdquo;). Automated weekly or monthly GMT and Miner NFT raffles give recruits a tangible perk they can verify in Telegram on day one.</p>
+        </div>
+        <div>
+          <div class="step-num">2</div>
+          <h3>Keep Every Member Engaged</h3>
+          <p>Automated opening, daily, and weekly progress posts keep the leaderboard visible inside your dedicated Raffle Topic—so members check <code>/raffles</code> and push for one more win or upgrade before the draw.</p>
+        </div>
+        <div>
+          <div class="step-num">3</div>
+          <h3>Run on Autopilot</h3>
+          <p>Launch immediately or queue scheduled raffles ahead of time, customize every Telegram message template, and draw winners straight from the desktop dashboard when the cycle closes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2 style="color:#F0B90B;">Real Raffle Screenshots</h2>
+      <p style="color:#848E9C;font-size:13.5px;margin-bottom:14px;">Live desktop companion and Telegram captures generated by Miner Wars Clan Ops (clan name and admin handle anonymized).</p>
+      <div class="shot-grid" style="grid-template-columns:repeat(auto-fit, minmax(380px, 1fr));">
+        <figure style="background:#14181D;border:1px solid #2B313A;border-radius:12px;overflow:hidden;margin:0;">
+          <img src="images/raffle-dashboard-active.webp" width="985" height="583" loading="lazy" alt="Miner Wars Clan Ops desktop Raffles tab running 2 concurrent raffles: Weekly 100 GMT and Monthly 1 TH Miner Top 3 Podium" style="width:100%;height:auto;display:block;" />
+          <figcaption style="padding:10px 14px;font-size:12.5px;color:#B7BDC6;"><strong style="color:#EAECEF;">2 Concurrent Raffles Active</strong> — Weekly 100 GMT MVP draw + Monthly 1 TH Miner (20 W/TH) Top 3 Podium running side by side.</figcaption>
+        </figure>
+        <figure style="background:#14181D;border:1px solid #2B313A;border-radius:12px;overflow:hidden;margin:0;">
+          <img src="images/raffle-dashboard-setup.webp" width="965" height="585" loading="lazy" alt="Miner Wars Clan Ops MVP Block-Win Raffle launch form with scoring mode, prize type, cadence, and Telegram channel routing" style="width:100%;height:auto;display:block;" />
+          <figcaption style="padding:10px 14px;font-size:12.5px;color:#B7BDC6;"><strong style="color:#EAECEF;">MVP Raffle Launcher</strong> — Pick flat or weighted scoring, GMT or Miner NFT prize, winner count, cadence, and dedicated Telegram topic.</figcaption>
+        </figure>
+        <figure style="background:#14181D;border:1px solid #2B313A;border-radius:12px;overflow:hidden;margin:0;">
+          <img src="images/raffle-live-announcement.webp" width="906" height="871" loading="lazy" alt="Telegram live raffle announcement showing TH Upgrades Monthly rule, fractional TH carryover, 1 TH Miner prize, and Top 3 Podium" style="width:100%;height:auto;display:block;" />
+          <figcaption style="padding:10px 14px;font-size:12.5px;color:#B7BDC6;"><strong style="color:#EAECEF;">Live Raffle Announcement</strong> — Automated opening post with rules, fractional TH carryover, prize details, and countdown.</figcaption>
+        </figure>
+        <figure style="background:#14181D;border:1px solid #2B313A;border-radius:12px;overflow:hidden;margin:0;">
+          <img src="images/raffle-telegram-command.webp" width="1000" height="624" loading="lazy" alt="Telegram /raffles slash command showing live prize, countdown timer, and total ticket pool" style="width:100%;height:auto;display:block;" />
+          <figcaption style="padding:10px 14px;font-size:12.5px;color:#B7BDC6;"><strong style="color:#EAECEF;"><code>/raffles</code> Slash Command</strong> — Clan members check active prizes, time remaining, and total ticket pool right in Telegram.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2 style="color:#0ECB81;">Raffle Feature Comparison by Plan</h2>
+      <table class="tier-table">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Hybrid ($4.99/wk)</th>
+            <th>Pro ($9.99/wk)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Weekly MVP Raffle Automation</td>
+            <td>Included</td>
+            <td>Included</td>
+          </tr>
+          <tr>
+            <td>Concurrent Active Raffles</td>
+            <td>1 active</td>
+            <td>2 concurrent (Two-Tier)</td>
+          </tr>
+          <tr>
+            <td>Cadences &amp; Scheduling</td>
+            <td>Weekly / Monthly</td>
+            <td>Weekly / Monthly + Scheduled Queue</td>
+          </tr>
+          <tr>
+            <td>Prizes Supported</td>
+            <td>GMT or Miner NFT</td>
+            <td>GMT or Miner NFT</td>
+          </tr>
+          <tr>
+            <td>Telegram <code>/raffles</code> &amp; Dedicated Topic</td>
+            <td>Included</td>
+            <td>Included</td>
+          </tr>
+          <tr>
+            <td>Custom Opening, Daily, Weekly &amp; Draw Templates</td>
+            <td>Included</td>
+            <td>Included</td>
+          </tr>
+          <tr>
+            <td><code>/fixwin</code> Automatic Ticket Sync</td>
+            <td>Included</td>
+            <td>Included</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px;font-size:12.5px;color:#848E9C;">Want to test the full Two-Tier Raffle engine first? Claim a <a href="./" style="color:#0ECB81;font-weight:600;">free 14-day Pro trial</a> on the home page using your numeric GoMining Clan ID.</p>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2 style="color:#F0B90B;margin-bottom:6px;">Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <strong>How do automated Miner Wars clan raffles help recruit new members?</strong>
+        <p>Clans can advertise weekly or monthly GMT and Miner NFT giveaways backed by transparent Telegram progress updates and automatic ticket tracking—giving recruits proof that activity is rewarded fairly.</p>
+      </div>
+      <div class="faq-item">
+        <strong>What raffle types and scoring modes are supported?</strong>
+        <p>You can run MVP Block-Win Raffles (flat 1 ticket per win or multiplier-weighted tickets) and TH/s Upgrade Raffles with configurable TH per ticket and automatic carryover for fractional upgrades.</p>
+      </div>
+      <div class="faq-item">
+        <strong>What happens if a block winner needs to be reassigned mid-raffle?</strong>
+        <p>Use the <code>/fixwin</code> admin command in Telegram. It reassigns the round winner and automatically updates Block History, daily/weekly MVPs, active raffle ticket credits, and the saved alert.</p>
+      </div>
+      <div class="faq-item">
+        <strong>Can our clan run raffles safely without sharing GoMining passwords?</strong>
+        <p>Yes. Miner Wars Clan Ops is strictly read-only for GoMining gameplay—no auto-boosting, no wallet seed phrases, and no unsolicited Telegram DMs.</p>
+      </div>
+    </div>
+
+    <div class="partner-bar" aria-label="Partner Spotlight">
+      <button class="partner-nav" type="button" onclick="stepPartner(-1)" aria-label="Previous partner">&#8249;</button>
+      <a id="partnerSpotlightLink" class="partner-link" href="https://gomining.com/?ref=uqycc" target="_blank" rel="noopener noreferrer sponsored">
+        <span class="badge">Partner Spotlight</span>
+        <span id="partnerSpotlightText">⛏️ GoMining — 5% Cashback on First Purchase (30 Days)</span>
+      </a>
+      <button class="partner-nav" type="button" onclick="stepPartner(1)" aria-label="Next partner">&#8250;</button>
+    </div>
+
+    <footer class="site-footer">
+      <a href="./">Home</a>
+      <a href="calculator.html">Block Equity Calculator</a>
+      <a href="telegram-bot.html">Telegram Bot Guide</a>
+      <a href="clan-raffles.html">Clan Raffles</a>
+      <a href="setup-guide.html">Setup Guide</a>
+      <a href="https://github.com/wjoshua1984/miner-wars-clan-ops" target="_blank" rel="noopener">GitHub Repo</a>
+      <a href="mailto:support@minerwarsops.com">Support</a>
+      <a href="legal.html">Terms &amp; Privacy</a>
+      <a href="sitemap.xml">Sitemap</a>
+    </footer>
+    <p style="text-align:center;color:#6E7681;font-size:11.5px;line-height:1.5;max-width:740px;margin:10px auto 0;">&copy; 2026 Miner Wars Clan Ops. All rights reserved. Independent companion tool&mdash;not affiliated with, endorsed by, or sponsored by GoMining.</p>
+  </div>
+  <script>
+    const PARTNER_SPOTS = [
+      { url: 'https://gomining.com/?ref=uqycc', text: '⛏️ GoMining — 5% Cashback on First Purchase (30 Days)' },
+      { url: 'https://stake.us/?c=findingfreedom', text: '🎰 Stake.us — Join with Code: findingfreedom' },
+      { url: 'https://www.coinpayu.com/?r=caspr', text: '🪙 Coinpayu — Earn Free Crypto & Rewards' },
+      { url: 'https://firefaucet.win/ref/902881', text: '🔥 FireFaucet — Auto Faucet & Crypto Rewards' },
+      { url: 'https://cointiply.com/r/WMRMW', text: '💰 Cointiply — Earn Free Bitcoin Every Hour' },
+      { url: 'https://r.upland.me/E1Lq', text: '🏙️ Upland — Collect Virtual Properties & Earn' },
+      { url: 'https://join.honeygain.com/WJOSHEA0FD', text: '🐝 Honeygain — Earn Passive Income Sharing Unused Bandwidth' },
+      { url: 'https://www.jumptask.io/r/divamuvijopy', text: '⚡ JumpTask — +10% Bonus Earnings on Your 1st Task' },
+      { url: 'https://crimeradar.go.link/34fDS?adj_label=33E7EZ3J', text: '🚨 CrimeRadar — Real-Time Local Safety & Crime Alerts' },
+      { url: 'https://zbd.link/hcHi/invite?af_sub1=7J63G4&deep_link_value=fwb_two_for_two', text: '⚡ ZBD — Earn Bitcoin Playing Games & Tasks' },
+      { url: 'https://hashfarm.me/', text: '🧮 HashFarm — Bitcoin Mining ROI Calculator & Tools' },
+      { url: 'https://crypto.com/app/8edqt9p9jc', text: '💳 Crypto.com — Buy, Trade & Earn Crypto (Code: 8edqt9p9jc)' },
+      { url: 'https://nowpayments.io/donation/FindingFreedom', text: '❤️ Support Miner Wars Clan Ops — Donate Crypto (NOWPayments)' }
+    ];
+    let partnerIdx = Math.floor(Math.random() * PARTNER_SPOTS.length);
+    function renderPartnerSpotlight() {
+      const item = PARTNER_SPOTS[partnerIdx];
+      const a = document.getElementById('partnerSpotlightLink');
+      const t = document.getElementById('partnerSpotlightText');
+      if (a && t && item) {
+        a.href = item.url;
+        t.textContent = item.text;
+      }
+    }
+    function stepPartner(delta) {
+      partnerIdx = (partnerIdx + delta + PARTNER_SPOTS.length) % PARTNER_SPOTS.length;
+      renderPartnerSpotlight();
+    }
+    renderPartnerSpotlight();
+    setInterval(() => { if (!document.hidden) stepPartner(1); }, 12000);
+  </script>
+</body>
+</html>
