@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2026-12-30T13:49:15.357421+00:00",
+  "fetched_at_utc": "2026-12-30T23:22:46.927487+00:00",
   "property_id": "568158246",
   "date_range": "28daysAgo..today",
   "purchase_event_seen": false,
@@ -116,6 +116,17 @@
     },
     {
       "dimensions": [
+        "20261230"
+      ],
+      "metrics": {
+        "activeUsers": "53",
+        "sessions": "54",
+        "screenPageViews": "58",
+        "eventCount": "173"
+      }
+    },
+    {
+      "dimensions": [
         "20261229"
       ],
       "metrics": {
@@ -134,17 +145,6 @@
         "sessions": "11",
         "screenPageViews": "18",
         "eventCount": "49"
-      }
-    },
-    {
-      "dimensions": [
-        "20261230"
-      ],
-      "metrics": {
-        "activeUsers": "8",
-        "sessions": "9",
-        "screenPageViews": "9",
-        "eventCount": "26"
       }
     },
     {
@@ -253,9 +253,9 @@
         "/"
       ],
       "metrics": {
-        "activeUsers": "3390",
-        "screenPageViews": "4243",
-        "averageSessionDuration": "93.2276908450597"
+        "activeUsers": "3432",
+        "screenPageViews": "4290",
+        "averageSessionDuration": "92.593908366532872"
       }
     },
     {
@@ -274,8 +274,8 @@
       ],
       "metrics": {
         "activeUsers": "8",
-        "screenPageViews": "20",
-        "averageSessionDuration": "33.11035716666666"
+        "screenPageViews": "21",
+        "averageSessionDuration": "32.105180473684207"
       }
     },
     {
@@ -304,8 +304,8 @@
       ],
       "metrics": {
         "activeUsers": "8",
-        "screenPageViews": "11",
-        "averageSessionDuration": "27.4713111"
+        "screenPageViews": "12",
+        "averageSessionDuration": "26.993971181818186"
       }
     },
     {
@@ -376,8 +376,8 @@
         "(direct)"
       ],
       "metrics": {
-        "sessions": "2965",
-        "activeUsers": "3022"
+        "sessions": "3007",
+        "activeUsers": "3063"
       }
     },
     {
@@ -386,8 +386,8 @@
         "rewardjoy.com"
       ],
       "metrics": {
-        "sessions": "922",
-        "activeUsers": "378"
+        "sessions": "925",
+        "activeUsers": "379"
       }
     },
     {
@@ -418,16 +418,6 @@
       "metrics": {
         "sessions": "7",
         "activeUsers": "1"
-      }
-    },
-    {
-      "dimensions": [
-        "Unassigned",
-        "(not set)"
-      ],
-      "metrics": {
-        "sessions": "4",
-        "activeUsers": "4"
       }
     },
     {
@@ -469,6 +459,16 @@
         "sessions": "1",
         "activeUsers": "1"
       }
+    },
+    {
+      "dimensions": [
+        "Unassigned",
+        "(not set)"
+      ],
+      "metrics": {
+        "sessions": "1",
+        "activeUsers": "1"
+      }
     }
   ],
   "source_medium": [
@@ -477,8 +477,8 @@
         "(direct) / (none)"
       ],
       "metrics": {
-        "sessions": "2965",
-        "activeUsers": "3022"
+        "sessions": "3007",
+        "activeUsers": "3063"
       }
     },
     {
@@ -486,8 +486,8 @@
         "rewardjoy.com / referral"
       ],
       "metrics": {
-        "sessions": "922",
-        "activeUsers": "378"
+        "sessions": "925",
+        "activeUsers": "379"
       }
     },
     {
@@ -519,20 +519,20 @@
     },
     {
       "dimensions": [
-        "(not set)"
-      ],
-      "metrics": {
-        "sessions": "4",
-        "activeUsers": "4"
-      }
-    },
-    {
-      "dimensions": [
         "producthunt / referral"
       ],
       "metrics": {
         "sessions": "3",
         "activeUsers": "2"
+      }
+    },
+    {
+      "dimensions": [
+        "(not set)"
+      ],
+      "metrics": {
+        "sessions": "1",
+        "activeUsers": "1"
       }
     },
     {
@@ -570,8 +570,8 @@
         "(direct) / (none)"
       ],
       "metrics": {
-        "sessions": "2965",
-        "activeUsers": "3022"
+        "sessions": "3007",
+        "activeUsers": "3063"
       }
     },
     {
@@ -580,8 +580,8 @@
         "rewardjoy.com / referral"
       ],
       "metrics": {
-        "sessions": "922",
-        "activeUsers": "378"
+        "sessions": "925",
+        "activeUsers": "379"
       }
     },
     {
@@ -616,16 +616,6 @@
     },
     {
       "dimensions": [
-        "(not set)",
-        "(not set)"
-      ],
-      "metrics": {
-        "sessions": "4",
-        "activeUsers": "4"
-      }
-    },
-    {
-      "dimensions": [
         "calculator_suite",
         "telegram / bot_footer"
       ],
@@ -651,6 +641,16 @@
       ],
       "metrics": {
         "sessions": "2",
+        "activeUsers": "1"
+      }
+    },
+    {
+      "dimensions": [
+        "(not set)",
+        "(not set)"
+      ],
+      "metrics": {
+        "sessions": "1",
         "activeUsers": "1"
       }
     },
@@ -711,8 +711,8 @@
         ""
       ],
       "metrics": {
-        "sessions": "3007",
-        "activeUsers": "3038"
+        "sessions": "3048",
+        "activeUsers": "3079"
       }
     },
     {
@@ -720,8 +720,8 @@
         "https://www.rewardjoy.com/"
       ],
       "metrics": {
-        "sessions": "912",
-        "activeUsers": "377"
+        "sessions": "915",
+        "activeUsers": "378"
       }
     },
     {
@@ -729,8 +729,8 @@
         "https://minerwarsops.com/"
       ],
       "metrics": {
-        "sessions": "23",
-        "activeUsers": "18"
+        "sessions": "25",
+        "activeUsers": "20"
       }
     },
     {
@@ -756,7 +756,7 @@
         "https://minerwarsops.com/calculator.html"
       ],
       "metrics": {
-        "sessions": "6",
+        "sessions": "7",
         "activeUsers": "2"
       }
     },
@@ -852,6 +852,15 @@
     },
     {
       "dimensions": [
+        "https://minerwarsops.com/?utm_source=telegram&utm_medium=social&utm_campaign=powered_by"
+      ],
+      "metrics": {
+        "sessions": "1",
+        "activeUsers": "1"
+      }
+    },
+    {
+      "dimensions": [
         "https://minerwarsops.com/legal.html"
       ],
       "metrics": {
@@ -938,8 +947,8 @@
         "/"
       ],
       "metrics": {
-        "sessions": "3931",
-        "activeUsers": "3389"
+        "sessions": "3980",
+        "activeUsers": "3431"
       }
     },
     {
@@ -956,7 +965,7 @@
         "(not set)"
       ],
       "metrics": {
-        "sessions": "12",
+        "sessions": "13",
         "activeUsers": "6"
       }
     },
@@ -994,15 +1003,6 @@
       "metrics": {
         "sessions": "5",
         "activeUsers": "4"
-      }
-    },
-    {
-      "dimensions": [
-        ""
-      ],
-      "metrics": {
-        "sessions": "4",
-        "activeUsers": "3"
       }
     },
     {
@@ -1075,8 +1075,8 @@
         "desktop"
       ],
       "metrics": {
-        "sessions": "3682",
-        "activeUsers": "3277"
+        "sessions": "3726",
+        "activeUsers": "3318"
       }
     },
     {
@@ -1084,8 +1084,8 @@
         "mobile"
       ],
       "metrics": {
-        "sessions": "279",
-        "activeUsers": "141"
+        "sessions": "282",
+        "activeUsers": "142"
       }
     },
     {
@@ -1104,8 +1104,8 @@
         "Finland"
       ],
       "metrics": {
-        "sessions": "2803",
-        "activeUsers": "2856"
+        "sessions": "2843",
+        "activeUsers": "2895"
       }
     },
     {
@@ -1113,8 +1113,8 @@
         "United States"
       ],
       "metrics": {
-        "sessions": "696",
-        "activeUsers": "266"
+        "sessions": "702",
+        "activeUsers": "269"
       }
     },
     {
@@ -1286,8 +1286,8 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "4365",
-        "totalUsers": "3421"
+        "eventCount": "4414",
+        "totalUsers": "3463"
       }
     },
     {
@@ -1295,8 +1295,8 @@
         "session_start"
       ],
       "metrics": {
-        "eventCount": "3997",
-        "totalUsers": "3421"
+        "eventCount": "4041",
+        "totalUsers": "3463"
       }
     },
     {
@@ -1304,8 +1304,8 @@
         "first_visit"
       ],
       "metrics": {
-        "eventCount": "3424",
-        "totalUsers": "3421"
+        "eventCount": "3466",
+        "totalUsers": "3463"
       }
     },
     {
@@ -1313,8 +1313,8 @@
         "user_engagement"
       ],
       "metrics": {
-        "eventCount": "1108",
-        "totalUsers": "372"
+        "eventCount": "1118",
+        "totalUsers": "375"
       }
     },
     {
@@ -1322,7 +1322,7 @@
         "scroll"
       ],
       "metrics": {
-        "eventCount": "83",
+        "eventCount": "85",
         "totalUsers": "39"
       }
     },
@@ -1388,8 +1388,8 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "4243",
-        "totalUsers": "3390"
+        "eventCount": "4290",
+        "totalUsers": "3432"
       }
     },
     {
@@ -1398,8 +1398,8 @@
         "session_start"
       ],
       "metrics": {
-        "eventCount": "3947",
-        "totalUsers": "3389"
+        "eventCount": "3991",
+        "totalUsers": "3431"
       }
     },
     {
@@ -1408,8 +1408,8 @@
         "first_visit"
       ],
       "metrics": {
-        "eventCount": "3392",
-        "totalUsers": "3389"
+        "eventCount": "3434",
+        "totalUsers": "3431"
       }
     },
     {
@@ -1418,8 +1418,8 @@
         "user_engagement"
       ],
       "metrics": {
-        "eventCount": "1048",
-        "totalUsers": "365"
+        "eventCount": "1056",
+        "totalUsers": "368"
       }
     },
     {
@@ -1428,7 +1428,7 @@
         "scroll"
       ],
       "metrics": {
-        "eventCount": "60",
+        "eventCount": "61",
         "totalUsers": "31"
       }
     },
@@ -1488,7 +1488,7 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "20",
+        "eventCount": "21",
         "totalUsers": "9"
       }
     },
@@ -1548,7 +1548,7 @@
         "user_engagement"
       ],
       "metrics": {
-        "eventCount": "11",
+        "eventCount": "12",
         "totalUsers": "4"
       }
     },
@@ -1558,7 +1558,7 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "11",
+        "eventCount": "12",
         "totalUsers": "8"
       }
     },
@@ -1594,6 +1594,16 @@
     },
     {
       "dimensions": [
+        "/telegram-bot.html",
+        "user_engagement"
+      ],
+      "metrics": {
+        "eventCount": "7",
+        "totalUsers": "4"
+      }
+    },
+    {
+      "dimensions": [
         "/miner-wars-clan-ops/",
         "session_start"
       ],
@@ -1605,7 +1615,7 @@
     {
       "dimensions": [
         "/telegram-bot.html",
-        "user_engagement"
+        "scroll"
       ],
       "metrics": {
         "eventCount": "6",
@@ -1630,16 +1640,6 @@
       "metrics": {
         "eventCount": "5",
         "totalUsers": "1"
-      }
-    },
-    {
-      "dimensions": [
-        "/telegram-bot.html",
-        "scroll"
-      ],
-      "metrics": {
-        "eventCount": "5",
-        "totalUsers": "4"
       }
     },
     {
