@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2026-12-31T05:28:31.343755+00:00",
+  "fetched_at_utc": "2026-12-31T14:00:31.008102+00:00",
   "site_url": "sc-domain:minerwarsops.com",
   "data_state": "all",
   "date_range": {
@@ -111,9 +111,18 @@
         "2026-12-30"
       ],
       "clicks": 1,
-      "impressions": 7,
-      "ctr": 0.14285714285714285,
-      "position": 10.142857142857142
+      "impressions": 12,
+      "ctr": 0.08333333333333333,
+      "position": 9.75
+    },
+    {
+      "keys": [
+        "2026-12-31"
+      ],
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0
     }
   ],
   "top_pages": [
@@ -140,18 +149,18 @@
         "https://minerwarsops.com/"
       ],
       "clicks": 0,
-      "impressions": 16,
+      "impressions": 19,
       "ctr": 0,
-      "position": 15.5625
+      "position": 15.157894736842104
     },
     {
       "keys": [
         "https://minerwarsops.com/calculator.html"
       ],
       "clicks": 0,
-      "impressions": 42,
+      "impressions": 44,
       "ctr": 0,
-      "position": 10.642857142857142
+      "position": 10.318181818181818
     },
     {
       "keys": [
@@ -223,9 +232,9 @@
         "miner wars"
       ],
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 7,
       "ctr": 0,
-      "position": 17.5
+      "position": 18.571428571428573
     },
     {
       "keys": [
@@ -254,9 +263,9 @@
         "miner wars"
       ],
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 7,
       "ctr": 0,
-      "position": 17.5
+      "position": 18.571428571428573
     },
     {
       "keys": [

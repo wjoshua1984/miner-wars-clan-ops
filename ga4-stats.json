@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2026-12-31T05:28:31.343755+00:00",
+  "fetched_at_utc": "2026-12-31T14:00:31.008102+00:00",
   "property_id": "568158246",
   "date_range": "28daysAgo..today",
   "purchase_event_seen": false,
@@ -119,10 +119,10 @@
         "20261230"
       ],
       "metrics": {
-        "activeUsers": "82",
-        "sessions": "85",
-        "screenPageViews": "100",
-        "eventCount": "303"
+        "activeUsers": "110",
+        "sessions": "117",
+        "screenPageViews": "135",
+        "eventCount": "410"
       }
     },
     {
@@ -134,6 +134,17 @@
         "sessions": "53",
         "screenPageViews": "53",
         "eventCount": "157"
+      }
+    },
+    {
+      "dimensions": [
+        "20261231"
+      ],
+      "metrics": {
+        "activeUsers": "11",
+        "sessions": "11",
+        "screenPageViews": "11",
+        "eventCount": "33"
       }
     },
     {
@@ -253,9 +264,9 @@
         "/"
       ],
       "metrics": {
-        "activeUsers": "3454",
-        "screenPageViews": "4324",
-        "averageSessionDuration": "92.49567174544093"
+        "activeUsers": "3492",
+        "screenPageViews": "4370",
+        "averageSessionDuration": "91.94568980384426"
       }
     },
     {
@@ -396,8 +407,8 @@
         "(direct)"
       ],
       "metrics": {
-        "sessions": "3027",
-        "activeUsers": "3085"
+        "sessions": "3063",
+        "activeUsers": "3121"
       }
     },
     {
@@ -406,8 +417,8 @@
         "rewardjoy.com"
       ],
       "metrics": {
-        "sessions": "932",
-        "activeUsers": "380"
+        "sessions": "938",
+        "activeUsers": "382"
       }
     },
     {
@@ -442,18 +453,18 @@
     },
     {
       "dimensions": [
-        "Referral",
-        "producthunt"
+        "Unassigned",
+        "(not set)"
       ],
       "metrics": {
-        "sessions": "3",
+        "sessions": "4",
         "activeUsers": "2"
       }
     },
     {
       "dimensions": [
-        "Unassigned",
-        "(not set)"
+        "Referral",
+        "producthunt"
       ],
       "metrics": {
         "sessions": "3",
@@ -476,7 +487,7 @@
         "telegram"
       ],
       "metrics": {
-        "sessions": "1",
+        "sessions": "2",
         "activeUsers": "1"
       }
     },
@@ -507,8 +518,8 @@
         "(direct) / (none)"
       ],
       "metrics": {
-        "sessions": "3027",
-        "activeUsers": "3085"
+        "sessions": "3063",
+        "activeUsers": "3121"
       }
     },
     {
@@ -516,8 +527,8 @@
         "rewardjoy.com / referral"
       ],
       "metrics": {
-        "sessions": "932",
-        "activeUsers": "380"
+        "sessions": "938",
+        "activeUsers": "382"
       }
     },
     {
@@ -552,7 +563,7 @@
         "(not set)"
       ],
       "metrics": {
-        "sessions": "3",
+        "sessions": "4",
         "activeUsers": "2"
       }
     },
@@ -576,6 +587,15 @@
     },
     {
       "dimensions": [
+        "telegram / social"
+      ],
+      "metrics": {
+        "sessions": "2",
+        "activeUsers": "1"
+      }
+    },
+    {
+      "dimensions": [
         "dataindex.pro / referral"
       ],
       "metrics": {
@@ -591,15 +611,6 @@
         "sessions": "1",
         "activeUsers": "1"
       }
-    },
-    {
-      "dimensions": [
-        "telegram / social"
-      ],
-      "metrics": {
-        "sessions": "1",
-        "activeUsers": "1"
-      }
     }
   ],
   "campaigns": [
@@ -609,8 +620,8 @@
         "(direct) / (none)"
       ],
       "metrics": {
-        "sessions": "3027",
-        "activeUsers": "3085"
+        "sessions": "3063",
+        "activeUsers": "3121"
       }
     },
     {
@@ -619,8 +630,8 @@
         "rewardjoy.com / referral"
       ],
       "metrics": {
-        "sessions": "932",
-        "activeUsers": "380"
+        "sessions": "938",
+        "activeUsers": "382"
       }
     },
     {
@@ -655,8 +666,8 @@
     },
     {
       "dimensions": [
-        "calculator_suite",
-        "telegram / bot_footer"
+        "(not set)",
+        "(not set)"
       ],
       "metrics": {
         "sessions": "4",
@@ -665,11 +676,11 @@
     },
     {
       "dimensions": [
-        "(not set)",
-        "(not set)"
+        "calculator_suite",
+        "telegram / bot_footer"
       ],
       "metrics": {
-        "sessions": "3",
+        "sessions": "4",
         "activeUsers": "2"
       }
     },
@@ -697,6 +708,16 @@
       "dimensions": [
         "calc_roi",
         "telegram / bot_footer"
+      ],
+      "metrics": {
+        "sessions": "2",
+        "activeUsers": "1"
+      }
+    },
+    {
+      "dimensions": [
+        "powered_by",
+        "telegram / social"
       ],
       "metrics": {
         "sessions": "2",
@@ -742,16 +763,6 @@
         "sessions": "1",
         "activeUsers": "1"
       }
-    },
-    {
-      "dimensions": [
-        "powered_by",
-        "telegram / social"
-      ],
-      "metrics": {
-        "sessions": "1",
-        "activeUsers": "1"
-      }
     }
   ],
   "referrers": [
@@ -760,8 +771,8 @@
         ""
       ],
       "metrics": {
-        "sessions": "3069",
-        "activeUsers": "3101"
+        "sessions": "3157",
+        "activeUsers": "3137"
       }
     },
     {
@@ -769,8 +780,8 @@
         "https://www.rewardjoy.com/"
       ],
       "metrics": {
-        "sessions": "922",
-        "activeUsers": "379"
+        "sessions": "928",
+        "activeUsers": "381"
       }
     },
     {
@@ -996,8 +1007,8 @@
         "/"
       ],
       "metrics": {
-        "sessions": "3998",
-        "activeUsers": "3453"
+        "sessions": "4046",
+        "activeUsers": "3491"
       }
     },
     {
@@ -1074,6 +1085,15 @@
     },
     {
       "dimensions": [
+        ""
+      ],
+      "metrics": {
+        "sessions": "1",
+        "activeUsers": "0"
+      }
+    },
+    {
+      "dimensions": [
         "/calculator.html?tab=reinvest"
       ],
       "metrics": {
@@ -1133,8 +1153,8 @@
         "desktop"
       ],
       "metrics": {
-        "sessions": "3755",
-        "activeUsers": "3340"
+        "sessions": "3796",
+        "activeUsers": "3378"
       }
     },
     {
@@ -1142,7 +1162,7 @@
         "mobile"
       ],
       "metrics": {
-        "sessions": "285",
+        "sessions": "286",
         "activeUsers": "144"
       }
     },
@@ -1162,8 +1182,8 @@
         "Finland"
       ],
       "metrics": {
-        "sessions": "2865",
-        "activeUsers": "2916"
+        "sessions": "2896",
+        "activeUsers": "2947"
       }
     },
     {
@@ -1171,8 +1191,8 @@
         "United States"
       ],
       "metrics": {
-        "sessions": "710",
-        "activeUsers": "270"
+        "sessions": "721",
+        "activeUsers": "276"
       }
     },
     {
@@ -1216,8 +1236,8 @@
         "France"
       ],
       "metrics": {
-        "sessions": "12",
-        "activeUsers": "12"
+        "sessions": "13",
+        "activeUsers": "13"
       }
     },
     {
@@ -1344,8 +1364,8 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "4456",
-        "totalUsers": "3487"
+        "eventCount": "4502",
+        "totalUsers": "3525"
       }
     },
     {
@@ -1353,8 +1373,8 @@
         "session_start"
       ],
       "metrics": {
-        "eventCount": "4072",
-        "totalUsers": "3487"
+        "eventCount": "4115",
+        "totalUsers": "3525"
       }
     },
     {
@@ -1362,8 +1382,8 @@
         "first_visit"
       ],
       "metrics": {
-        "eventCount": "3490",
-        "totalUsers": "3487"
+        "eventCount": "3529",
+        "totalUsers": "3525"
       }
     },
     {
@@ -1371,8 +1391,8 @@
         "user_engagement"
       ],
       "metrics": {
-        "eventCount": "1136",
-        "totalUsers": "376"
+        "eventCount": "1148",
+        "totalUsers": "379"
       }
     },
     {
@@ -1446,8 +1466,8 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "4324",
-        "totalUsers": "3454"
+        "eventCount": "4370",
+        "totalUsers": "3492"
       }
     },
     {
@@ -1456,8 +1476,8 @@
         "session_start"
       ],
       "metrics": {
-        "eventCount": "4020",
-        "totalUsers": "3453"
+        "eventCount": "4063",
+        "totalUsers": "3491"
       }
     },
     {
@@ -1466,8 +1486,8 @@
         "first_visit"
       ],
       "metrics": {
-        "eventCount": "3456",
-        "totalUsers": "3453"
+        "eventCount": "3495",
+        "totalUsers": "3491"
       }
     },
     {
@@ -1476,8 +1496,8 @@
         "user_engagement"
       ],
       "metrics": {
-        "eventCount": "1068",
-        "totalUsers": "369"
+        "eventCount": "1080",
+        "totalUsers": "372"
       }
     },
     {
