@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2027-01-01T05:49:27.493267+00:00",
+  "fetched_at_utc": "2027-01-01T14:40:43.588268+00:00",
   "site_url": "sc-domain:minerwarsops.com",
   "data_state": "all",
   "date_range": {
@@ -120,9 +120,18 @@
         "2026-12-31"
       ],
       "clicks": 0,
-      "impressions": 8,
+      "impressions": 10,
       "ctr": 0,
-      "position": 9.75
+      "position": 9.8
+    },
+    {
+      "keys": [
+        "2027-01-01"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 9
     }
   ],
   "top_pages": [
@@ -140,9 +149,9 @@
         "https://minerwarsops.com/telegram-bot.html"
       ],
       "clicks": 1,
-      "impressions": 13,
-      "ctr": 0.07692307692307693,
-      "position": 14
+      "impressions": 14,
+      "ctr": 0.07142857142857142,
+      "position": 13.642857142857142
     },
     {
       "keys": [
@@ -176,9 +185,9 @@
         "https://minerwarsops.com/setup-guide.html"
       ],
       "clicks": 0,
-      "impressions": 7,
+      "impressions": 9,
       "ctr": 0,
-      "position": 11
+      "position": 10.777777777777779
     }
   ],
   "top_queries": [

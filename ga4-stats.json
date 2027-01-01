@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2027-01-01T05:49:27.493267+00:00",
+  "fetched_at_utc": "2027-01-01T14:40:43.588268+00:00",
   "property_id": "568158246",
   "date_range": "28daysAgo..today",
   "purchase_event_seen": false,
@@ -130,10 +130,10 @@
         "20261231"
       ],
       "metrics": {
-        "activeUsers": "76",
-        "sessions": "77",
-        "screenPageViews": "79",
-        "eventCount": "238"
+        "activeUsers": "94",
+        "sessions": "96",
+        "screenPageViews": "98",
+        "eventCount": "295"
       }
     },
     {
@@ -145,6 +145,17 @@
         "sessions": "53",
         "screenPageViews": "53",
         "eventCount": "157"
+      }
+    },
+    {
+      "dimensions": [
+        "20270101"
+      ],
+      "metrics": {
+        "activeUsers": "14",
+        "sessions": "14",
+        "screenPageViews": "14",
+        "eventCount": "44"
       }
     },
     {
@@ -264,9 +275,9 @@
         "/"
       ],
       "metrics": {
-        "activeUsers": "3554",
-        "screenPageViews": "4438",
-        "averageSessionDuration": "92.119487424411545"
+        "activeUsers": "3585",
+        "screenPageViews": "4471",
+        "averageSessionDuration": "91.338828501677853"
       }
     },
     {
@@ -407,8 +418,8 @@
         "(direct)"
       ],
       "metrics": {
-        "sessions": "3167",
-        "activeUsers": "3179"
+        "sessions": "3192",
+        "activeUsers": "3208"
       }
     },
     {
@@ -417,8 +428,8 @@
         "rewardjoy.com"
       ],
       "metrics": {
-        "sessions": "945",
-        "activeUsers": "386"
+        "sessions": "949",
+        "activeUsers": "388"
       }
     },
     {
@@ -518,8 +529,8 @@
         "(direct) / (none)"
       ],
       "metrics": {
-        "sessions": "3167",
-        "activeUsers": "3179"
+        "sessions": "3192",
+        "activeUsers": "3208"
       }
     },
     {
@@ -527,8 +538,8 @@
         "rewardjoy.com / referral"
       ],
       "metrics": {
-        "sessions": "945",
-        "activeUsers": "386"
+        "sessions": "949",
+        "activeUsers": "388"
       }
     },
     {
@@ -620,8 +631,8 @@
         "(direct) / (none)"
       ],
       "metrics": {
-        "sessions": "3167",
-        "activeUsers": "3179"
+        "sessions": "3192",
+        "activeUsers": "3208"
       }
     },
     {
@@ -630,8 +641,8 @@
         "rewardjoy.com / referral"
       ],
       "metrics": {
-        "sessions": "945",
-        "activeUsers": "386"
+        "sessions": "949",
+        "activeUsers": "388"
       }
     },
     {
@@ -771,8 +782,8 @@
         ""
       ],
       "metrics": {
-        "sessions": "3197",
-        "activeUsers": "3195"
+        "sessions": "3238",
+        "activeUsers": "3224"
       }
     },
     {
@@ -780,8 +791,8 @@
         "https://www.rewardjoy.com/"
       ],
       "metrics": {
-        "sessions": "935",
-        "activeUsers": "385"
+        "sessions": "939",
+        "activeUsers": "387"
       }
     },
     {
@@ -1007,8 +1018,8 @@
         "/"
       ],
       "metrics": {
-        "sessions": "4112",
-        "activeUsers": "3553"
+        "sessions": "4160",
+        "activeUsers": "3584"
       }
     },
     {
@@ -1144,8 +1155,8 @@
         "desktop"
       ],
       "metrics": {
-        "sessions": "3872",
-        "activeUsers": "3439"
+        "sessions": "3902",
+        "activeUsers": "3469"
       }
     },
     {
@@ -1153,8 +1164,8 @@
         "mobile"
       ],
       "metrics": {
-        "sessions": "290",
-        "activeUsers": "145"
+        "sessions": "291",
+        "activeUsers": "146"
       }
     },
     {
@@ -1173,8 +1184,8 @@
         "Finland"
       ],
       "metrics": {
-        "sessions": "2951",
-        "activeUsers": "3003"
+        "sessions": "2986",
+        "activeUsers": "3032"
       }
     },
     {
@@ -1182,8 +1193,8 @@
         "United States"
       ],
       "metrics": {
-        "sessions": "731",
-        "activeUsers": "282"
+        "sessions": "734",
+        "activeUsers": "283"
       }
     },
     {
@@ -1305,6 +1316,15 @@
     },
     {
       "dimensions": [
+        "Pakistan"
+      ],
+      "metrics": {
+        "sessions": "4",
+        "activeUsers": "4"
+      }
+    },
+    {
+      "dimensions": [
         "Taiwan"
       ],
       "metrics": {
@@ -1319,15 +1339,6 @@
       "metrics": {
         "sessions": "3",
         "activeUsers": "1"
-      }
-    },
-    {
-      "dimensions": [
-        "Pakistan"
-      ],
-      "metrics": {
-        "sessions": "3",
-        "activeUsers": "3"
       }
     },
     {
@@ -1355,8 +1366,8 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "4570",
-        "totalUsers": "3587"
+        "eventCount": "4603",
+        "totalUsers": "3618"
       }
     },
     {
@@ -1364,8 +1375,8 @@
         "session_start"
       ],
       "metrics": {
-        "eventCount": "4181",
-        "totalUsers": "3587"
+        "eventCount": "4214",
+        "totalUsers": "3618"
       }
     },
     {
@@ -1373,8 +1384,8 @@
         "first_visit"
       ],
       "metrics": {
-        "eventCount": "3591",
-        "totalUsers": "3587"
+        "eventCount": "3622",
+        "totalUsers": "3618"
       }
     },
     {
@@ -1382,8 +1393,8 @@
         "user_engagement"
       ],
       "metrics": {
-        "eventCount": "1156",
-        "totalUsers": "382"
+        "eventCount": "1159",
+        "totalUsers": "384"
       }
     },
     {
@@ -1391,8 +1402,8 @@
         "scroll"
       ],
       "metrics": {
-        "eventCount": "89",
-        "totalUsers": "42"
+        "eventCount": "90",
+        "totalUsers": "43"
       }
     },
     {
@@ -1457,8 +1468,8 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "4438",
-        "totalUsers": "3554"
+        "eventCount": "4471",
+        "totalUsers": "3585"
       }
     },
     {
@@ -1467,8 +1478,8 @@
         "session_start"
       ],
       "metrics": {
-        "eventCount": "4129",
-        "totalUsers": "3553"
+        "eventCount": "4162",
+        "totalUsers": "3584"
       }
     },
     {
@@ -1477,8 +1488,8 @@
         "first_visit"
       ],
       "metrics": {
-        "eventCount": "3557",
-        "totalUsers": "3553"
+        "eventCount": "3588",
+        "totalUsers": "3584"
       }
     },
     {
@@ -1487,8 +1498,8 @@
         "user_engagement"
       ],
       "metrics": {
-        "eventCount": "1088",
-        "totalUsers": "375"
+        "eventCount": "1091",
+        "totalUsers": "377"
       }
     },
     {
@@ -1497,8 +1508,8 @@
         "scroll"
       ],
       "metrics": {
-        "eventCount": "63",
-        "totalUsers": "33"
+        "eventCount": "64",
+        "totalUsers": "34"
       }
     },
     {
@@ -2091,5 +2102,20 @@
         "totalUsers": "1"
       }
     }
-  ]
+  ],
+  "partner_clicks": [
+    {
+      "dimensions": [
+        "partner_click",
+        "(not set)",
+        "(not set)",
+        "(not set)"
+      ],
+      "metrics": {
+        "eventCount": "1",
+        "totalUsers": "1"
+      }
+    }
+  ],
+  "partner_clicks_note": ""
 }
