@@ -37,6 +37,8 @@ jobs:
           from google.analytics.data_v1beta.types import (
               DateRange,
               Dimension,
+              Filter,
+              FilterExpression,
               Metric,
               OrderBy,
               RunReportRequest,
@@ -94,7 +96,7 @@ jobs:
           )
           ga_client = BetaAnalyticsDataClient(credentials=ga_creds)
 
-          def ga_report(dims, metrics, order_metric=None, limit=50):
+          def ga_report(dims, metrics, order_metric=None, limit=50, dim_filter=None):
               req = RunReportRequest(
                   property=f"properties/{PROP_ID}",
                   dimensions=[Dimension(name=d) for d in dims],
@@ -104,6 +106,8 @@ jobs:
               )
               if order_metric:
                   req.order_bys = [OrderBy(metric=OrderBy.MetricOrderBy(metric_name=order_metric), desc=True)]
+              if dim_filter:
+                  req.dimension_filter = dim_filter
               resp = ga_client.run_report(req)
               rows = []
               for r in resp.rows:
@@ -115,6 +119,26 @@ jobs:
 
           events = ga_report(["eventName"], ["eventCount", "totalUsers"], order_metric="eventCount", limit=100)
           has_purchase = any(e["dimensions"][0] == "purchase" and int(e["metrics"]["eventCount"]) > 0 for e in events)
+
+          # Per-link partner spotlight & referral click breakdown (requires GA4 custom dims)
+          partner_clicks = []
+          partner_clicks_note = ""
+          try:
+              click_filter = FilterExpression(
+                  filter=Filter(
+                      field_name="eventName",
+                      in_list_filter=Filter.InListFilter(values=["partner_click", "referral_click"]),
+                  )
+              )
+              partner_clicks = ga_report(
+                  ["eventName", "customEvent:partner_name", "customEvent:link_url", "customEvent:placement"],
+                  ["eventCount", "totalUsers"],
+                  order_metric="eventCount",
+                  limit=100,
+                  dim_filter=click_filter,
+              )
+          except Exception as exc:
+              partner_clicks_note = f"Pending GA4 custom dimensions (partner_name, link_url, placement): {exc}"
 
           ga_output = {
               "fetched_at_utc": now_utc.isoformat(),
@@ -132,11 +156,13 @@ jobs:
               "countries": ga_report(["country"], ["sessions", "activeUsers"], order_metric="sessions", limit=20),
               "events": events,
               "events_by_page": ga_report(["pagePath", "eventName"], ["eventCount", "totalUsers"], order_metric="eventCount", limit=100),
+              "partner_clicks": partner_clicks,
+              "partner_clicks_note": partner_clicks_note,
           }
 
           with open("ga4-stats.json", "w", encoding="utf-8") as f:
               json.dump(ga_output, f, indent=2)
-          print(f"Saved ga4-stats.json ({len(ga_output['top_pages'])} pages, {len(events)} events, purchase_seen={has_purchase})")
+          print(f"Saved ga4-stats.json ({len(ga_output['top_pages'])} pages, {len(events)} events, {len(partner_clicks)} partner click rows, purchase_seen={has_purchase})")
           EOF
 
       - name: Commit gsc-stats.json & ga4-stats.json
