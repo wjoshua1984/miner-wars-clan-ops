@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2027-01-01T14:40:43.588268+00:00",
+  "fetched_at_utc": "2027-01-01T23:21:50.556002+00:00",
   "site_url": "sc-domain:minerwarsops.com",
   "data_state": "all",
   "date_range": {
@@ -129,9 +129,9 @@
         "2027-01-01"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 5,
       "ctr": 0,
-      "position": 9
+      "position": 8.4
     }
   ],
   "top_pages": [
@@ -149,9 +149,9 @@
         "https://minerwarsops.com/telegram-bot.html"
       ],
       "clicks": 1,
-      "impressions": 14,
-      "ctr": 0.07142857142857142,
-      "position": 13.642857142857142
+      "impressions": 15,
+      "ctr": 0.06666666666666667,
+      "position": 13.133333333333333
     },
     {
       "keys": [
@@ -167,9 +167,18 @@
         "https://minerwarsops.com/calculator.html"
       ],
       "clicks": 0,
-      "impressions": 47,
+      "impressions": 49,
       "ctr": 0,
-      "position": 10.063829787234043
+      "position": 10.020408163265307
+    },
+    {
+      "keys": [
+        "https://minerwarsops.com/clan-raffles.html"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 9
     },
     {
       "keys": [

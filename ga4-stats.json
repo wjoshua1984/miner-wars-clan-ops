@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2027-01-01T14:40:43.588268+00:00",
+  "fetched_at_utc": "2027-01-01T23:21:50.556002+00:00",
   "property_id": "568158246",
   "date_range": "28daysAgo..today",
   "purchase_event_seen": false,
@@ -138,6 +138,17 @@
     },
     {
       "dimensions": [
+        "20270101"
+      ],
+      "metrics": {
+        "activeUsers": "42",
+        "sessions": "42",
+        "screenPageViews": "44",
+        "eventCount": "135"
+      }
+    },
+    {
+      "dimensions": [
         "20261229"
       ],
       "metrics": {
@@ -145,17 +156,6 @@
         "sessions": "53",
         "screenPageViews": "53",
         "eventCount": "157"
-      }
-    },
-    {
-      "dimensions": [
-        "20270101"
-      ],
-      "metrics": {
-        "activeUsers": "14",
-        "sessions": "14",
-        "screenPageViews": "14",
-        "eventCount": "44"
       }
     },
     {
@@ -275,9 +275,9 @@
         "/"
       ],
       "metrics": {
-        "activeUsers": "3585",
-        "screenPageViews": "4471",
-        "averageSessionDuration": "91.338828501677853"
+        "activeUsers": "3613",
+        "screenPageViews": "4499",
+        "averageSessionDuration": "90.3805394829303"
       }
     },
     {
@@ -295,9 +295,9 @@
         "/calculator.html"
       ],
       "metrics": {
-        "activeUsers": "9",
-        "screenPageViews": "22",
-        "averageSessionDuration": "30.710952049999996"
+        "activeUsers": "10",
+        "screenPageViews": "23",
+        "averageSessionDuration": "30.007371047619046"
       }
     },
     {
@@ -335,9 +335,9 @@
         "/setup-guide.html"
       ],
       "metrics": {
-        "activeUsers": "6",
-        "screenPageViews": "7",
-        "averageSessionDuration": "84.428325142857148"
+        "activeUsers": "7",
+        "screenPageViews": "8",
+        "averageSessionDuration": "75.82714"
       }
     },
     {
@@ -418,8 +418,8 @@
         "(direct)"
       ],
       "metrics": {
-        "sessions": "3192",
-        "activeUsers": "3208"
+        "sessions": "3244",
+        "activeUsers": "3234"
       }
     },
     {
@@ -428,8 +428,8 @@
         "rewardjoy.com"
       ],
       "metrics": {
-        "sessions": "949",
-        "activeUsers": "388"
+        "sessions": "951",
+        "activeUsers": "390"
       }
     },
     {
@@ -529,8 +529,8 @@
         "(direct) / (none)"
       ],
       "metrics": {
-        "sessions": "3192",
-        "activeUsers": "3208"
+        "sessions": "3244",
+        "activeUsers": "3234"
       }
     },
     {
@@ -538,8 +538,8 @@
         "rewardjoy.com / referral"
       ],
       "metrics": {
-        "sessions": "949",
-        "activeUsers": "388"
+        "sessions": "951",
+        "activeUsers": "390"
       }
     },
     {
@@ -631,8 +631,8 @@
         "(direct) / (none)"
       ],
       "metrics": {
-        "sessions": "3192",
-        "activeUsers": "3208"
+        "sessions": "3244",
+        "activeUsers": "3234"
       }
     },
     {
@@ -641,8 +641,8 @@
         "rewardjoy.com / referral"
       ],
       "metrics": {
-        "sessions": "949",
-        "activeUsers": "388"
+        "sessions": "951",
+        "activeUsers": "390"
       }
     },
     {
@@ -782,8 +782,8 @@
         ""
       ],
       "metrics": {
-        "sessions": "3238",
-        "activeUsers": "3224"
+        "sessions": "3278",
+        "activeUsers": "3250"
       }
     },
     {
@@ -791,8 +791,8 @@
         "https://www.rewardjoy.com/"
       ],
       "metrics": {
-        "sessions": "939",
-        "activeUsers": "387"
+        "sessions": "941",
+        "activeUsers": "389"
       }
     },
     {
@@ -800,8 +800,8 @@
         "https://minerwarsops.com/"
       ],
       "metrics": {
-        "sessions": "25",
-        "activeUsers": "20"
+        "sessions": "26",
+        "activeUsers": "21"
       }
     },
     {
@@ -815,20 +815,20 @@
     },
     {
       "dimensions": [
+        "https://minerwarsops.com/calculator.html"
+      ],
+      "metrics": {
+        "sessions": "8",
+        "activeUsers": "3"
+      }
+    },
+    {
+      "dimensions": [
         "https://hashnode.com/"
       ],
       "metrics": {
         "sessions": "7",
         "activeUsers": "1"
-      }
-    },
-    {
-      "dimensions": [
-        "https://minerwarsops.com/calculator.html"
-      ],
-      "metrics": {
-        "sessions": "7",
-        "activeUsers": "2"
       }
     },
     {
@@ -1018,8 +1018,8 @@
         "/"
       ],
       "metrics": {
-        "sessions": "4160",
-        "activeUsers": "3584"
+        "sessions": "4210",
+        "activeUsers": "3612"
       }
     },
     {
@@ -1155,8 +1155,8 @@
         "desktop"
       ],
       "metrics": {
-        "sessions": "3902",
-        "activeUsers": "3469"
+        "sessions": "3956",
+        "activeUsers": "3497"
       }
     },
     {
@@ -1184,8 +1184,8 @@
         "Finland"
       ],
       "metrics": {
-        "sessions": "2986",
-        "activeUsers": "3032"
+        "sessions": "3015",
+        "activeUsers": "3056"
       }
     },
     {
@@ -1193,8 +1193,8 @@
         "United States"
       ],
       "metrics": {
-        "sessions": "734",
-        "activeUsers": "283"
+        "sessions": "738",
+        "activeUsers": "287"
       }
     },
     {
@@ -1366,8 +1366,8 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "4603",
-        "totalUsers": "3618"
+        "eventCount": "4633",
+        "totalUsers": "3646"
       }
     },
     {
@@ -1375,8 +1375,8 @@
         "session_start"
       ],
       "metrics": {
-        "eventCount": "4214",
-        "totalUsers": "3618"
+        "eventCount": "4242",
+        "totalUsers": "3646"
       }
     },
     {
@@ -1384,8 +1384,8 @@
         "first_visit"
       ],
       "metrics": {
-        "eventCount": "3622",
-        "totalUsers": "3618"
+        "eventCount": "3650",
+        "totalUsers": "3646"
       }
     },
     {
@@ -1393,8 +1393,8 @@
         "user_engagement"
       ],
       "metrics": {
-        "eventCount": "1159",
-        "totalUsers": "384"
+        "eventCount": "1162",
+        "totalUsers": "386"
       }
     },
     {
@@ -1429,8 +1429,8 @@
         "click"
       ],
       "metrics": {
-        "eventCount": "29",
-        "totalUsers": "23"
+        "eventCount": "31",
+        "totalUsers": "25"
       }
     },
     {
@@ -1468,8 +1468,8 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "4471",
-        "totalUsers": "3585"
+        "eventCount": "4499",
+        "totalUsers": "3613"
       }
     },
     {
@@ -1478,8 +1478,8 @@
         "session_start"
       ],
       "metrics": {
-        "eventCount": "4162",
-        "totalUsers": "3584"
+        "eventCount": "4190",
+        "totalUsers": "3612"
       }
     },
     {
@@ -1488,8 +1488,8 @@
         "first_visit"
       ],
       "metrics": {
-        "eventCount": "3588",
-        "totalUsers": "3584"
+        "eventCount": "3616",
+        "totalUsers": "3612"
       }
     },
     {
@@ -1498,8 +1498,8 @@
         "user_engagement"
       ],
       "metrics": {
-        "eventCount": "1091",
-        "totalUsers": "377"
+        "eventCount": "1093",
+        "totalUsers": "379"
       }
     },
     {
@@ -1538,8 +1538,8 @@
         "click"
       ],
       "metrics": {
-        "eventCount": "26",
-        "totalUsers": "22"
+        "eventCount": "28",
+        "totalUsers": "24"
       }
     },
     {
@@ -1568,8 +1568,8 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "22",
-        "totalUsers": "10"
+        "eventCount": "23",
+        "totalUsers": "11"
       }
     },
     {
@@ -1628,8 +1628,8 @@
         "user_engagement"
       ],
       "metrics": {
-        "eventCount": "12",
-        "totalUsers": "4"
+        "eventCount": "13",
+        "totalUsers": "5"
       }
     },
     {
@@ -1678,8 +1678,8 @@
         "page_view"
       ],
       "metrics": {
-        "eventCount": "7",
-        "totalUsers": "6"
+        "eventCount": "8",
+        "totalUsers": "7"
       }
     },
     {
