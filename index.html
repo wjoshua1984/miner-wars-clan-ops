@@ -1010,8 +1010,7 @@
     }
     renderPartnerSpotlight();
     setInterval(() => { if (!document.hidden) stepPartner(1); }, 12000);
-    document.getElementById('partnerSpotlightLink')?.addEventListener('click', () => trackEv('partner_click', { page: 'index' }));
-  </script>
+    </script>
   <script>
     (function () {
       const track = document.getElementById('plansCarousel');
@@ -1116,6 +1115,49 @@
         })
         .catch(() => {});
     })();
+  </script>
+
+  <script>
+  (function () {
+    if (window.__mwClickTrackReady) return;
+    window.__mwClickTrackReady = true;
+    var pageName = location.pathname.replace(/\/+$/, '') || '/';
+    function send(evName, params) {
+      try {
+        if (typeof gtag === 'function') {
+          gtag('event', evName, Object.assign({ transport_type: 'beacon', page: pageName }, params));
+        }
+      } catch (_) {}
+    }
+    function onLink(e) {
+      if (e.type === 'auxclick' && e.button !== 1) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      var lower = href.toLowerCase();
+      if (a.id === 'partnerSpotlightLink') {
+        var titleEl = a.querySelector('strong, .title, .partner-name');
+        var label = (titleEl ? titleEl.textContent : a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+        send('partner_click', {
+          placement: 'partner_spotlight',
+          partner_name: label || href,
+          link_url: href
+        });
+        return;
+      }
+      var isGoMiningRef = lower.indexOf('gomining.com') !== -1 && lower.indexOf('ref=') !== -1;
+      var isCryptoRef = lower.indexOf('crypto.com/app/') !== -1;
+      if (isGoMiningRef || isCryptoRef) {
+        send('referral_click', {
+          placement: 'referral_banner',
+          partner_name: isGoMiningRef ? 'GoMining (uqycc)' : 'Crypto.com',
+          link_url: href
+        });
+      }
+    }
+    document.addEventListener('click', onLink, true);
+    document.addEventListener('auxclick', onLink, true);
+  })();
   </script>
 </body>
 </html>
