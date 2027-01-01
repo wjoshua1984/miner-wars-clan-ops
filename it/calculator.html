@@ -231,35 +231,43 @@
   </style>
   <script type="application/ld+json">
   {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Meglio il mining Solo o Miner Wars su GoMining?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Solo mining delivers predictable daily BTC payouts based on your TH/s and W/TH efficiency, while Miner Wars pools your hashrate with a clan for higher-variance block rewards, multiplier rounds (4x to 256x+), and GOMINING token bonuses. Use the Solo vs. Miner Wars tab to compare weekly net profit after electricity, service fees, and clan boost costs."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Come funzionano le ricompense del clan e la quota blocco in Miner Wars?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "When your clan wins a Miner Wars block, the reward is split between personal score/contribution and clan TH/s share depending on your league rules. The Block Equity calculator estimates your exact BTC and GMT payout per block win based on your TH/s, clan total TH/s, round multiplier, and clan split."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What does the GoMining ROI and veGOMINING calculator include?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "The 6-in-1 suite models Solo Mining ROI (with a 2028 Bitcoin halving toggle), +TH reinvestment compounding, side-by-side Marketplace miner deals, veGOMINING lock discount math (up to 20% maintenance discount), Solo vs. Miner Wars weekly profit, and Miner Wars clan block equity."
-        }
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Meglio il mining Solo o Miner Wars su GoMining?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Il mining Solo offre ricompense giornaliere in BTC prevedibili basate su TH/s ed efficienza W/TH, mentre Miner Wars unisce la tua potenza a un clan per competere sui blocchi con moltiplicatori 4x–256x+ (x256) e premi in GOMINING. Usa la scheda Solo vs. Miner Wars per confrontare l'utile netto settimanale dopo commissioni e boost."
       }
-    ]
-  }
+    },
+    {
+      "@type": "Question",
+      "name": "Come funzionano le ricompense del clan e la quota blocco in Miner Wars?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ogni blocco vinto viene ripartito in base alla quota di TH/s del clan e al punteggio individuale (PPS / MVP), dedotta la commissione del 5% del proprietario del clan. I pagamenti vengono regolati ogni martedì alle 00:00 UTC. La scheda Quota Blocco stima la tua parte in BTC e GMT."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Cosa include il calcolatore GoMining ROI e veGOMINING?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tutti e sei i calcolatori girano live nel browser: ROI Solo (con opzione halving 2028), reinvestimento composto +TH, confronto offerte Marketplace, sconto blocco veGOMINING (fino al 20% + 3% Service button), confronto Solo vs. Miner Wars e Quota Blocco clan."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Questo calcolatore GoMining richiede login, chiavi API o OAuth?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Funziona interamente in sola lettura nel browser, senza login, senza password e senza collegare il wallet."
+      }
+    }
+  ]
+}
   </script>
   <link rel="icon" type="image/png" href="../favicon.png" sizes="48x48">
   <link rel="shortcut icon" href="../favicon.ico">
@@ -274,13 +282,35 @@
   <meta name="twitter:image" content="https://minerwarsops.com/og-preview.png">
   <link rel="stylesheet" href="../carousel.css" />
   <script src="../carousel.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://minerwarsops.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Calcolatore GoMining ROI",
+      "item": "https://minerwarsops.com/it/calculator.html"
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <div class="wrap">
     <nav class="topnav" aria-label="Primary">
       <a href="../">🏠 Home e Download</a>
-      <a href="calculator.html" class="active">🧮 Calcolatori</a>
+      <a href="calculator.html" class="active">🧮 Calcolatore GoMining ROI</a>
       <a href="../telegram-bot.html">🤖 Bot Telegram</a>
+      <a href="../clan-raffles.html">🎟️ Estrazioni Clan</a>
       <a href="../setup-guide.html">📖 Guida Setup</a>
       <a href="https://github.com/wjoshua1984/miner-wars-clan-ops/releases/latest" target="_blank" rel="noopener">⬇️ Ultima Versione</a>
       <span style="display:inline-flex;gap:4px;align-items:center;margin-left:6px;" aria-label="Lingua">
@@ -759,19 +789,28 @@
       </div>
     </details>
 
+        <div class="card" style="margin-top:22px;">
+      <h2 style="color:#EAECEF;font-size:15px;margin:0 0 6px 0;font-weight:700;">Formula: Calcolatore GoMining Solo vs. Miner Wars e Ricompense</h2>
+      <p style="color:#B7BDC6;font-size:13px;line-height:1.5;margin:0;">Confronta il mining Solo stabile con i round di Miner Wars usando il modello pubblico di manutenzione di GoMining ($0.0089/TH/giorno + $0.0012/W/giorno), il <strong>pulsante Service del 3%</strong> (Service button) e il tuo sconto attivo veGOMINING/GMT. La quota stimata segue <code style="color:#F0B90B;font-size:12px;">Quota Blocco = (Tuoi TH/s ÷ TH/s del Clan) × Ricompensa × Moltiplicatore</code> corretta per <strong>PPS</strong> (punti al secondo), spesa <strong>Spell Bot</strong> e la <strong>commissione del 5% del leader del clan</strong>. Il ciclo si regola ogni <strong>martedì alle 00:00 UTC</strong> nelle leghe Dune (x32), Horizon (x64), Eclipse (x128) e Odyssey (x256). Tutto gira nel browser, <strong>senza login, senza password e senza OAuth</strong>.</p>
+    </div>
+
     <div class="card" style="margin-top:22px;">
-      <h2 style="color:#F0B90B;font-size:16px;margin:0 0 12px 0;font-weight:700;">❓ Domande Frequenti: Solo vs. Miner Wars e Ricompense</h2>
+            <h2 style="color:#F0B90B;font-size:16px;margin:0 0 12px 0;font-weight:700;">❓ Domande Frequenti: Solo vs. Miner Wars e Ricompense</h2>
       <div style="margin-bottom:12px;">
         <h3 style="color:#EAECEF;font-size:14px;margin:0 0 4px 0;">Meglio il mining Solo o Miner Wars su GoMining?</h3>
-        <p style="color:#848E9C;font-size:13px;line-height:1.5;margin:0;">Solo mining gives predictable daily BTC payouts based on your TH/s and W/TH efficiency, whereas Miner Wars pools your hashrate with a clan for higher-variance block wins, 4x–256x+ multiplier rounds, and GOMINING rewards. Use the <strong>Solo vs. Miner Wars</strong> tab above to compare weekly net profit after fees and boost spend.</p>
+        <p style="color:#848E9C;font-size:13px;line-height:1.5;margin:0;">Il mining Solo offre ricompense giornaliere in BTC prevedibili basate su TH/s ed efficienza W/TH, mentre Miner Wars unisce la tua potenza a un clan per competere sui blocchi con moltiplicatori 4x–256x+ (x256) e premi in GOMINING. Usa la scheda <strong>Solo vs. Miner Wars</strong> per confrontare l'utile netto settimanale dopo commissioni e boost.</p>
       </div>
       <div style="margin-bottom:12px;">
         <h3 style="color:#EAECEF;font-size:14px;margin:0 0 4px 0;">Come funzionano le ricompense del clan e la quota blocco in Miner Wars?</h3>
-        <p style="color:#848E9C;font-size:13px;line-height:1.5;margin:0;">Each won block distributes rewards across clan TH/s share and individual score/MVP contributions. The <strong>Block Equity</strong> tab acts as a live GoMining clan rewards calculator—estimating your expected BTC and GMT share per block win using your TH/s, clan total TH/s, and round multiplier.</p>
+        <p style="color:#848E9C;font-size:13px;line-height:1.5;margin:0;">Ogni blocco vinto viene ripartito in base alla quota di TH/s del clan e al punteggio individuale (<strong>PPS</strong> / MVP), dedotta la <strong>commissione del 5% del proprietario del clan</strong>. I pagamenti vengono regolati ogni <strong>martedì alle 00:00 UTC</strong>. La scheda Quota Blocco stima la tua parte in BTC e GMT.</p>
+      </div>
+      <div style="margin-bottom:12px;">
+        <h3 style="color:#EAECEF;font-size:14px;margin:0 0 4px 0;">Cosa include il calcolatore GoMining ROI e veGOMINING?</h3>
+        <p style="color:#848E9C;font-size:13px;line-height:1.5;margin:0;">Tutti e sei i calcolatori girano live nel browser: ROI Solo (con opzione halving 2028), reinvestimento composto +TH, confronto offerte Marketplace, sconto blocco veGOMINING (fino al 20% + 3% Service button), confronto Solo vs. Miner Wars e Quota Blocco clan.</p>
       </div>
       <div>
-        <h3 style="color:#EAECEF;font-size:14px;margin:0 0 4px 0;">What does the GoMining ROI &amp; veGOMINING calculator include?</h3>
-        <p style="color:#848E9C;font-size:13px;line-height:1.5;margin:0;">All six calculators run live in your browser: Solo ROI (with a 2028 halving toggle), +TH reinvestment compounding, Marketplace deal comparison, veGOMINING 20% discount lock math, Solo vs. Miner Wars comparison, and Clan Block Equity.</p>
+        <h3 style="color:#EAECEF;font-size:14px;margin:0 0 4px 0;">Questo calcolatore GoMining richiede login, chiavi API o OAuth?</h3>
+        <p style="color:#848E9C;font-size:13px;line-height:1.5;margin:0;">No. Funziona interamente in sola lettura nel browser, senza login, senza password e senza collegare il wallet.</p>
       </div>
     </div>
 
@@ -826,8 +865,9 @@
 
     <footer class="site-footer">
       <a href="../">Home</a>
-      <a href="calculator.html">Calcolatori</a>
+      <a href="calculator.html">Calcolatore GoMining ROI</a>
       <a href="../telegram-bot.html">Guida Bot Telegram</a>
+      <a href="../clan-raffles.html">Estrazioni Clan</a>
       <a href="../setup-guide.html">Guida Setup</a>
       <a href="https://github.com/wjoshua1984/miner-wars-clan-ops" target="_blank" rel="noopener">GitHub Repo</a>
       <a href="mailto:support@minerwarsops.com">Supporto</a>

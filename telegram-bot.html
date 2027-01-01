@@ -105,12 +105,33 @@
   <meta name="twitter:image" content="https://minerwarsops.com/og-preview.png">
   <link rel="stylesheet" href="carousel.css" />
   <script src="carousel.js" defer></script>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://minerwarsops.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Telegram Bot & Alerts",
+      "item": "https://minerwarsops.com/telegram-bot.html"
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <div class="wrap">
     <nav class="topnav" aria-label="Primary">
       <a href="./">🏠 Home &amp; Download</a>
-      <a href="calculator.html">🧮 Block Equity Calculator</a>
+      <a href="calculator.html">🧮 GoMining ROI Calculator</a>
       <a href="telegram-bot.html" class="active">🤖 Telegram Bot &amp; Alerts</a>
       <a href="clan-raffles.html">🎟️ Clan Raffles</a>
       <a href="setup-guide.html">📖 Setup Guide</a>
@@ -126,7 +147,10 @@
 
     <div class="grid">
       <div class="card gold">
-        <h2 style="color:#F0B90B;font-size:16px;margin:0 0 8px 0;font-weight:700;">🚨 Automated GoMining Telegram Alerts &amp; Broadcasts</h2>
+            <div style="margin:14px 0 18px 0;padding:12px 14px;border:1px solid #2b3139;border-radius:10px;background:#161a1e;color:#B7BDC6;font-size:13px;line-height:1.5;">
+      Tracks <strong>Dune, Horizon, Eclipse, and Odyssey</strong> leagues with live boost advisor odds and <strong>no login or password</strong> required. Want to compare expected returns before boosting? Try the free <a href="calculator.html" style="color:#F0B90B;font-weight:600;">GoMining ROI &amp; Solo vs. Miner Wars Calculator</a>.
+    </div>
+<h2 style="color:#F0B90B;font-size:16px;margin:0 0 8px 0;font-weight:700;">🚨 Automated GoMining Telegram Alerts &amp; Broadcasts</h2>
         <ul class="cmd-list">
           <li><strong>High Multiplier Alerts (4x–256x+):</strong> Instant ping when a boosted round spawns, with auto-delete after 15 minutes to keep chat clean.</li>
           <li><strong>Block Win &amp; MVP Announcements:</strong> Celebrates every clan victory with winning player, clan TH/s, and estimated block equity split.</li>
@@ -254,7 +278,7 @@
 
     <footer class="site-footer">
       <a href="./">Home</a>
-      <a href="calculator.html">Block Equity Calculator</a>
+      <a href="calculator.html">GoMining ROI Calculator</a>
       <a href="telegram-bot.html">Telegram Bot Guide</a>
       <a href="clan-raffles.html">Clan Raffles</a>
       <a href="setup-guide.html">Setup Guide</a>
