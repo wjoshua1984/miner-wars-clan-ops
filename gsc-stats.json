@@ -1,10 +1,10 @@
 {
-  "fetched_at_utc": "2027-01-01T23:21:50.556002+00:00",
+  "fetched_at_utc": "2027-01-02T05:16:10.023765+00:00",
   "site_url": "sc-domain:minerwarsops.com",
   "data_state": "all",
   "date_range": {
-    "start": "2026-12-05",
-    "end": "2027-01-01"
+    "start": "2026-12-06",
+    "end": "2027-01-02"
   },
   "totals_by_date": [
     {
@@ -129,9 +129,9 @@
         "2027-01-01"
       ],
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 6,
       "ctr": 0,
-      "position": 8.4
+      "position": 8
     }
   ],
   "top_pages": [
@@ -158,9 +158,9 @@
         "https://minerwarsops.com/"
       ],
       "clicks": 0,
-      "impressions": 21,
+      "impressions": 22,
       "ctr": 0,
-      "position": 15.142857142857142
+      "position": 14.727272727272727
     },
     {
       "keys": [
