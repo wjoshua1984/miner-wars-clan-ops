@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2027-01-02T05:16:10.023765+00:00",
+  "fetched_at_utc": "2027-01-02T13:12:54.685391+00:00",
   "site_url": "sc-domain:minerwarsops.com",
   "data_state": "all",
   "date_range": {
@@ -129,9 +129,18 @@
         "2027-01-01"
       ],
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 9,
       "ctr": 0,
-      "position": 8
+      "position": 23.666666666666668
+    },
+    {
+      "keys": [
+        "2027-01-02"
+      ],
+      "clicks": 0,
+      "impressions": 0,
+      "ctr": 0,
+      "position": 0
     }
   ],
   "top_pages": [
@@ -149,27 +158,27 @@
         "https://minerwarsops.com/telegram-bot.html"
       ],
       "clicks": 1,
-      "impressions": 15,
-      "ctr": 0.06666666666666667,
-      "position": 13.133333333333333
+      "impressions": 16,
+      "ctr": 0.0625,
+      "position": 12.75
     },
     {
       "keys": [
         "https://minerwarsops.com/"
       ],
       "clicks": 0,
-      "impressions": 22,
+      "impressions": 23,
       "ctr": 0,
-      "position": 14.727272727272727
+      "position": 14.478260869565217
     },
     {
       "keys": [
         "https://minerwarsops.com/calculator.html"
       ],
       "clicks": 0,
-      "impressions": 49,
+      "impressions": 50,
       "ctr": 0,
-      "position": 10.020408163265307
+      "position": 12.8
     },
     {
       "keys": [
@@ -250,9 +259,9 @@
         "miner wars"
       ],
       "clicks": 0,
-      "impressions": 9,
+      "impressions": 10,
       "ctr": 0,
-      "position": 17.77777777777778
+      "position": 16.9
     },
     {
       "keys": [
@@ -281,9 +290,9 @@
         "miner wars"
       ],
       "clicks": 0,
-      "impressions": 9,
+      "impressions": 10,
       "ctr": 0,
-      "position": 17.77777777777778
+      "position": 16.9
     },
     {
       "keys": [
